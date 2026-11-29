@@ -307,6 +307,10 @@ z. B. per E-Mail oder SFTP. · [Schnittstelle hinzufügen]“.
 ### 7.9 Hilfetexte und Erklärungen
 - **Jedes Feld:** `help-text` (Fragezeichen) mit einem Satz Erklärung **und Praxisbeispiel**
   („z. B. bestellung@lieferant.de“). Pflichtangaben über `required`, nicht im Text.
+- **Prüfen:** `./hilfetexte.py` (in diesem Projekt) listet alle Felder mit Beschriftung ohne
+  `help-text` in allen angebundenen Plugins (`--summe` nur Anzahl, `--streng` Exit 1 für CI). Felder,
+  die kein `help-text` kennen (z. B. `sw-media-field`), bekommen `<sw-help-text>` im `#label`-Slot.
+  Bewusste Ausnahme: Kommentar `hilfetext: nein` direkt vor dem Feld.
 - **Unter dem Feld (`hint`):** Format- oder Folgehinweise („Wird an jede Bestellung angehängt“).
 - **Ganze Bereiche:** `mt-banner variant="info"` oben im Reiter, schließbar, mit Icon
   `regular-lightbulb` oder `regular-info-circle`.
@@ -378,7 +382,8 @@ Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`.
 3. Modul mit Farbe `#0B6E79` und passendem Icon registrieren; Menüplatz nach 7.4.
 4. Listenseite nach 7.7, Detailseite mit Kopfkarte und Reitern nach 7.4/7.5.
 5. Leere Zustände, Hilfetexte und Fehlertexte nach 7.8/7.9 – für jedes Feld. Mit der
-   Plugin-Markierung (7.11) prüfen: Zähler „Felder ohne Hilfetext“ muss auf jeder Seite 0 sein.
+   Plugin-Markierung (7.11) prüfen: Zähler „Felder ohne Hilfetext“ muss auf jeder Seite 0 sein;
+   `./hilfetexte.py <name>` muss 0 melden.
 6. Rechte je Bereich (Shopware-Rollen); nicht erlaubte Aktionen ausblenden oder deaktivieren.
 7. Im Shop in **allen drei Richtungen** prüfen, auch bei schmalem Fenster (unter 1000 px).
 
