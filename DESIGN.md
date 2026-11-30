@@ -359,6 +359,25 @@ Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`.
   an. Markiert wird über `data-ld-marker-*`-Attribute (einmal je Sekunde neu ermittelt, nur wenn
   eingeschaltet); Shopware-Klassen werden nicht verändert.
 
+### 7.12 Vollbild-Arbeitsplatz (eigene Route ohne Shopware-Menü)
+Für Arbeitsplätze, die ohne Admin-Menü laufen, auch in einem eigenen Fenster (Beispiel: Ordo
+`lo-workspace` unter `/ordo/:area`, mit den Bereichen Datenprüfung/Proba und Produktion/Opus).
+Route mit `coreRoute: true`, Kopfleiste mit Markenbalken (4 px `--p-brand` oben), darunter Reiter
+nach 7.4.
+
+- **Eigener Scroll-Bereich ist Pflicht.** Shopware setzt `body, #app { height: 100%; overflow: hidden }`,
+  denn im normalen Admin scrollt `sw-page`. Eine `coreRoute` hat das nicht. Mit nur `min-height: 100vh`
+  wird der Inhalt abgeschnitten und lässt sich nicht scrollen. Das Wurzelelement deshalb so anlegen:
+  ```scss
+  .p-workspace {
+      height: 100vh;
+      overflow-y: auto;
+  }
+  ```
+- Kopfleiste `position: sticky; top: 0` innerhalb dieses Scroll-Bereichs.
+- Prüfen: lange Warteschlange bis zum Ende scrollen, in jedem Bereich und bei schmalem Fenster
+  (unter 1000 px) ohne waagerechte Scrollleiste.
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>`; Zustände als `is--active`, `is--warn`,
@@ -386,6 +405,7 @@ Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`.
    `./hilfetexte.py <name>` muss 0 melden.
 6. Rechte je Bereich (Shopware-Rollen); nicht erlaubte Aktionen ausblenden oder deaktivieren.
 7. Im Shop in **allen drei Richtungen** prüfen, auch bei schmalem Fenster (unter 1000 px).
+8. Vollbild-Arbeitsplätze (eigene Route ohne Menü) brauchen einen eigenen Scroll-Bereich (7.12).
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 
