@@ -224,10 +224,11 @@ Icon-Kacheln · 32 px in leeren Zuständen.
 | Optionen / Regler | `regular-sliders-v` | Shop / Verkauf | `regular-shopping-bag` |
 | Kopieren / Übernehmen | `regular-copy` | Löschen / Entfernen | `regular-trash` |
 | Bevorzugt / Bestseller | `regular-star` | Im Shop ansehen (extern) | `regular-external-link` |
-| Auf- / Zuklappen | `regular-chevron-up-s` / `regular-chevron-down-s` | | |
+| Auf- / Zuklappen | `regular-chevron-up-s` / `regular-chevron-down-s` | Auftrag / Leitstand / Arbeitsplatz | `regular-clipboard` |
 
 Nicht vorhanden (nicht verwenden): `regular-calculator`, `regular-euro-sign`, `regular-print`,
-`regular-palette`, `regular-grid`. Vor neuen Icons im Container prüfen:
+`regular-palette`, `regular-grid`, `regular-tasks`. `regular-flow` ist für den Shopware Flow Builder
+belegt und nicht für eigene Module gedacht. Vor neuen Icons im Container prüfen:
 `ls vendor/shopware/administration/Resources/app/administration/node_modules/@shopware-ag/meteor-icon-kit/icons/regular`.
 
 ## 7. Bausteine
