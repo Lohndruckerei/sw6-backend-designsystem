@@ -239,7 +239,9 @@ Jeder Baustein: Zweck, Aufbau, Aussehen je Richtung. Komponentennamen mit Plugin
 ### 7.1 Design-Schalter `p-design-switch`
 In der Smart-Bar (`#smart-bar-actions`, vor „Speichern“). Segmentschalter „Design | A | B | C“,
 Tooltip mit Namen der Richtung und „(Standard)“. Speichert je Benutzer in `user_config`; ohne
-Speicherrecht bleibt die Umschaltung für die Sitzung bestehen. Entfällt nach der Entscheidung.
+Speicherrecht bleibt die Umschaltung für die Sitzung bestehen. Der Store liest `system_config` und
+`user_config` nur mit dem jeweiligen Leserecht (sonst Standard B, keine Rechte-Meldung); Arbeitsplatz-Rollen
+brauchen deshalb keine `user_config`-Rechte. Entfällt nach der Entscheidung.
 
 ### 7.2 Status `p-status`
 Props `state` (`ok`/`warn`/`err`/`off`) und `label` (Snippet, nie fest verdrahtet).
@@ -430,8 +432,10 @@ Name je Arbeitsplatz, kein zweites Fenster); im eigenen Fenster entfällt der Kn
 ein, alle angemeldeten Arbeitsplätze teilen einen Guard. Ein Benutzer gilt als Arbeitsplatz-Benutzer,
 wenn er kein Admin ist und alle seine Rechte-Schlüssel (ohne `:`, also keine Entity-Rechte) zu den
 Rechte-Präfixen der angemeldeten Arbeitsplätze oder deren `allowedForeign` gehören. Dann leitet jede
-andere Admin-Route auf seinen ersten erlaubten Arbeitsplatz (`order`). Die eigenen Routen, Anmeldung,
-Sperrbildschirm und Rechtefehler bleiben offen. Weitere erlaubte Arbeitsplätze erreicht er über den
+andere Admin-Route auf seinen ersten erlaubten Arbeitsplatz (`order`), auch Shopwares Seite „Keine
+Berechtigung“. Die eigenen Routen, Anmeldung und Sperrbildschirm bleiben offen. Weil Shopware nach der
+Anmeldung aufs Dashboard leitet, bevor Benutzer und Rechte geladen sind, prüft der Guard nach jedem
+Seitenwechsel und jeder Änderung der Sitzung noch einige Male nach (bis 2,5 s). Weitere erlaubte Arbeitsplätze erreicht er über den
 Umschalter. Das ist nur Bedienführung; die Daten schützt der Server über die Rechte. Der Guard prüft
 nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 

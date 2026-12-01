@@ -62,11 +62,17 @@ Shopware.Store.register({
                 this.defaultDesign = DEFAULT_DESIGN;
             }
 
-            try {
-                const userConfig = await this.findUserConfig();
-                this.userConfigId = userConfig?.id ?? null;
-                this.userDesign = normalize(userConfig?.value?.design);
-            } catch {
+            // Eigene Wahl nur mit Leserecht auf user_config (Arbeitsplatz-Rollen haben es oft nicht);
+            // sonst meldet Shopware „Fehlende Berechtigungen: user_config:read“.
+            if (Shopware.Service('acl')?.can('user_config:read')) {
+                try {
+                    const userConfig = await this.findUserConfig();
+                    this.userConfigId = userConfig?.id ?? null;
+                    this.userDesign = normalize(userConfig?.value?.design);
+                } catch {
+                    this.userDesign = null;
+                }
+            } else {
                 this.userDesign = null;
             }
 
@@ -98,7 +104,11 @@ Shopware.Store.register({
             this.design = value ?? this.defaultDesign;
 
             const userId = Shopware.Store.get('session').currentUser?.id;
-            if (!userId) {
+            const acl = Shopware.Service('acl');
+            // Ohne Speicherrecht gilt die Wahl nur für die Sitzung (DESIGN.md 7.1).
+            const mayStore = acl?.can('user_config:read')
+                && acl.can(this.userConfigId ? 'user_config:update' : 'user_config:create');
+            if (!userId || !mayStore) {
                 return;
             }
 
