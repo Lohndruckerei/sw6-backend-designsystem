@@ -41,6 +41,11 @@ ld-admin-design/
 - **Änderungen nur hier:** in `vorlage/` ändern, `VERSION` erhöhen, committen, dann
   `./sync.sh all --build` (alle angebundenen Plugins + Admin-Build), in jedem Plugin im Shop prüfen
   und dort committen. `./sync.sh all --check` zeigt, welches Plugin veraltet ist.
+- **Vor einem Sync die Hauptsitzung des Plugins fragen:** Hauptordner laufen oft auf losgelösten
+  Test-Ständen anderer Sitzungen. `sync.sh` überspringt deshalb jedes Plugin, dessen Repo nicht auf
+  `main` steht oder Änderungen außerhalb des generierten Ordners und `src/Resources/public` hat (Exit 1).
+  Nur nach Freigabe durch die Hauptsitzung mit `--force`. Der Admin-Build läuft nur, wenn mindestens ein
+  Plugin übertragen wurde.
 - **Platzhalter in der Vorlage:** `__P__` = Präfix (`ld`, `lm` …), `__PLUGIN__` = technischer
   Plugin-Name, `__KEY__` = Schlüssel für `user_config`.
 - **Fachliches bleibt im Plugin:** Lieferantenstatus, Seitenlayouts (`ld-supplier-list__content`,

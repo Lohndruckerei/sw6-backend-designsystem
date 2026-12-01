@@ -6,6 +6,11 @@
 #   ./sync.sh <name>|all --check     nur prüfen, ob das Plugin aktuell ist (Exit 1 bei Abweichung)
 #   ./sync.sh <name> --to <ordner>   in einen beliebigen Ordner rendern (Test)
 #   ... --build                      danach Admin-Build, assets:install, cache:clear im Container
+#   ... --force                      Schutz unten übergehen (nur nach Freigabe durch die Hauptsitzung des Plugins)
+#
+# Schutz: Ein Plugin wird nur übertragen, wenn sein Repo auf main steht und außer dem generierten Ordner und
+# src/Resources/public keine Änderungen hat. Sonst wird es übersprungen (Exit 1): Hauptordner laufen oft auf
+# losgelösten Test-Ständen anderer Sitzungen. Vor einem Sync die Hauptsitzung des Plugins fragen.
 #
 # Ziel im Plugin: src/Resources/app/administration/src/ld-admin-design/
 # Einbinden im Plugin (main.js):  import './ld-admin-design';
@@ -66,6 +71,25 @@ collision_check() { # Store-ID darf im Plugin nur einmal registriert werden
     fi
 }
 
+repo_guard() { # repo_guard <name> <dir>: 0 = darf übertragen werden
+    local name="$1" dir="$2" branch foreign
+    [[ "$FORCE" == 1 ]] && return 0
+    git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || return 0
+    branch="$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+    if [[ "$branch" != "main" ]]; then
+        echo "$name: ÜBERSPRUNGEN – Repo steht auf '$branch' statt main (vermutlich Test einer anderen Sitzung)." >&2
+        echo "  Hauptsitzung des Plugins fragen; nach Freigabe mit --force." >&2
+        return 1
+    fi
+    foreign="$(git -C "$dir" status --porcelain -uall | grep -vE "^...(${TARGET_SUB}/|src/Resources/public/)" || true)"
+    if [[ -n "$foreign" ]]; then
+        echo "$name: ÜBERSPRUNGEN – Repo hat Änderungen außerhalb des generierten Ordners:" >&2
+        echo "$foreign" | head -5 | sed 's/^/  /' >&2
+        echo "  Hauptsitzung des Plugins fragen; nach Freigabe mit --force." >&2
+        return 1
+    fi
+}
+
 sync_one() { # sync_one <entry> <check> <to>
     local entry="$1" check="$2" to="$3"
     local name dir prefix plugin key
@@ -94,10 +118,15 @@ sync_one() { # sync_one <entry> <check> <to>
         rm -rf "$tmp"; return 0
     fi
 
+    repo_guard "$name" "$dir" || { rm -rf "$tmp"; return 1; }
     collision_check "$dir/src/Resources/app" "$prefix" "$target"
-    rm -rf "$target"
-    cp -r "$tmp/out" "$target"
+    # Fehler hier ausdrücklich prüfen: sync_one läuft mit `|| RC=1`, dort greift set -e nicht.
+    rm -rf "$target" \
+        && mkdir -p "$(dirname "$target")" \
+        && cp -r "$tmp/out" "$target" \
+        || { echo "$name: FEHLER beim Kopieren nach $target" >&2; rm -rf "$tmp"; return 1; }
     rm -rf "$tmp"
+    SYNCED=$((SYNCED + 1))
     echo "$name: übertragen nach $target (Version $VERSION, $COMMIT)"
 }
 
@@ -118,7 +147,7 @@ build() {
 }
 
 # ---------- Aufruf ----------
-[[ $# -ge 1 ]] || { sed -n '2,12p' "$0"; exit 2; }
+[[ $# -ge 1 ]] || { sed -n '2,/^set -euo/{/^set -euo/!p}' "$0"; exit 2; }
 
 if [[ "$1" == "--list" ]]; then
     printf '%-14s %-6s %-16s %-10s %s\n' NAME PRÄFIX PLUGIN ANGEBUNDEN ORDNER
@@ -129,12 +158,13 @@ if [[ "$1" == "--list" ]]; then
 fi
 
 WHO="$1"; shift
-CHECK=0; TO=""; BUILD=0
+CHECK=0; TO=""; BUILD=0; FORCE=0; SYNCED=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --check) CHECK=1 ;;
         --to) TO="$2"; shift ;;
         --build) BUILD=1 ;;
+        --force) FORCE=1 ;;
         *) die "Unbekannte Option $1" ;;
     esac
     shift
@@ -156,7 +186,11 @@ done < <(entries)
 [[ "$FOUND" == 1 ]] || { [[ "$WHO" == "all" ]] && echo "Noch kein Plugin angebunden (plugins.conf)." || die "Plugin '$WHO' nicht in plugins.conf."; }
 
 if [[ "$BUILD" == 1 && "$CHECK" == 0 && -z "$TO" && "$FOUND" == 1 ]]; then
-    build
+    if [[ "$SYNCED" -gt 0 ]]; then
+        build
+    else
+        echo "Kein Plugin übertragen – Admin-Build entfällt."
+    fi
 fi
 
 exit $RC
