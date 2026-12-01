@@ -73,6 +73,7 @@ export default {
         <mt-button
             v-if="!inWindow"
             v-tooltip="$tc('__P__-design.workspace.openWindowHelp')"
+            class="__P__-workspace-frame__window"
             variant="secondary"
             size="small"
             @click="openWindow"

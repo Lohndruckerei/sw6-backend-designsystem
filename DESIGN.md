@@ -400,7 +400,9 @@ Slots: Standard (Inhalt), `brand` (ersetzt Icon + Titel), `tabs` (ersetzt die Re
 Zahl und Warnung je Bereich über `areas` (siehe `p-tabs`, 7.4).
 Ein Klick auf Icon und Titel führt zur Startseite des Arbeitsplatzes. Beim Wechsel von Bereich oder Akte
 springt der Scroll-Bereich nach oben. Design A ohne Markenbalken; unter 1000 px ist die Kopfleiste nicht
-sticky (sie bricht dann um). Meteor-Karten im Rahmen bekommen `min-width: 0`, damit sie in schmalen
+sticky (sie bricht dann um). Unter 600 px (Handy) höchstens zwei Zeilen: oben Titel und Knöpfe, darunter
+die Reiter in einer Zeile, waagerecht scrollbar – bewusste Ausnahme von 7.4 („umbrechen“), entschieden am
+01.12.2026; „In eigenem Fenster öffnen“, Design-Schalter und Benutzername entfallen dort. Meteor-Karten im Rahmen bekommen `min-width: 0`, damit sie in schmalen
 Spalten nicht über den Rand laufen.
 
 **Einbinden im Plugin** (Beispiel Proba):

@@ -936,6 +936,47 @@ html[data-ld-marker] {
             padding: 16px 12px;
         }
     }
+
+    // Unter 600 px (Handy): höchstens zwei Zeilen Kopfleiste – oben Titel und Knöpfe, darunter die Reiter in
+    // einer Zeile, waagerecht scrollbar (bewusste Ausnahme von 7.4 „umbrechen“, nur hier). Nebensächliches
+    // (eigenes Fenster, Design-Schalter, Benutzername) entfällt.
+    @media (max-width: 599px) {
+        &__bar {
+            gap: 4px 8px;
+            padding: 6px 8px 0;
+        }
+
+        &__brand {
+            font-size: 16px;
+        }
+
+        &__tabs {
+            order: 10;
+            flex: 0 0 100%;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: thin;
+
+            .__P__-tabs__item {
+                padding: 8px 10px;
+            }
+        }
+
+        &__window,
+        &__user,
+        .__P__-design-switch {
+            display: none;
+        }
+
+        &__main {
+            padding: 12px 8px;
+        }
+
+        &__heading {
+            font-size: 18px;
+        }
+    }
 }
 
 // Design A (Shopware-nah): ohne Markenbalken
