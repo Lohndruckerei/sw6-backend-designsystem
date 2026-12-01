@@ -134,6 +134,17 @@ Feste Zuordnung **Übertragungswege** (in allen Plugins gleich):
 | B2B-Portal / manuell | c3 (Gelb) | `regular-globe` |
 | REST-API, SOAP, Webhook | c4 (Key) | `regular-code`, `regular-code`, `regular-plug` |
 
+Feste Zuordnung **Versanddienstleister (Carrier)** (in allen Plugins gleich, laut Vectura-KONZEPT 8):
+
+| Carrier | Farbe |
+|---|---|
+| GLS | c1 (Cyan) |
+| DPD | c2 (Magenta) |
+| DHL | c3 (Gelb) |
+| UPS | c4 (Key) |
+
+Icon für Carrier und Versand allgemein: `regular-truck`. Weitere Carrier bekommen zuerst hier eine Farbe.
+
 > Hinweis: In LieferLotse sind die Übertragungswege heute als `--ld-t-<transport>` hinterlegt, in A
 > und C liegt „Portal“ dort auf der 4. und API auf der 3. Farbe. Bei der Vereinheitlichung gilt die
 > Tabelle oben.
