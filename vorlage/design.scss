@@ -393,6 +393,15 @@ html[data-ld-marker] {
         color: var(--__P__-warn);
     }
 
+    // zweite Zahl („· 3 dringend“): immer mit Wort, in Warnfarbe
+    &__urgent {
+        color: var(--__P__-warn);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
     &__warn {
         color: var(--__P__-warn-dot);
     }

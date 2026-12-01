@@ -32,6 +32,9 @@
             "off": "Ausschalten",
             "shortcut": "Alt+Umschalt+M"
         },
+        "tabs": {
+            "urgent": "dringend"
+        },
         "infoCard": {
             "show": "Erklärung anzeigen"
         },

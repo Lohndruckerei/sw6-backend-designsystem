@@ -4,7 +4,8 @@
  * - vertikal (Design C): Seitennavigation mit Gruppen, wie in den Shopware-Einstellungen
  * Design A nutzt stattdessen `sw-tabs`.
  *
- * items: [{ name, label, icon, count?, warn?, warnText?, group? }]
+ * items: [{ name, label, icon, count?, urgent?, urgentLabel?, warn?, warnText?, group? }]
+ * `urgent`: zweite Zahl hinter dem Zähler („12 · 3 dringend“), nur wenn > 0; immer mit Wort, nie nur Farbe.
  */
 export default {
     template: `
@@ -40,6 +41,12 @@ export default {
                 class="__P__-tabs__count"
             >
                 {{ item.count }}
+            </span>
+            <span
+                v-if="item.urgent"
+                class="__P__-tabs__urgent"
+            >
+                · {{ item.urgent }} {{ item.urgentLabel || $tc('__P__-design.tabs.urgent') }}
             </span>
             <mt-icon
                 v-if="item.warn"

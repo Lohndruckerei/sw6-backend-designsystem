@@ -256,7 +256,9 @@ Kategorie-Farbe; Icon 12 px + Bezeichnung. Mehrere Chips mit 4 px Abstand.
 - **C:** 8-px-Quadrat in Kategorie-Farbe + Text, ohne Icon.
 
 ### 7.4 Reiter / Navigation `p-tabs`
-`items: [{ name, label, icon, count?, warn?, warnText?, group? }]`, Event `select`.
+`items: [{ name, label, icon, count?, urgent?, urgentLabel?, warn?, warnText?, group? }]`, Event `select`.
+`urgent` zeigt eine zweite Zahl hinter dem Zähler („12 · 3 dringend“, Wort aus `urgentLabel` oder
+Standard „dringend“), `warn` + `warnText` das Warn-Icon mit Tooltip (z. B. „Kundenservice-Fall offen“).
 - **A:** Shopware-Standard `sw-tabs` (keine eigenen Reiter).
 - **B:** horizontale Reiter mit Icon, Zähler-Pill und Warn-Icon; brechen um statt zu scrollen;
   aktiv = Linie in `--p-brand`, Text `--p-brand-ink`.
@@ -386,7 +388,9 @@ Ist eine Akte offen (`file-title`), zeigt er „Zurück“ und deren Überschrif
 | `design-switch` | Schalter „Design A \| B \| C“ in der Kopfleiste (Standard an; entfällt nach der Entscheidung) |
 
 Slots: Standard (Inhalt), `brand` (ersetzt Icon + Titel), `tabs` (ersetzt die Reiter, z. B. Stationen),
-`actions` (plugin-eigene Bedienelemente rechts, z. B. Suche), `heading-actions` (neben der Überschrift).
+`actions` (plugin-eigene Bedienelemente rechts, z. B. Suche oder ein `p-chip` als Hinweis
+„Testmodus“ bzw. Kundenservice-Zähler), `heading-actions` (neben der Überschrift). Zähler mit zweiter
+Zahl und Warnung je Bereich über `areas` (siehe `p-tabs`, 7.4).
 Ein Klick auf Icon und Titel führt zur Startseite des Arbeitsplatzes. Beim Wechsel von Bereich oder Akte
 springt der Scroll-Bereich nach oben. Design A ohne Markenbalken; unter 1000 px ist die Kopfleiste nicht
 sticky (sie bricht dann um). Meteor-Karten im Rahmen bekommen `min-width: 0`, damit sie in schmalen

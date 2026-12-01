@@ -32,6 +32,9 @@
             "off": "Turn off",
             "shortcut": "Alt+Shift+M"
         },
+        "tabs": {
+            "urgent": "urgent"
+        },
         "infoCard": {
             "show": "Show explanation"
         },
