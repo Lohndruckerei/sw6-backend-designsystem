@@ -451,7 +451,12 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 - Kopfleiste `position: sticky; top: 0` innerhalb dieses Scroll-Bereichs, unter 1000 px `static`.
   `p-workspace-frame` bringt das alles mit.
 - Prüfen: lange Warteschlange bis zum Ende scrollen, in jedem Bereich und bei schmalem Fenster
-  (unter 1000 px) ohne waagerechte Scrollleiste.
+  (unter 1000 px) ohne waagerechte Scrollleiste. Guard mit echtem Login eines reinen
+  Arbeitsplatz-Benutzers (Weiterleitung, „Zurück zur Administration“ ausgeblendet). Nach einem Build
+  den Tab wirklich neu laden; ein Wechsel per Hash lädt das neue Bundle nicht.
+- Bekannt: Shopware selbst fragt nach der Anmeldung `core.basicInformation` ab und meldet ohne
+  `system_config:read` „Fehlende Berechtigungen“. Das Recht nicht nur dafür vergeben (es macht die ganze
+  Systemkonfiguration lesbar); offene Entscheidung des Benutzers.
 
 ## 8. CSS- und Code-Regeln
 
