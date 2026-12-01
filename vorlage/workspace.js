@@ -36,7 +36,13 @@ function createRegistry() {
     }
 
     const belongs = (key) => workspaces.some((workspace) => key.startsWith(workspace.privilegePrefix));
-    const isOwnRoute = (name) => workspaces.some((workspace) => [workspace.route, workspace.fileRoute].includes(name));
+    // Erlaubte fremde Rechte: genauer Schlüssel ('ld_mensura.viewer') oder Präfix ('ld_mensura.*')
+    const foreignAllowed = (key) => workspaces.some((workspace) => workspace.allowedForeign.some((entry) => (
+        entry.endsWith('*') ? key.startsWith(entry.slice(0, -1)) : key === entry
+    )));
+    const isOwnRoute = (name) => workspaces.some((workspace) => (
+        [workspace.route, workspace.fileRoute, ...workspace.routes].includes(name)
+    ));
 
     const registry = {
         version: 1,
@@ -65,9 +71,7 @@ function createRegistry() {
             if (!keys) {
                 return false;
             }
-            const foreign = workspaces.flatMap((workspace) => workspace.allowedForeign);
-
-            return keys.some(belongs) && keys.every((key) => belongs(key) || foreign.includes(key));
+            return keys.some(belongs) && keys.every((key) => belongs(key) || foreignAllowed(key));
         },
 
         /** Ziel des Guards für eine Route: true (bleiben) oder die Route des ersten erlaubten Arbeitsplatzes. */
@@ -118,7 +122,10 @@ function createRegistry() {
  * @param {string} [options.fileRoute]      Routenname der Akte, z. B. 'ld.proba.workspaceFile'
  * @param {string} options.privilege        Recht zum Öffnen, z. B. 'ld_proba.viewer'
  * @param {string} options.privilegePrefix  Rechte-Präfix des Plugins, z. B. 'ld_proba.'
- * @param {string[]} [options.allowedForeign] fremde Rechte, die ein Arbeitsplatz-Benutzer zusätzlich haben darf
+ * @param {string[]} [options.routes]       weitere eigene Vollbild-Routen, die der Guard offen lässt
+ *                                          (z. B. 'ld.opus.setup')
+ * @param {string[]} [options.allowedForeign] fremde Rechte, die ein Arbeitsplatz-Benutzer zusätzlich haben darf:
+ *                                          Schlüssel ('ld_mensura.viewer') oder Präfix ('ld_mensura.*')
  * @param {string} options.title            Snippet-Schlüssel des Titels (Umschalter, Fenstertitel)
  * @param {string} [options.icon]           Icon (Meteor), Standard 'regular-clipboard'
  * @param {string} [options.adminRoute]     Route „Zurück zur Administration“, z. B. 'ld.proba.index'
@@ -130,6 +137,7 @@ export function registerWorkspace(options) {
         plugin: '__PLUGIN__',
         prefix: '__P__',
         fileRoute: null,
+        routes: [],
         allowedForeign: [],
         icon: 'regular-clipboard',
         adminRoute: null,

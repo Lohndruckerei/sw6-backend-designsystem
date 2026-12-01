@@ -855,6 +855,14 @@ html[data-ld-marker] {
         font-size: 18px;
         font-weight: 600;
         color: var(--__P__-brand-ink);
+        text-decoration: none;
+    }
+
+    // Meteor-Karten nehmen sonst die Breite ihres Inhalts an und laufen in schmalen Spalten über den Rand
+    .mt-card__wrapper,
+    .mt-card {
+        min-width: 0;
+        max-width: 100%;
     }
 
     // Reiter in der Kopfleiste ohne eigenen Rand
@@ -907,9 +915,11 @@ html[data-ld-marker] {
         margin-bottom: 16px;
     }
 
-    // Unter 1000 px: Kopfleiste kompakter, Inhalt mit weniger Rand
+    // Unter 1000 px bricht die Kopfleiste um: nicht mehr sticky (sonst bedeckt sie den halben Bildschirm),
+    // kompakter, Inhalt mit weniger Rand
     @media (max-width: 999px) {
         &__bar {
+            position: static;
             padding: 8px 12px;
         }
 
@@ -917,4 +927,9 @@ html[data-ld-marker] {
             padding: 16px 12px;
         }
     }
+}
+
+// Design A (Shopware-nah): ohne Markenbalken
+.__P__-design--a.__P__-workspace-frame .__P__-workspace-frame__bar {
+    border-top: 0;
 }

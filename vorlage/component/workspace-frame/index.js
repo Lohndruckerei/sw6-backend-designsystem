@@ -19,29 +19,37 @@ import { isWorkspaceWindow, openWorkspaceWindow, workspaces } from '../../worksp
  *       @select="name => $router.push({ name: 'ld.proba.workspace', params: { area: name } })"
  *   >…</__P__-workspace-frame>
  *
- * Slots: default (Inhalt), bar (zusätzlich rechts in der Kopfleiste), heading-actions (neben der Überschrift).
+ * Slots: default (Inhalt), brand (ersetzt Icon + Titel), tabs (ersetzt die Reiter), actions (plugin-eigene
+ * Bedienelemente rechts in der Kopfleiste, z. B. Suche), heading-actions (neben der Überschrift).
+ * Beim Wechsel von Bereich oder Akte springt der Scroll-Bereich nach oben.
  */
 export default {
     template: `
 <div class="__P__-workspace-frame" :class="__P__DesignClass">
     <header class="__P__-workspace-frame__bar">
-        <span class="__P__-workspace-frame__brand">
-            <mt-icon :name="icon" size="20px" />
-            {{ title }}
-        </span>
+        <slot name="brand">
+            <a href="#" class="__P__-workspace-frame__brand" @click.prevent="toHome">
+                <mt-icon :name="icon" size="20px" />
+                {{ title }}
+            </a>
+        </slot>
 
-        <__P__-tabs
-            v-if="areas.length > 1"
-            class="__P__-workspace-frame__tabs"
-            :items="areas"
-            :active="active || ''"
-            :aria-label="$tc('__P__-design.workspace.areasLabel')"
-            @select="$emit('select', $event)"
-        />
+        <slot name="tabs">
+            <__P__-tabs
+                v-if="areas.length > 1"
+                class="__P__-workspace-frame__tabs"
+                :items="areas"
+                :active="active || ''"
+                :aria-label="$tc('__P__-design.workspace.areasLabel')"
+                @select="$emit('select', $event)"
+            />
+        </slot>
 
         <span class="__P__-workspace-frame__spacer"></span>
 
-        <slot name="bar" />
+        <slot name="actions" />
+
+        <__P__-design-switch v-if="designSwitch" />
 
         <nav
             v-if="others.length"
@@ -141,6 +149,20 @@ export default {
         backLabel: { type: String, required: false, default: null },
         /** Route „Zurück zur Administration“; Standard aus registerWorkspace */
         adminRoute: { type: String, required: false, default: null },
+        /** Schalter „Design A | B | C“ in der Kopfleiste (entfällt nach der Designentscheidung) */
+        designSwitch: { type: Boolean, required: false, default: true },
+    },
+
+    watch: {
+        // Beim Wechsel von Bereich oder Akte oben beginnen, sonst bleibt die alte Scroll-Position stehen.
+        active() {
+            this.scrollTop();
+        },
+        fileTitle(value, old) {
+            if ((value === null) !== (old === null)) {
+                this.scrollTop();
+            }
+        },
     },
 
     metaInfo() {
@@ -180,6 +202,14 @@ export default {
     },
 
     methods: {
+        scrollTop() {
+            this.$el?.scrollTo?.({ top: 0 });
+        },
+
+        toHome() {
+            this.$router.push({ name: this.route });
+        },
+
         switchTo(workspace) {
             this.$router.push({ name: workspace.route });
         },

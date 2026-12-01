@@ -383,8 +383,14 @@ Ist eine Akte offen (`file-title`), zeigt er „Zurück“ und deren Überschrif
 | `heading`, `info` | Überschrift und Erklärtext des aktiven Bereichs |
 | `file-title`, `back-label` | offene Akte; Event `close-file` |
 | `admin-route` | Ziel „Zurück zur Administration“ (Standard aus `registerWorkspace`) |
+| `design-switch` | Schalter „Design A \| B \| C“ in der Kopfleiste (Standard an; entfällt nach der Entscheidung) |
 
-Slots: Standard (Inhalt), `bar` (zusätzlich rechts in der Kopfleiste), `heading-actions`.
+Slots: Standard (Inhalt), `brand` (ersetzt Icon + Titel), `tabs` (ersetzt die Reiter, z. B. Stationen),
+`actions` (plugin-eigene Bedienelemente rechts, z. B. Suche), `heading-actions` (neben der Überschrift).
+Ein Klick auf Icon und Titel führt zur Startseite des Arbeitsplatzes. Beim Wechsel von Bereich oder Akte
+springt der Scroll-Bereich nach oben. Design A ohne Markenbalken; unter 1000 px ist die Kopfleiste nicht
+sticky (sie bricht dann um). Meteor-Karten im Rahmen bekommen `min-width: 0`, damit sie in schmalen
+Spalten nicht über den Rand laufen.
 
 **Einbinden im Plugin** (Beispiel Proba):
 ```js
@@ -403,7 +409,9 @@ registerWorkspace({
     fileRoute: 'ld.proba.workspaceFile',  // Akte: <pfad>/:area/akte/:id, Prop fileId
     privilege: 'ld_proba.viewer',
     privilegePrefix: 'ld_proba.',
-    allowedForeign: [],                   // fremde Rechte, die Arbeitsplatz-Benutzer zusätzlich haben dürfen
+    allowedForeign: [],                   // fremde Rechte, die Arbeitsplatz-Benutzer zusätzlich haben dürfen,
+                                          // Schlüssel oder Präfix: ['ld_mensura.viewer'], ['ld_mensura.*']
+    routes: [],                           // weitere eigene Vollbild-Routen (z. B. Einrichtung), bleiben offen
     title: 'ld-proba.workspace.title',    // Snippet-Schlüssel
     icon: 'regular-file-text',
     adminRoute: 'ld.proba.index',
@@ -432,7 +440,8 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
       overflow-y: auto;
   }
   ```
-- Kopfleiste `position: sticky; top: 0` innerhalb dieses Scroll-Bereichs.
+- Kopfleiste `position: sticky; top: 0` innerhalb dieses Scroll-Bereichs, unter 1000 px `static`.
+  `p-workspace-frame` bringt das alles mit.
 - Prüfen: lange Warteschlange bis zum Ende scrollen, in jedem Bereich und bei schmalem Fenster
   (unter 1000 px) ohne waagerechte Scrollleiste.
 
