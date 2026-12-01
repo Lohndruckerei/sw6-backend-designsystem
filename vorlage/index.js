@@ -6,7 +6,8 @@
  *
  * Komponenten nutzen das Mixin `__P__-design` (`__P__Design`, `__P__DesignClass`) und setzen
  * `__P__DesignClass` an ihr Wurzelelement. Bausteine: __P__-design-switch, __P__-status,
- * __P__-chip, __P__-transport-chip, __P__-tabs; Klassen siehe design.scss und DESIGN.md.
+ * __P__-chip, __P__-transport-chip, __P__-tabs, __P__-info-card, __P__-workspace-frame (mit workspace.js);
+ * Klassen siehe design.scss und DESIGN.md.
  */
 import './design.scss';
 import deDE from './snippet/de-DE.json';
@@ -141,3 +142,6 @@ Shopware.Component.register('__P__-status', () => import('./component/status'));
 Shopware.Component.register('__P__-chip', () => import('./component/chip'));
 Shopware.Component.register('__P__-transport-chip', () => import('./component/transport-chip'));
 Shopware.Component.register('__P__-tabs', () => import('./component/tabs'));
+Shopware.Component.register('__P__-info-card', () => import('./component/info-card'));
+// Vollbild-Arbeitsplatz (DESIGN.md 7.12); Routen und Guard: import { registerWorkspace, workspaceRoutes } from './ld-admin-design/workspace'
+Shopware.Component.register('__P__-workspace-frame', () => import('./component/workspace-frame'));

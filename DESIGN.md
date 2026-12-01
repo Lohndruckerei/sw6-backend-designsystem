@@ -30,8 +30,9 @@ ld-admin-design/
 ├── VERSION          Version der Vorlage
 ├── plugins.conf     Plugins, Präfix, Plugin-Name, angebunden ja/nein
 ├── sync.sh          überträgt die Vorlage in die Plugins
-└── vorlage/         index.js (Store, Mixin, Registrierung), marker.js, constants.js, design.scss,
-                     component/{design-switch,status,chip,transport-chip,tabs}, snippet/
+└── vorlage/         index.js (Store, Mixin, Registrierung), marker.js, workspace.js, constants.js,
+                     design.scss, component/{design-switch,status,chip,transport-chip,tabs,
+                     info-card,workspace-frame}, snippet/
 ```
 
 - **Ziel im Plugin:** `src/Resources/app/administration/src/ld-admin-design/` – generiert, jede
@@ -361,16 +362,72 @@ Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`.
   eingeschaltet); Shopware-Klassen werden nicht verändert.
 
 ### 7.12 Vollbild-Arbeitsplatz (eigene Route ohne Shopware-Menü)
-Für Arbeitsplätze, die ohne Admin-Menü laufen, auch in einem eigenen Fenster (Beispiel: Ordo
-`lo-workspace` unter `/ordo/:area`, mit den Bereichen Datenprüfung/Proba und Produktion/Opus).
-Route mit `coreRoute: true`, Kopfleiste mit Markenbalken (4 px `--p-brand` oben), darunter Reiter
-nach 7.4.
+Für Arbeitsplätze, die ohne Admin-Menü laufen, auch in einem eigenen Fenster (Ordo `/ordo/:area`,
+Proba `/proba/:area`, Opus). Seit Vorlage 1.2.0 ein gemeinsamer Baustein (Entscheidung Proba Q13,
+01.12.2026): Rahmen `p-workspace-frame`, Erklärkarte `p-info-card` und `ld-admin-design/workspace.js`
+(Routen, Workspace-Guard, eigenes Fenster). Fachliches wie Warteschlange, Filter, Aktionen und Akte
+bleibt im Plugin.
+
+**Rahmen `p-workspace-frame`:** Kopfleiste (sticky, 4 px Markenbalken `--p-brand` oben) mit Icon und
+Titel, Reitern der Bereiche (`p-tabs`, Zähler und Warnung je Bereich nach 7.4), Umschalter zu den
+anderen erlaubten Arbeitsplätzen, Benutzername und den Knöpfen „In eigenem Fenster öffnen“,
+„Zurück zur Administration“ (nur wer mehr als Arbeitsplätze darf) und „Abmelden“. Darunter ein
+eigener Scroll-Bereich mit Überschrift und Erklärkarte des Bereichs, dann der Inhalt (Slot).
+Ist eine Akte offen (`file-title`), zeigt er „Zurück“ und deren Überschrift.
+
+| Prop | Bedeutung |
+|---|---|
+| `route` | Routenname des Arbeitsplatzes (wie bei `registerWorkspace`) |
+| `title`, `icon` | Titel und Icon in der Kopfleiste (Icon Standard `regular-clipboard`) |
+| `areas`, `active` | Reiter `[{ name, label, icon, count?, warn?, warnText? }]`, aktiver Bereich; Event `select` |
+| `heading`, `info` | Überschrift und Erklärtext des aktiven Bereichs |
+| `file-title`, `back-label` | offene Akte; Event `close-file` |
+| `admin-route` | Ziel „Zurück zur Administration“ (Standard aus `registerWorkspace`) |
+
+Slots: Standard (Inhalt), `bar` (zusätzlich rechts in der Kopfleiste), `heading-actions`.
+
+**Einbinden im Plugin** (Beispiel Proba):
+```js
+import { registerWorkspace, workspaceRoutes } from '../../ld-admin-design/workspace';
+
+Shopware.Module.register('ld-proba', {
+    // …
+    routes: {
+        index: { … },
+        ...workspaceRoutes({ component: 'lp-workspace-page', path: '/proba', privilege: 'ld_proba.viewer' }),
+    },
+});
+
+registerWorkspace({
+    route: 'ld.proba.workspace',          // aus workspaceRoutes: <modul>.workspace
+    fileRoute: 'ld.proba.workspaceFile',  // Akte: <pfad>/:area/akte/:id, Prop fileId
+    privilege: 'ld_proba.viewer',
+    privilegePrefix: 'ld_proba.',
+    allowedForeign: [],                   // fremde Rechte, die Arbeitsplatz-Benutzer zusätzlich haben dürfen
+    title: 'ld-proba.workspace.title',    // Snippet-Schlüssel
+    icon: 'regular-file-text',
+    adminRoute: 'ld.proba.index',
+    order: 20,                            // Reihenfolge im Umschalter und als Ziel des Guards
+});
+```
+`workspaceRoutes` nimmt optional `name`, `fileName` und `fileProp` (Ordo: `fileName: 'workspaceOrder'`,
+`fileProp: 'ordoOrderId'`). `openWorkspaceWindow(route, params)` öffnet das eigene Fenster (fester
+Name je Arbeitsplatz, kein zweites Fenster); im eigenen Fenster entfällt der Knopf.
+
+**Workspace-Guard (gemeinsam):** Der erste geladene Plugin-Stand richtet `window.ldAdminWorkspaces`
+ein, alle angemeldeten Arbeitsplätze teilen einen Guard. Ein Benutzer gilt als Arbeitsplatz-Benutzer,
+wenn er kein Admin ist und alle seine Rechte-Schlüssel (ohne `:`, also keine Entity-Rechte) zu den
+Rechte-Präfixen der angemeldeten Arbeitsplätze oder deren `allowedForeign` gehören. Dann leitet jede
+andere Admin-Route auf seinen ersten erlaubten Arbeitsplatz (`order`). Die eigenen Routen, Anmeldung,
+Sperrbildschirm und Rechtefehler bleiben offen. Weitere erlaubte Arbeitsplätze erreicht er über den
+Umschalter. Das ist nur Bedienführung; die Daten schützt der Server über die Rechte. Der Guard prüft
+nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 
 - **Eigener Scroll-Bereich ist Pflicht.** Shopware setzt `body, #app { height: 100%; overflow: hidden }`,
   denn im normalen Admin scrollt `sw-page`. Eine `coreRoute` hat das nicht. Mit nur `min-height: 100vh`
   wird der Inhalt abgeschnitten und lässt sich nicht scrollen. Das Wurzelelement deshalb so anlegen:
   ```scss
-  .p-workspace {
+  .p-workspace-frame {
       height: 100vh;
       overflow-y: auto;
   }
