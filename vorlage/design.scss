@@ -925,11 +925,21 @@ html[data-ld-marker] {
     }
 
     // Unter 1000 px bricht die Kopfleiste um: nicht mehr sticky (sonst bedeckt sie den halben Bildschirm),
-    // kompakter, Inhalt mit weniger Rand
+    // kompakter, Inhalt mit weniger Rand. Oben Titel und Knöpfe, darunter die Reiter in einer Zeile,
+    // waagerecht scrollbar (bewusste Ausnahme von 7.4 „umbrechen“, nur im Rahmen, entschieden am 01.12.2026).
     @media (max-width: 999px) {
         &__bar {
             position: static;
-            padding: 8px 12px;
+            padding: 8px 12px 0;
+        }
+
+        &__tabs {
+            order: 10;
+            flex: 0 0 100%;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: thin;
         }
 
         &__main {
@@ -937,9 +947,7 @@ html[data-ld-marker] {
         }
     }
 
-    // Unter 600 px (Handy): höchstens zwei Zeilen Kopfleiste – oben Titel und Knöpfe, darunter die Reiter in
-    // einer Zeile, waagerecht scrollbar (bewusste Ausnahme von 7.4 „umbrechen“, nur hier). Nebensächliches
-    // (eigenes Fenster, Design-Schalter, Benutzername) entfällt.
+    // Unter 600 px (Handy): noch kompakter; Nebensächliches (eigenes Fenster, Design-Schalter, Benutzername) entfällt.
     @media (max-width: 599px) {
         &__bar {
             gap: 4px 8px;
@@ -950,17 +958,8 @@ html[data-ld-marker] {
             font-size: 16px;
         }
 
-        &__tabs {
-            order: 10;
-            flex: 0 0 100%;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            overscroll-behavior-x: contain;
-            scrollbar-width: thin;
-
-            .__P__-tabs__item {
-                padding: 8px 10px;
-            }
+        &__tabs .__P__-tabs__item {
+            padding: 8px 10px;
         }
 
         &__window,
