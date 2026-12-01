@@ -102,11 +102,19 @@ sync_one() { # sync_one <entry> <check> <to>
 }
 
 build() {
+    # Über docker/sw (gemeinsame Sperre im Container, siehe CLAUDE.md im Oberordner), nie direkt docker exec.
     # Nur die Erweiterungen bauen: Der volle Admin-Build läuft in der Docker-VM in den Speicher-Engpass.
-    # Der Build läuft als www-data; vorher Schreibrecht auf public/ der Plugins geben (sonst EACCES).
+    # Der Build läuft als www-data: vorher Schreibrecht auf public/ der Plugins geben (sonst EACCES),
+    # danach dem WSL-Benutzer zurückgeben und für alle beschreibbar lassen (für spätere Builds).
+    local sw="$ROOT/../docker/sw"
+    [[ -x "$sw" ]] || die "$sw nicht gefunden oder nicht ausführbar."
+    local pub='custom/plugins/*/src/Resources/public'
     echo "Admin-Build (nur Erweiterungen) im Container '$CONTAINER' …"
-    docker exec -u root "$CONTAINER" bash -c 'chmod -R a+rwX /var/www/html/custom/plugins/*/src/Resources/public 2>/dev/null || true'
-    docker exec "$CONTAINER" bash -c 'cd /var/www/html && SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 ./bin/build-administration.sh && bin/console assets:install && bin/console cache:clear'
+    SW_CONTAINER="$CONTAINER" "$sw" -u root "chmod -R a+rwX $pub 2>/dev/null || true"
+    local rc=0
+    SW_CONTAINER="$CONTAINER" "$sw" "SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh && bin/console assets:install && bin/console cache:clear" || rc=$?
+    SW_CONTAINER="$CONTAINER" "$sw" -u root "chown -R 1000:1000 $pub && chmod -R a+rwX $pub" || true
+    return $rc
 }
 
 # ---------- Aufruf ----------
