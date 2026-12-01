@@ -459,9 +459,11 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
   (unter 1000 px) ohne waagerechte Scrollleiste. Guard mit echtem Login eines reinen
   Arbeitsplatz-Benutzers (Weiterleitung, „Zurück zur Administration“ ausgeblendet). Nach einem Build
   den Tab wirklich neu laden; ein Wechsel per Hash lädt das neue Bundle nicht.
-- Bekannt: Shopware selbst fragt nach der Anmeldung `core.basicInformation` ab und meldet ohne
-  `system_config:read` „Fehlende Berechtigungen“. Das Recht nicht nur dafür vergeben (es macht die ganze
-  Systemkonfiguration lesbar); offene Entscheidung des Benutzers.
+- Shop-Name im Hauptmenü: `sw-admin-menu.loadShopName()` fragt `core.basicInformation` ab; ohne
+  `system_config:read` antwortet die API mit 403 und Shopware zeigt „Fehlende Berechtigungen“ (z. B. für
+  Arbeitsplatz-Benutzer auf dem Weg vom Dashboard zum Arbeitsplatz). Seit Vorlage 1.2.2 überschreibt
+  `index.js` die Methode einmal für alle Plugins: ohne das Recht gleich Shopwares Rückfallwert „Shopware“,
+  keine Abfrage. `system_config:read` dafür nicht vergeben, es macht die ganze Systemkonfiguration lesbar.
 
 ## 8. CSS- und Code-Regeln
 
