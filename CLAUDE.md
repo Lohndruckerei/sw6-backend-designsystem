@@ -18,6 +18,16 @@ jedem Plugin dasselbe Look-and-Feel vor, und die Bedienung bleibt intuitiv.
   Ausführungsrecht prüfen (`chmod +x`).
 - Texte auf Deutsch; Snippets in de-DE und en-GB.
 
+## Sitzungen und Worktrees (Schema LD-DEV)
+Einheitliches Schema aller Projekte (`../CLAUDE.md`, Abschnitt „Ordner, Worktrees und Sitzungen“). Worktrees bestehen dauerhaft; die Sitzung eines Bereichs
+wird erst gestartet, wenn dort gearbeitet wird. Bereiche testen im Worktree mit gezielten Tests; Sync in die Plugins nur
+im Hauptordner, den die Hauptsitzung vergibt (`git checkout --detach <commit>`, danach zurück auf `main`).
+
+| Ebene | Ordner | Branch | Sitzung |
+|---|---|---|---|
+| Hauptordner | `ld-admin-design/` | `main` | **Admin-Design-Entwicklung** (Hauptsitzung): Doku, Version, Vertrag, Merges, Sync in die Plugins; vergibt den Hauptordner |
+| Arbeitsplatz | `.claude/worktrees/arbeitsplatz` | `arbeitsplatz/<thema>` | Admin-Design Arbeitsplatz: Vorlage `vorlage/`, DESIGN.md, sync.sh |
+
 ## Git
 - Repository: git@github.com:Lohndruckerei/sw6-backend-designsystem.git (Branch `main`)
 - Zugriff über Deploy-Key `~/.ssh/backend_designsystem_deploy` (in `core.sshCommand` hinterlegt, ohne Passphrase)
