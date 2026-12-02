@@ -70,14 +70,13 @@ sind in Shopware global), gilt:
 
 | Was | Regel | LieferLotse | Mensura |
 |---|---|---|---|
-| Präfix (Komponenten, CSS-Klassen, CSS-Variablen) | eigenes Kürzel je Plugin, 2 Buchstaben | `ld-` *(historisch)* | `lm-` |
+| Präfix (Komponenten, CSS-Klassen, CSS-Variablen) | eigenes Kürzel je Plugin, 2 Buchstaben | `ld-` | `lm-` |
 | Design-Store | `<präfix>Design` | `ldDesign` | `lmDesign` |
 | Mixin | `<präfix>-design` → `<präfix>Design`, `<präfix>DesignClass` | `ld-design` | `lm-design` |
 | Snippets | `<präfix>-design.*` | `ld-design.*` | `lm-design.*` |
 
-- **Neue Plugins wählen ein freies Kürzel** und tragen es hier ein. Das Kürzel `ld-` ist von
-  LieferLotse belegt, obwohl es eigentlich die ganze Familie meint. Eine Umbenennung auf `ll-` ist
-  möglich, aber nur in Absprache mit der LieferLotse-Entwicklung.
+- **Neue Plugins wählen ein freies Kürzel** und tragen es hier ein. Das Kürzel `ld-` gehört
+  LieferLotse und bleibt so (Entscheidung des Benutzers, 02.12.2026: keine Umbenennung auf `ll-`).
 - Belegte Kürzel (siehe `plugins.conf`): `ld-` LieferLotse, `lm-` Mensura, `lv-` Vectura, `lo-` Ordo
   (Auftragsworkflow), `lp-` Proba (Druckdaten-Prüfung), `lu-` Opus (Produktion). Vorschlag für weitere:
   `lc-` Connectoren. Das Storefront-Theme (LdTheme) und das Partnerportal brauchen kein Kürzel, solange sie
