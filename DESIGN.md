@@ -44,6 +44,9 @@ ld-admin-design/
 - **Änderungen nur hier:** in `vorlage/` ändern, `VERSION` erhöhen, committen, dann
   `./sync.sh all --build` (alle angebundenen Plugins + Admin-Build), in jedem Plugin im Shop prüfen
   und dort committen. `./sync.sh all --check` zeigt, welches Plugin veraltet ist.
+- **Jedes Update geht an alle angebundenen Plugins**, auch an die ohne Vollbild-Arbeitsplatz
+  (z. B. LieferLotse, Mensura, Vectura), selbst wenn sie die neuen Bausteine nicht nutzen. So bleiben alle
+  Plugins auf einem Stand (Entscheidung des Benutzers, 02.12.2026).
 - **Vor einem Sync die Hauptsitzung des Plugins fragen:** Hauptordner laufen oft auf losgelösten
   Test-Ständen anderer Sitzungen. `sync.sh` überspringt deshalb jedes Plugin, dessen Repo nicht auf
   `main` steht oder Änderungen außerhalb des generierten Ordners und `src/Resources/public` hat (Exit 1).
