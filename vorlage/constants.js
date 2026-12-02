@@ -1,4 +1,8 @@
-export const DESIGNS = ['a', 'b', 'c'];
+/**
+ * Designrichtung: B · Druckbogen (entschieden am 02.12.2026). A und C entfallen.
+ * DESIGNS und DEFAULT_DESIGN bleiben für Plugins, die sie noch abfragen.
+ */
+export const DESIGNS = ['b'];
 export const DEFAULT_DESIGN = 'b';
 
 export const STATES = ['ok', 'warn', 'err', 'off'];
@@ -10,7 +14,7 @@ export const STATUS_ICONS = {
     off: 'regular-ban',
 };
 
-/** Kategorie-Farben c1–c4 (in Design B: Cyan, Magenta, Gelb, Key). */
+/** Kategorie-Farben c1–c4 (Druckfarben: Cyan, Magenta, Gelb, Key). */
 export const CATEGORY_COLORS = ['c1', 'c2', 'c3', 'c4'];
 
 /**

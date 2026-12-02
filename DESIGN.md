@@ -6,15 +6,18 @@ weiteren.
 
 Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienung vor.
 
-- **Mockup der drei Richtungen (klickbar):** https://claude.ai/artifact/6j95Mxyy6QteW1cdHAixT9
+- **Mockup (frühere drei Richtungen, B gilt):** https://claude.ai/artifact/6j95Mxyy6QteW1cdHAixT9
 - **Referenz-Umsetzungen:** `sw6-lieferlotse` (Präfix `ld-`), `sw6-mensura` (Präfix `lm-`)
 
-> **Stand der Designentscheidung:** offen. Drei Richtungen sind im Praxistest umschaltbar:
-> **A · Hafen** (nah am Shopware-Standard), **B · Druckbogen** (Petrol + CMYK, *empfohlen,
-> Standard*), **C · Kompass** (Kennzahlen, Kacheln, Seitennavigation). Bis zur Entscheidung baut
-> jedes Plugin alle drei Varianten und den Schalter „Design A | B | C“ ein. Nach der Entscheidung
-> fallen die beiden anderen Varianten und der Schalter weg; dieses Dokument wird dann auf eine
-> Richtung reduziert.
+> **Designrichtung: B · Druckbogen** (Petrol, Akzent Magenta, Kategorie-Farben = Druckfarben CMYK),
+> entschieden vom Benutzer am 02.12.2026. Die Richtungen A · Hafen und C · Kompass und der Schalter
+> „Design A | B | C“ entfallen.
+>
+> **Übergang:** Seit Vorlage 1.3.0 ist `<präfix>Design` immer `'b'`; die Plugin-Konfiguration
+> `adminDesign` und die Wahl je Benutzer werden nicht mehr gelesen. `p-design-switch` zeigt nur noch
+> „Markieren“. Plugins laufen damit unverändert, ihre Zweige für A und C sind toter Code. Jedes Plugin
+> räumt in eigener Verantwortung auf (siehe Abschnitt 9a); danach entfallen in Vorlage 2.0.0 die
+> Kompatibilitätsreste (Store-Wert, `--b`-Klasse, C-Bausteine aus 7.7).
 
 ---
 
@@ -67,8 +70,6 @@ sind in Shopware global), gilt:
 | Präfix (Komponenten, CSS-Klassen, CSS-Variablen) | eigenes Kürzel je Plugin, 2 Buchstaben | `ld-` *(historisch)* | `lm-` |
 | Design-Store | `<präfix>Design` | `ldDesign` | `lmDesign` |
 | Mixin | `<präfix>-design` → `<präfix>Design`, `<präfix>DesignClass` | `ld-design` | `lm-design` |
-| Standard für alle | Plugin-Konfiguration `<Plugin>.config.adminDesign` (`a`/`b`/`c`, Standard `b`) | `LdLieferLotse.config.adminDesign` | `LdMensura.config.adminDesign` |
-| Wahl je Benutzer | `user_config`-Schlüssel `ld-<plugin>.admin-design`, Wert `{ design }` | `ld-lieferlotse.admin-design` | `ld-mensura.admin-design` |
 | Snippets | `<präfix>-design.*` | `ld-design.*` | `lm-design.*` |
 
 - **Neue Plugins wählen ein freies Kürzel** und tragen es hier ein. Das Kürzel `ld-` ist von
@@ -78,8 +79,7 @@ sind in Shopware global), gilt:
   (Auftragsworkflow), `lp-` Proba (Druckdaten-Prüfung), `lu-` Opus (Produktion). Vorschlag für weitere:
   `lc-` Connectoren. Das Storefront-Theme (LdTheme) und das Partnerportal brauchen kein Kürzel, solange sie
   keine Administration haben.
-- Alle Regeln hängen an `.<präfix>-design` bzw. `.<präfix>-design--{a|b|c}` am Wurzelelement der
-  eigenen Seite oder Karte. **Shopware-Klassen (`sw-*`, `mt-*`) werden nicht global überschrieben**,
+- Alle Regeln hängen an `.<präfix>-design` am Wurzelelement der eigenen Seite oder Karte. **Shopware-Klassen (`sw-*`, `mt-*`) werden nicht global überschrieben**,
   sondern nur innerhalb des eigenen Wurzelelements (z. B. leere Zustände in Design B).
 - Neues Plugin: Zeile in `plugins.conf` ergänzen und `./sync.sh <name>` ausführen – nicht von
   Hand kopieren.
@@ -92,7 +92,7 @@ sind in Shopware global), gilt:
 2. **Markenfarbe = Lohndruckerei.** Modulfarbe, Kopfkarte, aktiver Reiter, Icon-Kacheln.
 3. **Kategorie-Farben sind fest.** Eine Kategorie (z. B. Übertragungsweg) hat in allen Plugins
    dieselbe Farbe.
-4. **Status nie nur über Farbe.** Immer Wort + Icon (A, B) bzw. Wort + Farbpunkt (C).
+4. **Status nie nur über Farbe.** Immer Wort + Icon.
 5. **Jeder leere Bereich erklärt sich selbst.** Icon, ein Satz, ein Button.
 6. **Jedes Feld hat Hilfe.** Hilfetext mit Praxisbeispiel; Erklärkarten bei komplexen Bereichen.
 7. **Rechte sichtbar machen.** Was der Benutzer nicht darf, wird ausgeblendet oder deaktiviert mit
@@ -103,29 +103,28 @@ sind in Shopware global), gilt:
 Alle Tokens als CSS-Variablen am Wurzelelement, Namen mit Plugin-Präfix (hier `--p-` geschrieben;
 in Mensura `--lm-`, in LieferLotse `--ld-`).
 
-### Marke und Akzent je Richtung
+### Marke und Akzent
 
-| Token | A · Hafen | B · Druckbogen | C · Kompass | Verwendung |
-|---|---|---|---|---|
-| `--p-brand` | `#57D9A3` | `#0B6E79` Petrol | `#243758` Marine | Flächen, Balken, aktiver Reiter (Linie), Schalter |
-| `--p-brand-ink` | `#0E7A52` | `#0B6E79` | `#243758` | Text und Icons in Markenfarbe (lesbar auf Weiß) |
-| `--p-accent` | `#0870FF` | `#E5007E` Magenta | `#FF8A00` | sparsam: aktive Kennzahl, Hover auf Kacheln, vertikale Navigation |
-| Modulfarbe (`color` in `Module.register`) | `#0B6E79` | `#0B6E79` | `#0B6E79` | fest, unabhängig vom Schalter |
+| Token | Wert | Verwendung |
+|---|---|---|
+| `--p-brand` | `#0B6E79` Petrol | Flächen, Balken, aktiver Reiter (Linie), Schalter |
+| `--p-brand-ink` | `#0B6E79` | Text und Icons in Markenfarbe (lesbar auf Weiß) |
+| `--p-accent` | `#E5007E` Magenta | sparsam: aktive Kennzahl, Hervorhebung |
+| Modulfarbe (`color` in `Module.register`) | `#0B6E79` | fest |
 
 Getönte Flächen werden aus der Markenfarbe gemischt, nicht als eigener Wert gepflegt:
 `color-mix(in srgb, var(--p-brand) 14%, transparent)`.
 
 ### Kategorie-Farben (c1–c4)
 
-Vier Farben für Kategorien wie Übertragungswege, Bereiche oder Produktgruppen. In B sind es die
-Druckfarben (CMYK).
+Vier Farben für Kategorien wie Übertragungswege, Bereiche oder Produktgruppen: die Druckfarben (CMYK).
 
-| Token | A | B | C |
-|---|---|---|---|
-| `--p-c1` | `#0870FF` | `#009FE3` Cyan | `#2F80ED` |
-| `--p-c2` | `#633BC6` | `#E5007E` Magenta | `#8E44AD` |
-| `--p-c3` | `#0F9D8F` | `#E0A800` Gelb | `#16A085` |
-| `--p-c4` | `#D97706` | `#2B2B33` Key | `#E67E22` |
+| Token | Wert |
+|---|---|
+| `--p-c1` | `#009FE3` Cyan |
+| `--p-c2` | `#E5007E` Magenta |
+| `--p-c3` | `#E0A800` Gelb |
+| `--p-c4` | `#2B2B33` Key |
 
 Feste Zuordnung **Übertragungswege** (in allen Plugins gleich):
 
@@ -147,16 +146,12 @@ Feste Zuordnung **Versanddienstleister (Carrier)** (in allen Plugins gleich, lau
 
 Icon für Carrier und Versand allgemein: `regular-truck`. Weitere Carrier bekommen zuerst hier eine Farbe.
 
-> Hinweis: In LieferLotse sind die Übertragungswege heute als `--ld-t-<transport>` hinterlegt, in A
-> und C liegt „Portal“ dort auf der 4. und API auf der 3. Farbe. Bei der Vereinheitlichung gilt die
-> Tabelle oben.
-
 Gelb (`#E0A800`) nie als Textfarbe auf Weiß: Text in getönten Chips wird mit Dunkel gemischt
 (`color-mix(in srgb, var(--p-c3) 72%, #1c1c1c)`).
 
 ### Status
 
-| Status | Schlüssel | Text | Hintergrund | Punkt (C) | Icon |
+| Status | Schlüssel | Text | Hintergrund | Punkt | Icon |
 |---|---|---|---|---|---|
 | Aktiv / OK / Verbunden | `ok` | `#14802E` | `#E1FFE0` | `#36D046` | `regular-checkmark-s` |
 | Warnung / Prüfen / Unvollständig | `warn` | `#975A00` | `#FFF3E3` | `#FBAF18` | `regular-exclamation-triangle` |
@@ -252,38 +247,30 @@ belegt und nicht für eigene Module gedacht. Vor neuen Icons im Container prüfe
 
 ## 7. Bausteine
 
-Jeder Baustein: Zweck, Aufbau, Aussehen je Richtung. Komponentennamen mit Plugin-Präfix (`p-`).
+Jeder Baustein: Zweck, Aufbau, Aussehen. Komponentennamen mit Plugin-Präfix (`p-`).
 
-### 7.1 Design-Schalter `p-design-switch`
-In der Smart-Bar (`#smart-bar-actions`, vor „Speichern“). Segmentschalter „Design | A | B | C“,
-Tooltip mit Namen der Richtung und „(Standard)“. Speichert je Benutzer in `user_config`; ohne
-Speicherrecht bleibt die Umschaltung für die Sitzung bestehen. Der Store liest `system_config` und
-`user_config` nur mit dem jeweiligen Leserecht (sonst Standard B, keine Rechte-Meldung); Arbeitsplatz-Rollen
-brauchen deshalb keine `user_config`-Rechte. Entfällt nach der Entscheidung.
+### 7.1 Schalter „Markieren“ `p-design-switch`
+In der Smart-Bar (`#smart-bar-actions`, vor „Speichern“) ein Knopf „Markieren“ für die
+Plugin-Markierung (7.11). Früher Schalter „Design A | B | C“; der Name bleibt, damit vorhandene Seiten
+ihn behalten. Kein Laden oder Speichern in `system_config` oder `user_config` mehr.
 
 ### 7.2 Status `p-status`
 Props `state` (`ok`/`warn`/`err`/`off`) und `label` (Snippet, nie fest verdrahtet).
-- **A:** eckiges Label (Radius 4 px), ohne Icon.
-- **B:** Pill mit Icon und Wort.
-- **C:** Farbpunkt 8 px + Wort, ohne Hintergrund.
+Pill mit Icon und Wort, Farben aus Abschnitt 3 (Status).
 
 ### 7.3 Chip `p-chip` (Kategorie) und `p-transport-chip` (Übertragungsweg)
 `<p-chip label="…" color="c1|c2|c3|c4" icon="regular-…" />` setzt `--p-t` auf die
 Kategorie-Farbe; Icon 12 px + Bezeichnung. Mehrere Chips mit 4 px Abstand.
 `<p-transport-chip transport="email" />` nimmt Farbe, Icon und Bezeichnung fest aus der Vorlage.
-- **A:** grau hinterlegt, Icon in Kategorie-Farbe.
-- **B:** getönt (13 %), 3 px Farbbalken links, Text dunkel gemischt.
-- **C:** 8-px-Quadrat in Kategorie-Farbe + Text, ohne Icon.
+Getönt (13 %), 3 px Farbbalken links, Text dunkel gemischt.
 
 ### 7.4 Reiter / Navigation `p-tabs`
 `items: [{ name, label, icon, count?, urgent?, urgentLabel?, warn?, warnText?, group? }]`, Event `select`.
 `urgent` zeigt eine zweite Zahl hinter dem Zähler („12 · 3 dringend“, Wort aus `urgentLabel` oder
 Standard „dringend“), `warn` + `warnText` das Warn-Icon mit Tooltip (z. B. „Kundenservice-Fall offen“).
-- **A:** Shopware-Standard `sw-tabs` (keine eigenen Reiter).
-- **B:** horizontale Reiter mit Icon, Zähler-Pill und Warn-Icon; brechen um statt zu scrollen;
-  aktiv = Linie in `--p-brand`, Text `--p-brand-ink`.
-- **C:** vertikale Seitennavigation (230 px, sticky) mit Gruppenüberschriften, aktiv = getönter
-  Akzent-Hintergrund; unter 1000 px Breite horizontal.
+Horizontale Reiter mit Icon, Zähler-Pill und Warn-Icon; brechen um statt zu scrollen;
+aktiv = Linie in `--p-brand`, Text `--p-brand-ink`. Die vertikale Variante (`p-tabs--vertical`,
+früher Richtung C) nicht mehr neu verwenden; sie entfällt in 2.0.0.
 
 Reiter mit eigenen Routen (`ld.supplier.detail.base`, `.addresses`, …), damit Links direkt auf
 einen Reiter zeigen. Zähler zeigen die Anzahl der Einträge; Warnung, wenn etwas Pflichtiges fehlt
@@ -297,10 +284,7 @@ Shopware-Bereich (LieferLotse unter Kataloge). Modulfarbe immer `#0B6E79`.
 Oben auf jeder Detailseite, unter der Smart-Bar:
 Icon-Kachel 48 px · Titel (18 px) + Status · Meta-Zeile (Nummer, Ort, Kundennummer …) ·
 rechts Chips oder Kennzahlen (`__stats`, Warnwert in `--p-warn`).
-- **A:** keine Kopfkarte, Shopware-Standard (Titel in der Smart-Bar, Daten in Karten).
-- **B:** Kopfkarte mit 4 px Markenbalken oben.
-- **C:** Kopfkarte ohne Balken, mit Kennzahlen rechts; darunter Seitennavigation + Inhalt
-  (`p-split`).
+Mit 4 px Markenbalken oben.
 
 ### 7.6 Icon-Kachel `p-sicon`
 34 × 34 px (groß 48 px), Radius 8 px, getönte Markenfarbe, Icon in `--p-brand-ink`.
@@ -308,20 +292,20 @@ Inaktiv: `--p-off-bg`, Icon grau. Am Namen in Listen (`p-namecell`: Kachel + fet
 zweite Zeile), in Kacheln und in der Kopfkarte.
 
 ### 7.7 Listen, Filter, Kennzahlen, Kacheln
-Die Liste selbst ist `sw-entity-listing` (randlos, Shopware-Standard). Darüber je Richtung:
-- **A:** nur Liste, Suche in der Suchleiste.
-- **B:** Filterchips (`p-filters` / `p-filter`): Pill mit Zahl, aktiv getönt in Markenfarbe.
-  Typisch: „Alle 24 · Aktiv 20 · Ohne Bestellweg 3 · Inaktiv 1“.
-- **C:** Kennzahl-Kacheln (`p-kpis`, 4 Spalten, unter 1000 px 2) als Filter; darunter Werkzeugleiste
-  (`p-toolbar`) mit Umschalter Liste/Kacheln (`p-seg`, Icons `regular-list` / `regular-view-grid`)
-  und Kachelansicht (`p-tiles`, min. 260 px je Kachel).
+Die Liste selbst ist `sw-entity-listing` (randlos, Shopware-Standard). Darüber Filterchips
+(`p-filters` / `p-filter`): Pill mit Zahl, aktiv getönt in Markenfarbe.
+Typisch: „Alle 24 · Aktiv 20 · Ohne Bestellweg 3 · Inaktiv 1“.
+
+Aus der früheren Richtung C stehen Kennzahl-Kacheln (`p-kpis`), Werkzeugleiste (`p-toolbar`, `p-seg`),
+Kachelansicht (`p-tiles`) und Seitennavigation (`p-split`) noch in der Vorlage. Nicht mehr neu
+verwenden; sie entfallen in 2.0.0.
 
 Spalten: Name (mit Icon-Kachel) zuerst, Status als Baustein, Kategorien als Chips, Zahlen rechts.
-Inaktive Einträge bleiben sichtbar, Kacheln mit 65 % Deckkraft.
+Inaktive Einträge bleiben sichtbar.
 
 ### 7.8 Leere Zustände
 `sw-empty-state` (bzw. `mt-empty-state`) mit Icon 32 px, Titel „Noch keine …“, **ein** Satz, was
-hierher gehört, und **ein** Button für die erste Aktion. In B ist das Icon in Markenfarbe
+hierher gehört, und **ein** Button für die erste Aktion. Das Icon ist in Markenfarbe
 (nur innerhalb des eigenen Wurzelelements überschrieben). Optional Schrittfolge (gestrichelte
 Kästchen 1 → 2 → 3, `p-empty-steps` / `p-empty-step`) für Bereiche, die eine Einrichtung brauchen.
 
@@ -354,7 +338,7 @@ was mitgelöscht wird.
 Zeigt beim Testen, wo die Lohndruckerei-Plugins im Admin stecken und wo Hilfetexte fehlen.
 Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`.
 
-- **Einschalten:** `Alt+Umschalt+M` überall im Admin oder „Markieren“ im Design-Schalter (Smart-Bar).
+- **Einschalten:** `Alt+Umschalt+M` überall im Admin oder „Markieren“ in der Smart-Bar (7.1).
   Gilt für **alle** Plugins zugleich, gespeichert je Browser (`localStorage` `ld-admin-marker`),
   Standard aus. Kein Recht nötig, ändert keine Daten.
 - **Plugin-Bereiche:** Jedes oberste Element mit Präfix-Klasse (eigene Seiten, Karten, Erweiterungen in
@@ -405,17 +389,17 @@ Ist eine Akte offen (`file-title`), zeigt er „Zurück“ und deren Überschrif
 | `heading`, `info` | Überschrift und Erklärtext des aktiven Bereichs |
 | `file-title`, `back-label` | offene Akte; Event `close-file` |
 | `admin-route` | Ziel „Zurück zur Administration“ (Standard aus `registerWorkspace`) |
-| `design-switch` | Schalter „Design A \| B \| C“ in der Kopfleiste (Standard an; entfällt nach der Entscheidung) |
+| `design-switch` | Knopf „Markieren“ in der Kopfleiste (Standard an) |
 
 Slots: Standard (Inhalt), `brand` (ersetzt Icon + Titel), `tabs` (ersetzt die Reiter, z. B. Stationen),
 `actions` (plugin-eigene Bedienelemente rechts, z. B. Suche oder ein `p-chip` als Hinweis
 „Testmodus“ bzw. Kundenservice-Zähler), `heading-actions` (neben der Überschrift). Zähler mit zweiter
 Zahl und Warnung je Bereich über `areas` (siehe `p-tabs`, 7.4).
 Ein Klick auf Icon und Titel führt zur Startseite des Arbeitsplatzes. Beim Wechsel von Bereich oder Akte
-springt der Scroll-Bereich nach oben. Design A ohne Markenbalken; unter 1000 px ist die Kopfleiste nicht
+springt der Scroll-Bereich nach oben. Unter 1000 px ist die Kopfleiste nicht
 sticky; oben stehen Titel und Knöpfe, darunter die Reiter in einer Zeile, waagerecht scrollbar – bewusste
 Ausnahme von 7.4 („umbrechen“), nur im Rahmen, entschieden am 01.12.2026. Unter 600 px (Handy) zusätzlich
-kompakter; „In eigenem Fenster öffnen“, Design-Schalter und Benutzername entfallen dort. Meteor-Karten im Rahmen bekommen `min-width: 0`, damit sie in schmalen
+kompakter; „In eigenem Fenster öffnen“, „Markieren“ und Benutzername entfallen dort. Meteor-Karten im Rahmen bekommen `min-width: 0`, damit sie in schmalen
 Spalten nicht über den Rand laufen.
 
 **Einbinden im Plugin** (Beispiel Proba):
@@ -487,8 +471,8 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 - Gemeinsame Bausteine ohne Entitätsnamen (`p-status`, `p-chip`, `p-tabs`, `p-header`); Seiten
   und Karten mit Entitätsnamen (`ld-supplier-detail`, `lm-overview`).
 - Komponenten setzen `<präfix>DesignClass` aus dem Mixin an ihr Wurzelelement.
-- Varianten nur über `.p-design--a|b|c`-Selektoren und Tokens, nicht über `v-if` je Richtung –
-  außer der Aufbau unterscheidet sich (Kopfkarte, Seitennavigation, Kacheln).
+- Keine Verzweigung nach Designrichtung mehr (kein `v-if="p-Design === …"`, keine
+  `.p-design--a|b|c`-Selektoren in neuem Code).
 - Farben nie als Hex in Komponenten-SCSS, sondern als Token; neue Farben zuerst hier eintragen.
 - Barrierefreiheit: Schalter mit `aria-pressed`, Reiter mit `aria-current`, Navigation mit
   `aria-label`; Tooltips ergänzen, ersetzen aber keinen sichtbaren Text.
@@ -497,8 +481,7 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 ## 9. Checkliste für ein neues Plugin
 
 1. Freies Präfix wählen, in Abschnitt 1 und in `plugins.conf` eintragen (angebunden `ja`).
-2. `./sync.sh <name>` ausführen, in `main.js` `import './ld-admin-design';`, Konfigurationsfeld
-   `adminDesign` anlegen (`config.xml`, Auswahl A/B/C, Standard B), in die `CLAUDE.md` des Plugins
+2. `./sync.sh <name>` ausführen, in `main.js` `import './ld-admin-design';`, in die `CLAUDE.md` des Plugins
    den Hinweis „Admin-Design kommt aus ~/projekte/sw6-entwicklung-lohndruckerei/ld-admin-design – dort ändern, nicht lokal“.
 3. Modul mit Farbe `#0B6E79` und passendem Icon registrieren; Menüplatz nach 7.4.
 4. Listenseite nach 7.7, Detailseite mit Kopfkarte und Reitern nach 7.4/7.5.
@@ -506,8 +489,18 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
    Plugin-Markierung (7.11) prüfen: Zähler „Felder ohne Hilfetext“ muss auf jeder Seite 0 sein;
    `./hilfetexte.py <name>` muss 0 melden.
 6. Rechte je Bereich (Shopware-Rollen); nicht erlaubte Aktionen ausblenden oder deaktivieren.
-7. Im Shop in **allen drei Richtungen** prüfen, auch bei schmalem Fenster (unter 1000 px).
+7. Im Shop prüfen, auch bei schmalem Fenster (unter 1000 px).
 8. Vollbild-Arbeitsplätze (eigene Route ohne Menü) brauchen einen eigenen Scroll-Bereich (7.12).
+
+## 9a. Aufräumen nach der Entscheidung für B (je Plugin)
+
+Bis Vorlage 2.0.0 erledigt jedes angebundene Plugin in eigener Verantwortung:
+1. Zweige für A und C entfernen: `v-if="<p>Design === 'a'|'c'"`, `!== 'a'`, `columns(<p>Design)` usw.;
+   der B-Zweig bleibt ohne Bedingung.
+2. Plugin-Stile `.<p>-design--a` / `--c` löschen, `.<p>-design--b …` zu `.<p>-design …` machen.
+3. `<p>-design-switch` darf bleiben (zeigt „Markieren“).
+4. Konfigurationsfeld `adminDesign` aus `config.xml` entfernen (alte Werte in `system_config` sind harmlos).
+5. C-Bausteine (`p-kpis`, `p-toolbar`, `p-seg`, `p-tiles`, `p-split`, `p-tabs--vertical`) nicht mehr nutzen.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 

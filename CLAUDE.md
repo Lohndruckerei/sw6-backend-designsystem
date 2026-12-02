@@ -12,8 +12,9 @@ jedem Plugin dasselbe Look-and-Feel vor, und die Bedienung bleibt intuitiv.
 - Ein Plugin anbinden oder umstellen (eigenen `design/`-Ordner ablösen) nur nach Abstimmung mit
   dem Benutzer; in LieferLotse und Mensura wird parallel entwickelt.
 - Gilt nur für das Backend. Das Frontend bekommt ein gesondertes Storefront-Theme (eigenes Projekt).
-- Offene Entscheidung: Designrichtung A, B oder C. Ist sie gefallen, Vorlage und DESIGN.md auf eine
-  Richtung reduzieren und den Schalter entfernen.
+- Designrichtung **B · Druckbogen** (Entscheidung des Benutzers, 02.12.2026). Seit Vorlage 1.3.0 gilt nur B,
+  der Schalter zeigt nur noch „Markieren“. Die Plugins räumen ihre A/C-Zweige selbst auf (DESIGN.md 9a);
+  danach entfernt Vorlage 2.0.0 die Kompatibilitätsreste.
 - Shell-Befehle laufen auf LD-DEV (per SSH als `claude_ai`). Nach Änderungen an `sync.sh` das
   Ausführungsrecht prüfen (`chmod +x`).
 - Texte auf Deutsch; Snippets in de-DE und en-GB.

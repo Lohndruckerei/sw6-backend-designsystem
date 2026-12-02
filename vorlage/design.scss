@@ -1,6 +1,7 @@
-// Lohndruckerei Admin-Design: A · Hafen, B · Druckbogen, C · Kompass.
-// Alle Regeln hängen an .__P__-design / .__P__-design--{a|b|c}; Shopware-Klassen werden nur
-// innerhalb dieses Wurzelelements angepasst. Werte und Regeln: DESIGN.md.
+// Lohndruckerei Admin-Design: Richtung B · Druckbogen (entschieden am 02.12.2026).
+// Alle Regeln hängen an .__P__-design; Shopware-Klassen werden nur innerhalb dieses Wurzelelements
+// angepasst. Die Klasse .__P__-design--b setzt das Mixin weiter, damit Plugin-Stile darauf bleiben
+// können. Werte und Regeln: DESIGN.md.
 
 $p-text: var(--color-text-primary-default, #1c1c1c);
 $p-text2: var(--color-text-secondary-default, #52667a);
@@ -24,40 +25,19 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     --__P__-off: #696a6e;
     --__P__-off-bg: #eef0f4;
     --__P__-off-dot: #{$p-text3};
-}
 
-.__P__-design--a {
-    --__P__-brand: #57d9a3;
-    --__P__-brand-ink: #0e7a52;
-    --__P__-accent: #0870ff;
-    --__P__-c1: #0870ff;
-    --__P__-c2: #633bc6;
-    --__P__-c3: #0f9d8f;
-    --__P__-c4: #d97706;
-}
-
-.__P__-design--b {
+    // Marke Petrol, Akzent Magenta
     --__P__-brand: #0b6e79;
     --__P__-brand-ink: #0b6e79;
     --__P__-accent: #e5007e;
-    // Druckfarben: Cyan, Magenta, Gelb, Schwarz (Key)
+    // Kategorie-Farben = Druckfarben: Cyan, Magenta, Gelb, Schwarz (Key)
     --__P__-c1: #009fe3;
     --__P__-c2: #e5007e;
     --__P__-c3: #e0a800;
     --__P__-c4: #2b2b33;
 }
 
-.__P__-design--c {
-    --__P__-brand: #243758;
-    --__P__-brand-ink: #243758;
-    --__P__-accent: #ff8a00;
-    --__P__-c1: #2f80ed;
-    --__P__-c2: #8e44ad;
-    --__P__-c3: #16a085;
-    --__P__-c4: #e67e22;
-}
-
-// ---------- Schalter „Design A | B | C“ ----------
+// ---------- Schalter „Markieren“ (früher „Design A | B | C“) ----------
 .__P__-design-switch {
     display: inline-flex;
     align-items: center;
@@ -257,40 +237,11 @@ html[data-ld-marker] {
     }
 }
 
-.__P__-design--a .__P__-chip {
-    border-radius: 4px;
-    background: $p-sunken;
-    color: $p-text;
-
-    .__P__-chip__icon {
-        color: var(--__P__-t);
-    }
-}
-
-.__P__-design--b .__P__-chip {
+.__P__-design .__P__-chip {
     border-radius: 3px;
     background: color-mix(in srgb, var(--__P__-t) 13%, transparent);
     color: color-mix(in srgb, var(--__P__-t) 72%, #1c1c1c);
     box-shadow: inset 3px 0 0 var(--__P__-t);
-}
-
-.__P__-design--c .__P__-chip {
-    padding: 0 4px 0 0;
-    background: none;
-    color: $p-text;
-    font-weight: 500;
-
-    .__P__-chip__icon {
-        display: none;
-    }
-
-    &::before {
-        content: "";
-        width: 8px;
-        height: 8px;
-        border-radius: 2px;
-        background: var(--__P__-t);
-    }
 }
 
 // ---------- Status ----------
@@ -308,38 +259,6 @@ html[data-ld-marker] {
     &--warn { background: var(--__P__-warn-bg); color: var(--__P__-warn); }
     &--err { background: var(--__P__-err-bg); color: var(--__P__-err); }
     &--off { background: var(--__P__-off-bg); color: var(--__P__-off); }
-}
-
-.__P__-design--a .__P__-status {
-    padding: 1px 8px;
-    border-radius: 4px;
-
-    .__P__-status__icon {
-        display: none;
-    }
-}
-
-.__P__-design--c .__P__-status {
-    padding: 0;
-    background: none;
-    color: $p-text;
-    font-weight: 500;
-
-    .__P__-status__icon {
-        display: none;
-    }
-
-    &::before {
-        content: "";
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-    }
-
-    &--ok::before { background: var(--__P__-ok-dot); }
-    &--warn::before { background: var(--__P__-warn-dot); }
-    &--err::before { background: var(--__P__-err-dot); }
-    &--off::before { background: var(--__P__-off-dot); }
 }
 
 // ---------- Reiter (B horizontal, C vertikal) ----------
@@ -531,7 +450,7 @@ html[data-ld-marker] {
     }
 }
 
-.__P__-design--b .__P__-header {
+.__P__-design .__P__-header {
     border-top: 4px solid var(--__P__-brand);
 }
 
@@ -807,9 +726,9 @@ html[data-ld-marker] {
     font-size: 12.5px;
 }
 
-// Design B: Icon leerer Zustände in Markenfarbe (nur im eigenen Wurzelelement)
-.__P__-design--b .sw-empty-state__icon,
-.__P__-design--b .sw-empty-state .mt-icon {
+// Icon leerer Zustände in Markenfarbe (nur im eigenen Wurzelelement)
+.__P__-design .sw-empty-state__icon,
+.__P__-design .sw-empty-state .mt-icon {
     color: var(--__P__-brand-ink);
 }
 
@@ -976,9 +895,4 @@ html[data-ld-marker] {
             font-size: 18px;
         }
     }
-}
-
-// Design A (Shopware-nah): ohne Markenbalken
-.__P__-design--a.__P__-workspace-frame .__P__-workspace-frame__bar {
-    border-top: 0;
 }
