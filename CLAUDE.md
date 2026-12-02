@@ -14,8 +14,8 @@ jedem Plugin dasselbe Look-and-Feel vor, und die Bedienung bleibt intuitiv.
 - Gilt nur für das Backend. Das Frontend bekommt ein gesondertes Storefront-Theme (eigenes Projekt).
 - Offene Entscheidung: Designrichtung A, B oder C. Ist sie gefallen, Vorlage und DESIGN.md auf eine
   Richtung reduzieren und den Schalter entfernen.
-- Shell-Befehle in WSL über Skriptdateien ausführen (`wsl -d ubuntu -e bash …`). Nach Änderungen
-  an `sync.sh` per Windows-Pfad das Ausführungsrecht prüfen (`chmod +x`).
+- Shell-Befehle laufen auf LD-DEV (per SSH als `claude_ai`). Nach Änderungen an `sync.sh` das
+  Ausführungsrecht prüfen (`chmod +x`).
 - Texte auf Deutsch; Snippets in de-DE und en-GB.
 
 ## Git
