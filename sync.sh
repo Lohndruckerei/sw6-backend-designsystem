@@ -11,6 +11,10 @@
 # Schutz: Ein Plugin wird nur übertragen, wenn sein Repo auf main steht und außer dem generierten Ordner und
 # src/Resources/public keine Änderungen hat. Sonst wird es übersprungen (Exit 1): Hauptordner laufen oft auf
 # losgelösten Test-Ständen anderer Sitzungen. Vor einem Sync die Hauptsitzung des Plugins fragen.
+# Ein Admin-Build baut ALLE Plugins im Container (auch nicht angebundene wie Theme). Vor --build prüft das Skript
+# deshalb jeden Plugin-Ordner neben ld-admin-design (sw6-*): Steht einer nicht auf main oder hat er Änderungen
+# außerhalb des generierten Ordners und src/Resources/public, entfällt der Build (Exit 1). Vorher alle betroffenen
+# Hauptsitzungen fragen; nach deren Freigabe mit --force.
 #
 # Ziel im Plugin: src/Resources/app/administration/src/ld-admin-design/
 # Einbinden im Plugin (main.js):  import './ld-admin-design';
@@ -86,6 +90,26 @@ repo_guard() { # repo_guard <name> <dir>: 0 = darf übertragen werden
         echo "$name: ÜBERSPRUNGEN – Repo hat Änderungen außerhalb des generierten Ordners:" >&2
         echo "$foreign" | head -5 | sed 's/^/  /' >&2
         echo "  Hauptsitzung des Plugins fragen; nach Freigabe mit --force." >&2
+        return 1
+    fi
+}
+
+build_guard() { # 0 = alle Plugin-Ordner sind frei für einen Admin-Build
+    [[ "$FORCE" == 1 ]] && return 0
+    local dir name branch foreign blocked=0
+    for dir in "$ROOT"/../sw6-*/; do
+        dir="${dir%/}"; name="$(basename "$dir")"
+        git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || continue
+        branch="$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+        foreign="$(git -C "$dir" status --porcelain -uall | grep -vE "^...(${TARGET_SUB}/|src/Resources/public/)" | head -3 || true)"
+        if [[ "$branch" != "main" || -n "$foreign" ]]; then
+            [[ "$blocked" == 0 ]] && echo "Admin-Build entfällt: Er baut alle Plugins, und diese Ordner sind belegt:" >&2
+            blocked=1
+            echo "  $name: $([[ "$branch" != main ]] && echo "steht auf '$branch'" || echo 'offene Änderungen:') $(echo "$foreign" | tr '\n' ' ')" >&2
+        fi
+    done
+    if [[ "$blocked" == 1 ]]; then
+        echo "  Hauptsitzungen fragen; nach Freigabe erneut mit --build --force (die Übertragung ist schon erfolgt)." >&2
         return 1
     fi
 }
@@ -187,7 +211,11 @@ done < <(entries)
 
 if [[ "$BUILD" == 1 && "$CHECK" == 0 && -z "$TO" && "$FOUND" == 1 ]]; then
     if [[ "$SYNCED" -gt 0 ]]; then
-        build
+        if build_guard; then
+            build
+        else
+            RC=1
+        fi
     else
         echo "Kein Plugin übertragen – Admin-Build entfällt."
     fi
