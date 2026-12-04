@@ -53,7 +53,7 @@ export default {
             <li v-if="overviewLabel && !term">
                 <button type="button" class="__P__-picker__option" :class="{ 'is--active': !active }" role="option" :aria-selected="!active ? 'true' : 'false'" @click="pick(null)">
                     <mt-icon name="regular-view-grid" size="14px" />
-                    <span>{{ overviewLabel }}</span>
+                    <span class="__P__-picker__text">{{ overviewLabel }}</span>
                 </button>
             </li>
             <template v-for="group in grouped" :key="group.key">
@@ -69,7 +69,7 @@ export default {
                         @click="pick(item.name)"
                     >
                         <mt-icon :name="item.icon || 'regular-cog'" size="14px" />
-                        <span>{{ item.label }}</span>
+                        <span class="__P__-picker__text">{{ item.label }}</span>
                         <mt-icon v-if="item.warn" class="__P__-picker__warn" name="regular-exclamation-triangle" size="12px" />
                         <b>{{ item.count || 0 }}</b>
                     </button>

@@ -1215,7 +1215,7 @@ html[data-ld-marker] {
         text-align: left;
         cursor: pointer;
 
-        > span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .__P__-picker__text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
         > .mt-icon:first-child { color: var(--__P__-brand-ink); }
         b { color: $p-text2; font-weight: 600; }
 
