@@ -1,6 +1,7 @@
 /**
  * Lohndruckerei Admin-Design (Richtung B · Druckbogen) für __PLUGIN__.
  *
+ * Seiten mit metaInfo nutzen das Mixin `__P__-page-title` (Tab-Titel beim Verlassen zurücksetzen).
  * Komponenten nutzen das Mixin `__P__-design` (`__P__Design`, `__P__DesignClass`) und setzen
  * `__P__DesignClass` an ihr Wurzelelement. `__P__Design` ist immer 'b'; die Wahl A/B/C über
  * `__PLUGIN__.config.adminDesign` und user_config `__KEY__.admin-design` gibt es nicht mehr.
@@ -73,6 +74,25 @@ Shopware.Mixin.register('__P__-design', {
         __P__DesignClass() {
             return ['__P__-design', `__P__-design--${this.__P__Design}`];
         },
+    },
+});
+
+// Tab-Titel zurücksetzen (DESIGN.md 7.12): Shopwares metaInfo() setzt nur document.title und stellt beim Verlassen
+// nichts zurück; Seiten ohne eigenes metaInfo behielten sonst den alten Titel (z. B. „Datenprüfung“). Das Mixin merkt
+// sich den Titel vor der Seite und setzt ihn beim Verlassen zurück, sofern er noch der eigene ist. Für jede Seite mit
+// metaInfo: mixins: [Shopware.Mixin.getByName('__P__-page-title')]. __P__-workspace-frame nutzt es schon.
+const previousTitles = new WeakMap();
+Shopware.Mixin.register('__P__-page-title', {
+    beforeCreate() {
+        previousTitles.set(this, document.title);
+    },
+
+    beforeUnmount() {
+        const own = typeof this.$options.metaInfo === 'function' ? this.$options.metaInfo.call(this)?.title : null;
+        if (own && document.title === own && previousTitles.has(this)) {
+            document.title = previousTitles.get(this);
+        }
+        previousTitles.delete(this);
     },
 });
 

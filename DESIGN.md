@@ -467,6 +467,11 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
   Arbeitsplatz-Benutzer auf dem Weg vom Dashboard zum Arbeitsplatz). Seit Vorlage 1.2.2 überschreibt
   `index.js` die Methode einmal für alle Plugins: ohne das Recht gleich Shopwares Rückfallwert „Shopware“,
   keine Abfrage. `system_config:read` dafür nicht vergeben, es macht die ganze Systemkonfiguration lesbar.
+- Tab-Titel: Shopwares `metaInfo()` setzt nur `document.title` und stellt beim Verlassen nichts zurück; Seiten
+  ohne eigenes `metaInfo` (z. B. Mensura-Übersicht) behielten sonst „Datenprüfung“ o. Ä. Seit Vorlage 1.4.2 merkt
+  sich das Mixin `p-page-title` den Titel vor der Seite und setzt ihn beim Verlassen zurück, sofern er noch der
+  eigene ist. `p-workspace-frame` nutzt es; **jede Modulseite mit `metaInfo`** bindet es ebenfalls ein:
+  `mixins: [Shopware.Mixin.getByName('p-page-title')]`.
 
 ### 7.13 Kachelübersicht mit Durchlaufbalken `p-tile-board`
 Startseite eines Bereichs mit vielen gleichartigen Arbeitsplätzen (z. B. Stationen in Opus), wenn die Frage

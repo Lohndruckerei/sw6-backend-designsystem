@@ -129,7 +129,7 @@ export default {
 
     inject: ['loginService'],
 
-    mixins: [Shopware.Mixin.getByName('__P__-design')],
+    mixins: [Shopware.Mixin.getByName('__P__-design'), Shopware.Mixin.getByName('__P__-page-title')],
 
     emits: ['select', 'close-file'],
 
