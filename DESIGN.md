@@ -502,7 +502,8 @@ sondern ein Wechsler:
     @select="selectStation" />
 ```
 `items: [{ name, label, icon?, count?, warn?, warnText?, group?, groupLabel? }]`, `select(name)`,
-`name` null = Übersicht.
+`name` null = Übersicht. `count` ist optional: fehlt er, zeigt der Eintrag keine Zahl (z. B. Zielliste
+ohne Zähler); 0 bleibt als 0 sichtbar und wird blass.
 
 - Knopf mit aktivem Eintrag und Zähler (rot bei `warn`), aufgeklappt Suche + nach `group` gegliederte
   Liste mit Zähler und Warnzeichen; Enter nimmt den ersten Treffer, Escape oder Klick daneben schließt.

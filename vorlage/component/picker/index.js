@@ -7,6 +7,7 @@
  *       @select="selectStation" />
  *
  *   items: [{ name, label, icon?, count?, warn?, warnText?, group?, groupLabel? }]
+ *   count fehlt (undefined/null) → keine Zahl (z. B. Zielliste ohne Zähler); 0 wird als 0 gezeigt.
  *   select(name) – name null = Übersicht.
  */
 export default {
@@ -22,7 +23,7 @@ export default {
     >
         <mt-icon :name="current ? (current.icon || 'regular-cog') : 'regular-view-grid'" size="14px" />
         <span>{{ current ? current.label : overviewLabel }}</span>
-        <b v-if="current && current.count" :class="{ 'is--warn': current.warn }">{{ current.count }}</b>
+        <b v-if="current && hasCount(current)" :class="{ 'is--warn': current.warn }">{{ current.count }}</b>
         <mt-icon name="regular-chevron-down-xs" size="12px" />
     </button>
 
@@ -35,7 +36,7 @@ export default {
             class="__P__-filter __P__-picker__recent"
             @click="$emit('select', item.name)"
         >
-            {{ item.label }} <b>{{ item.count || 0 }}</b>
+            {{ item.label }} <b v-if="hasCount(item)">{{ item.count }}</b>
         </button>
     </template>
 
@@ -62,7 +63,7 @@ export default {
                     <button
                         type="button"
                         class="__P__-picker__option"
-                        :class="{ 'is--active': item.name === active, 'is--idle': !item.count && !item.warn }"
+                        :class="{ 'is--active': item.name === active, 'is--idle': item.count === 0 && !item.warn }"
                         role="option"
                         :aria-selected="item.name === active ? 'true' : 'false'"
                         :title="item.warn ? item.warnText : null"
@@ -71,7 +72,7 @@ export default {
                         <mt-icon :name="item.icon || 'regular-cog'" size="14px" />
                         <span class="__P__-picker__text">{{ item.label }}</span>
                         <mt-icon v-if="item.warn" class="__P__-picker__warn" name="regular-exclamation-triangle" size="12px" />
-                        <b>{{ item.count || 0 }}</b>
+                        <b v-if="hasCount(item)">{{ item.count }}</b>
                     </button>
                 </li>
             </template>
@@ -128,6 +129,10 @@ export default {
     },
 
     methods: {
+        hasCount(item) {
+            return item.count !== undefined && item.count !== null;
+        },
+
         toggle() {
             if (this.open) {
                 this.close();
