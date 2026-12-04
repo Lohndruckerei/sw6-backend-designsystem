@@ -274,6 +274,8 @@ Horizontale Reiter mit Icon, Zähler-Pill und Warn-Icon; brechen um statt zu scr
 aktiv = Linie in `--p-brand`, Text `--p-brand-ink`. Die vertikale Variante (`p-tabs--vertical`,
 früher Richtung C) nicht mehr neu verwenden; sie entfällt in 2.0.0.
 
+Mehr als etwa 6 gleichartige Einträge (z. B. Stationen): Wechsler `p-picker` (7.14) statt Reiter.
+
 Reiter mit eigenen Routen (`ld.supplier.detail.base`, `.addresses`, …), damit Links direkt auf
 einen Reiter zeigen. Zähler zeigen die Anzahl der Einträge; Warnung, wenn etwas Pflichtiges fehlt
 (z. B. „Kein Bestellweg“).
@@ -300,7 +302,7 @@ Typisch: „Alle 24 · Aktiv 20 · Ohne Bestellweg 3 · Inaktiv 1“.
 
 Aus der früheren Richtung C stehen Kennzahl-Kacheln (`p-kpis`), Werkzeugleiste (`p-toolbar`, `p-seg`),
 Kachelansicht (`p-tiles`) und Seitennavigation (`p-split`) noch in der Vorlage. Nicht mehr neu
-verwenden; sie entfallen in 2.0.0.
+verwenden; sie entfallen in 2.0.0. Für eine Übersicht als Kacheln gilt `p-tile-board` (7.13).
 
 Spalten: Name (mit Icon-Kachel) zuerst, Status als Baustein, Kategorien als Chips, Zahlen rechts.
 Inaktive Einträge bleiben sichtbar.
@@ -465,6 +467,48 @@ nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
   Arbeitsplatz-Benutzer auf dem Weg vom Dashboard zum Arbeitsplatz). Seit Vorlage 1.2.2 überschreibt
   `index.js` die Methode einmal für alle Plugins: ohne das Recht gleich Shopwares Rückfallwert „Shopware“,
   keine Abfrage. `system_config:read` dafür nicht vergeben, es macht die ganze Systemkonfiguration lesbar.
+
+### 7.13 Kachelübersicht mit Durchlaufbalken `p-tile-board`
+Startseite eines Bereichs mit vielen gleichartigen Arbeitsplätzen (z. B. Stationen in Opus), wenn die Frage
+„Wo staut es sich, läuft alles?“ auf einen Blick beantwortet sein soll. Entscheidung des Benutzers vom
+04.12.2026 (Variante „Kacheln je Prozess mit Prozess-Balken“), angelehnt an Leitstände und Andon-Tafeln.
+
+```html
+<p-tile-board :groups="groups" @select="openStation" />
+```
+`groups: [{ key, label, color?, state?, stateLabel?, items: [{ name, label, icon?, count, parts?: { active,
+waiting, blocked }, meta?, state?, stateText?, inactive? }] }]`
+
+- **Durchlaufbalken** oben: ein Abschnitt je Gruppe in der Reihenfolge des Ablaufs, Breite = offene
+  Einträge, Farbe = Zustand (Petrol ok, Gelb warn, Rot err, grau ohne Arbeit). Klick springt zur Gruppe.
+  Ohne `state` gilt der schlechteste Zustand der Kacheln; `stateLabel` (z. B. „Engpass“) steht am Abschnitt
+  und an der Überschrift. Was ein Engpass ist, entscheidet das Plugin (z. B. Überfälliges, Angehaltenes oder
+  mehr offen als die Kapazität).
+- **Filter** „Mit Arbeit · Alle“ (Filterchips 7.7), Standard „Mit Arbeit“. Kacheln ohne Arbeit (`count` 0,
+  kein warn/err) werden dann je Gruppe zu einer blassen Sammelkachel „Mimaki C, Mimaki D · frei“.
+- **Kachel**: Icon + Name, große Zahl (offen), Teilbalken in Arbeit (Petrol) / wartet (Petrol hell) /
+  angehalten (Rot), darunter eine Zeile `meta` (z. B. „1 in Arbeit · 9 fertig“). warn/err: farbiger
+  Rahmen, `stateText` statt `meta` („2 überfällig · 1 angehalten“). Immer mit Wort, nie nur Farbe.
+- Gruppenpunkt in der Kategorie-Farbe (`color` c1–c4), sonst Petrol. Legende der Teilbalken unten.
+- Keine zweite Liste derselben Einträge daneben (Tabelle oder Reiter); Details gehören auf die Seite
+  des Eintrags.
+
+### 7.14 Wechsler statt vieler Reiter `p-picker`
+Ab etwa 7 gleichartigen Einträgen (Stationen, Lager, Maschinen) keine Reiterreihe mehr in der Kopfleiste,
+sondern ein Wechsler:
+
+```html
+<p-picker :items="items" :active="stationId" :recent="recent" :overview-label="$tc('…allStations')"
+    @select="selectStation" />
+```
+`items: [{ name, label, icon?, count?, warn?, warnText?, group?, groupLabel? }]`, `select(name)`,
+`name` null = Übersicht.
+
+- Knopf mit aktivem Eintrag und Zähler (rot bei `warn`), aufgeklappt Suche + nach `group` gegliederte
+  Liste mit Zähler und Warnzeichen; Enter nimmt den ersten Treffer, Escape oder Klick daneben schließt.
+- Daneben bis zu drei zuletzt gewählte Einträge als Filterchips (`recent`, merkt sich das Plugin, z. B. in
+  localStorage `<key>.recent`).
+- Bis etwa 6 Einträge bleiben Reiter (`p-tabs`, 7.4) richtig.
 
 ## 8. CSS- und Code-Regeln
 
