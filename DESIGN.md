@@ -78,7 +78,8 @@ sind in Shopware global), gilt:
 - **Neue Plugins wählen ein freies Kürzel** und tragen es hier ein. Das Kürzel `ld-` gehört
   LieferLotse und bleibt so (Entscheidung des Benutzers, 02.12.2026: keine Umbenennung auf `ll-`).
 - Belegte Kürzel (siehe `plugins.conf`): `ld-` LieferLotse, `lm-` Mensura, `lv-` Vectura, `lo-` Ordo
-  (Auftragsworkflow), `lp-` Proba (Druckdaten-Prüfung), `lu-` Opus (Produktion). Vorschlag für weitere:
+  (Auftragsworkflow), `lp-` Proba (Druckdaten-Prüfung), `lu-` Opus (Produktion), `lz-` Pecunia (Zahlarten, Zuschläge;
+  angebunden 05.12.2026). Vorschlag für weitere:
   `lc-` Connectoren. Das Storefront-Theme (LdTheme) und das Partnerportal brauchen kein Kürzel, solange sie
   keine Administration haben.
 - Alle Regeln hängen an `.<präfix>-design` am Wurzelelement der eigenen Seite oder Karte. **Shopware-Klassen (`sw-*`, `mt-*`) werden nicht global überschrieben**,
@@ -364,6 +365,7 @@ Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`.
   | `lo-` | Ordo | `#633BC6` |
   | `lp-` | Proba | `#E5007E` |
   | `lu-` | Opus | `#2B2B33` |
+  | `lz-` | Pecunia | `#65A30D` |
   | – | Hilfetext fehlt | `#E2262A` gestrichelt |
 
   Neues Plugin: Farbe in `vorlage/constants.js` (`MARKER_COLORS`) und hier ergänzen.

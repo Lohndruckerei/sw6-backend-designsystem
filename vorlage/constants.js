@@ -28,6 +28,7 @@ export const MARKER_COLORS = {
     lo: '#633bc6', // Ordo
     lp: '#e5007e', // Proba
     lu: '#2b2b33', // Opus
+    lz: '#65a30d', // Pecunia
 };
 export const MARKER_FALLBACK_COLOR = '#0b6e79';
 
