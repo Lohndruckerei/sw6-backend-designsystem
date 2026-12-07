@@ -35,6 +35,8 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     --__P__-c2: #e5007e;
     --__P__-c3: #e0a800;
     --__P__-c4: #2b2b33;
+    // Merkmal ohne Kategorie (p-chip color="neutral", DESIGN.md 7.3)
+    --__P__-neutral: #52667a;
 }
 
 // ---------- Schalter „Markieren“ (früher „Design A | B | C“) ----------

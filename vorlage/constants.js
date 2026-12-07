@@ -13,6 +13,9 @@ export const STATUS_ICONS = {
 /** Kategorie-Farben c1–c4 (Druckfarben: Cyan, Magenta, Gelb, Key). */
 export const CATEGORY_COLORS = ['c1', 'c2', 'c3', 'c4'];
 
+/** Erlaubte Farben für p-chip: Kategorie-Farben plus „neutral“ für Merkmale ohne Kategorie (DESIGN.md 7.3). */
+export const CHIP_COLORS = [...CATEGORY_COLORS, 'neutral'];
+
 /**
  * Plugin-Markierung (Testmodus): feste Farbe je Plugin-Präfix (DESIGN.md 7.11).
  * Rot ist für „Hilfetext fehlt“ reserviert.

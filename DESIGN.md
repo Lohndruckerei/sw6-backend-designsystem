@@ -267,6 +267,9 @@ Pill mit Icon und Wort, Farben aus Abschnitt 3 (Status).
 Kategorie-Farbe; Icon 12 px + Bezeichnung. Mehrere Chips mit 4 px Abstand.
 `<p-transport-chip transport="email" />` nimmt Farbe, Icon und Bezeichnung fest aus der Vorlage.
 Getönt (13 %), 3 px Farbbalken links, Text dunkel gemischt.
+**Merkmal ohne Kategorie** (z. B. Ersatzsendung „Ersatz für 4711“, Kopie, Nachdruck): `color="neutral"`
+(Grau `#52667A`, Token `--p-neutral`), immer mit Icon und `title` als Erklärung. Keine Kategorie-Farbe
+zweckentfremden und keinen Status nehmen: ein Merkmal ist weder Kategorie noch Zustand.
 
 ### 7.4 Reiter / Navigation `p-tabs`
 `items: [{ name, label, icon, count?, urgent?, urgentLabel?, warn?, warnText?, group? }]`, Event `select`.

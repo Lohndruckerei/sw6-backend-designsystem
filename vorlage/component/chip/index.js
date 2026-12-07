@@ -1,10 +1,10 @@
-import { CATEGORY_COLORS } from '../../constants';
+import { CHIP_COLORS } from '../../constants';
 
 /**
- * Kategorie-Chip. Aussehen je Design: A grau mit farbigem Icon,
- * B getönt mit Farbbalken (CMYK), C farbiges Quadrat.
+ * Kategorie-Chip (DESIGN.md 7.3): getönt mit Farbbalken links.
  *
- * color: c1 | c2 | c3 | c4 (Kategorie-Farbe aus DESIGN.md)
+ * color: c1 | c2 | c3 | c4 (Kategorie-Farbe) oder neutral (Merkmal ohne Kategorie, z. B. „Ersatz für 4711“;
+ *        grau, möglichst mit Icon und title als Erklärung)
  */
 export default {
     template: `
@@ -32,7 +32,7 @@ export default {
             type: String,
             required: false,
             default: 'c1',
-            validator: (value) => CATEGORY_COLORS.includes(value),
+            validator: (value) => CHIP_COLORS.includes(value),
         },
 
         icon: {
