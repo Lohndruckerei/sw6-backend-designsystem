@@ -1,8 +1,4 @@
-/**
- * Designrichtung: B · Druckbogen (entschieden am 02.12.2026). A und C entfallen.
- * DESIGNS und DEFAULT_DESIGN bleiben für Plugins, die sie noch abfragen.
- */
-export const DESIGNS = ['b'];
+/** Designrichtung: B · Druckbogen (entschieden am 02.12.2026). Nur noch für den Store in index.js. */
 export const DEFAULT_DESIGN = 'b';
 
 export const STATES = ['ok', 'warn', 'err', 'off'];

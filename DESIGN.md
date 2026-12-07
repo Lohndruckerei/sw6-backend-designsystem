@@ -17,7 +17,8 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > `adminDesign` und die Wahl je Benutzer werden nicht mehr gelesen. `p-design-switch` zeigt nur noch
 > „Markieren“. Plugins laufen damit unverändert, ihre Zweige für A und C sind toter Code. Jedes Plugin
 > räumt in eigener Verantwortung auf (siehe Abschnitt 9a); danach entfallen in Vorlage 2.0.0 die
-> Kompatibilitätsreste (Store-Wert, `--b`-Klasse, C-Bausteine aus 7.7).
+> Kompatibilitätsreste (Store-Wert, `--b`-Klasse, C-Bausteine aus 7.7). Ungenutzte C-Reste (`p-kpis`, `p-seg`,
+> `p-split`, `p-tabs--vertical`) hat Vorlage 1.5.0 schon entfernt.
 
 ---
 
@@ -33,9 +34,9 @@ ld-admin-design/
 ├── VERSION          Version der Vorlage
 ├── plugins.conf     Plugins, Präfix, Plugin-Name, angebunden ja/nein
 ├── sync.sh          überträgt die Vorlage in die Plugins
-└── vorlage/         index.js (Store, Mixin, Registrierung), marker.js, workspace.js, constants.js,
-                     design.scss, component/{design-switch,status,chip,transport-chip,tabs,
-                     info-card,workspace-frame}, snippet/
+└── vorlage/         index.js (Store, Mixins, Registrierung), marker.js (+ marker-ui.js, marker.scss,
+                     nachgeladen), workspace.js, constants.js, design.scss, component/{design-switch,
+                     status,chip,transport-chip,tabs,info-card,tile-board,picker,workspace-frame}, snippet/
 ```
 
 - **Ziel im Plugin:** `src/Resources/app/administration/src/ld-admin-design/` – generiert, jede
@@ -272,8 +273,8 @@ Getönt (13 %), 3 px Farbbalken links, Text dunkel gemischt.
 `urgent` zeigt eine zweite Zahl hinter dem Zähler („12 · 3 dringend“, Wort aus `urgentLabel` oder
 Standard „dringend“), `warn` + `warnText` das Warn-Icon mit Tooltip (z. B. „Kundenservice-Fall offen“).
 Horizontale Reiter mit Icon, Zähler-Pill und Warn-Icon; brechen um statt zu scrollen;
-aktiv = Linie in `--p-brand`, Text `--p-brand-ink`. Die vertikale Variante (`p-tabs--vertical`,
-früher Richtung C) nicht mehr neu verwenden; sie entfällt in 2.0.0.
+aktiv = Linie in `--p-brand`, Text `--p-brand-ink`. Die vertikale Variante (früher Richtung C) ist seit
+Vorlage 1.5.0 entfernt (Props `vertical`, `groups`).
 
 Mehr als etwa 6 gleichartige Einträge (z. B. Stationen): Wechsler `p-picker` (7.14) statt Reiter.
 
@@ -301,9 +302,10 @@ Die Liste selbst ist `sw-entity-listing` (randlos, Shopware-Standard). Darüber 
 (`p-filters` / `p-filter`): Pill mit Zahl, aktiv getönt in Markenfarbe.
 Typisch: „Alle 24 · Aktiv 20 · Ohne Bestellweg 3 · Inaktiv 1“.
 
-Aus der früheren Richtung C stehen Kennzahl-Kacheln (`p-kpis`), Werkzeugleiste (`p-toolbar`, `p-seg`),
-Kachelansicht (`p-tiles`) und Seitennavigation (`p-split`) noch in der Vorlage. Nicht mehr neu
-verwenden; sie entfallen in 2.0.0. Für eine Übersicht als Kacheln gilt `p-tile-board` (7.13).
+Aus der früheren Richtung C stehen Werkzeugleiste (`p-toolbar`) und Kachelansicht (`p-tiles`) noch in der
+Vorlage, weil Plugins sie nutzen. Nicht mehr neu verwenden; sie entfallen in 2.0.0. Kennzahl-Kacheln
+(`p-kpis`), Umschalter (`p-seg`) und Seitennavigation (`p-split`) nutzte kein Plugin mehr; Vorlage 1.5.0
+hat sie entfernt. Für eine Übersicht als Kacheln gilt `p-tile-board` (7.13).
 
 Spalten: Name (mit Icon-Kachel) zuerst, Status als Baustein, Kategorien als Chips, Zahlen rechts.
 Inaktive Einträge bleiben sichtbar.
@@ -341,7 +343,9 @@ was mitgelöscht wird.
 
 ### 7.11 Plugin-Markierung (Testmodus)
 Zeigt beim Testen, wo die Lohndruckerei-Plugins im Admin stecken und wo Hilfetexte fehlen.
-Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`.
+Eingeführt am 18.11.2026 (Vorlage 1.1.0), `vorlage/marker.js`. Seit Vorlage 1.5.0 trägt jede Admin-Seite nur
+den kleinen Anmeldeteil (Tastenkürzel, gespeicherte Wahl); Scan, Legende und Stile (`marker-ui.js`,
+`marker.scss`) lädt erst das Einschalten nach, einmal für alle Plugins.
 
 - **Einschalten:** `Alt+Umschalt+M` überall im Admin oder „Markieren“ in der Smart-Bar (7.1).
   Gilt für **alle** Plugins zugleich, gespeichert je Browser (`localStorage` `ld-admin-marker`),
@@ -554,7 +558,8 @@ Bis Vorlage 2.0.0 erledigt jedes angebundene Plugin in eigener Verantwortung:
 2. Plugin-Stile `.<p>-design--a` / `--c` löschen, `.<p>-design--b …` zu `.<p>-design …` machen.
 3. `<p>-design-switch` darf bleiben (zeigt „Markieren“).
 4. Konfigurationsfeld `adminDesign` aus `config.xml` entfernen (alte Werte in `system_config` sind harmlos).
-5. C-Bausteine (`p-kpis`, `p-toolbar`, `p-seg`, `p-tiles`, `p-split`, `p-tabs--vertical`) nicht mehr nutzen.
+5. C-Bausteine (`p-toolbar`, `p-tiles`) nicht mehr nutzen; `p-kpis`, `p-seg`, `p-split`, `p-tabs--vertical` sind
+   seit Vorlage 1.5.0 entfernt.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 
