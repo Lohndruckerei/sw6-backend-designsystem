@@ -962,3 +962,32 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         font-size: 13px;
     }
 }
+
+// ---------- Sprung in andere Arbeitsplätze (DESIGN.md 7.15) ----------
+.__P__-workplace-jump {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid $p-border;
+        border-radius: 6px;
+        background: $p-surface;
+        color: var(--__P__-brand-ink);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--__P__-brand);
+            background: color-mix(in srgb, var(--__P__-brand) 8%, $p-surface);
+        }
+    }
+}

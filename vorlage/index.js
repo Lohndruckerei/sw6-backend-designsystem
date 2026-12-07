@@ -6,7 +6,7 @@
  * `__P__DesignClass` an ihr Wurzelelement. `__P__Design` ist immer 'b'; die Wahl A/B/C über
  * `__PLUGIN__.config.adminDesign` und user_config `__KEY__.admin-design` gibt es nicht mehr.
  * Bausteine: __P__-design-switch (nur noch „Markieren“), __P__-status, __P__-chip, __P__-transport-chip,
- * __P__-tabs, __P__-info-card, __P__-tile-board, __P__-picker, __P__-workspace-frame (mit workspace.js); Klassen siehe design.scss und DESIGN.md.
+ * __P__-tabs, __P__-info-card, __P__-tile-board, __P__-picker, __P__-workplace-jump, __P__-workspace-frame (mit workspace.js); Klassen siehe design.scss und DESIGN.md.
  */
 import './design.scss';
 import deDE from './snippet/de-DE.json';
@@ -104,5 +104,6 @@ Shopware.Component.register('__P__-tabs', () => import('./component/tabs'));
 Shopware.Component.register('__P__-info-card', () => import('./component/info-card'));
 Shopware.Component.register('__P__-tile-board', () => import('./component/tile-board'));
 Shopware.Component.register('__P__-picker', () => import('./component/picker'));
+Shopware.Component.register('__P__-workplace-jump', () => import('./component/workplace-jump'));
 // Vollbild-Arbeitsplatz (DESIGN.md 7.12); Routen und Guard: import { registerWorkspace, workspaceRoutes } from './ld-admin-design/workspace'
 Shopware.Component.register('__P__-workspace-frame', () => import('./component/workspace-frame'));

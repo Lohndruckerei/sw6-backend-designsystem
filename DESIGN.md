@@ -41,7 +41,7 @@ ld-admin-design/
 ├── sync.sh          überträgt die Vorlage in die Plugins
 └── vorlage/         index.js (Store, Mixins, Registrierung), marker.js (+ marker-ui.js, marker.scss,
                      nachgeladen), workspace.js, constants.js, design.scss, component/{design-switch,
-                     status,chip,transport-chip,tabs,info-card,tile-board,picker,workspace-frame}, snippet/
+                     status,chip,transport-chip,tabs,info-card,tile-board,picker,workplace-jump,workspace-frame}, snippet/
 ```
 
 - **Ziel im Plugin:** `src/Resources/app/administration/src/ld-admin-design/` – generiert, jede
@@ -535,6 +535,42 @@ Umleiten-Dialog. Anders als `overview-label` legt er keinen wählbaren Eintrag a
 - Daneben bis zu drei zuletzt gewählte Einträge als Filterchips (`recent`, merkt sich das Plugin, z. B. in
   localStorage `<key>.recent`).
 - Bis etwa 6 Einträge bleiben Reiter (`p-tabs`, 7.4) richtig.
+
+### 7.15 Sprung in andere Arbeitsplätze `p-workplace-jump`
+Seit Vorlage 1.8.0 (Ü1, Absprache in `fragenkatalog/KOORDINATION-BEDIENUNG.md`). In der Kopfkarte einer Akte rechts
+(`p-header`, Bereich actions) Links „In Ordo öffnen“, „In Proba öffnen“, „In Opus öffnen“, „In Versand öffnen“ für
+denselben Auftrag:
+
+```html
+<p-workplace-jump :order-id="order.id" :order-number="order.orderNumber"
+    :line-item-id="lineItem?.id" :position-number="lineItem?.position" />
+```
+- Es erscheinen nur Arbeitsplätze, deren Modul registriert ist (Plugin installiert und aktiv) und deren Einsprung
+  in `WORKPLACES` (`constants.js`) eingetragen ist, nie der eigene. Fehlen die Angaben für ein Ziel (z. B. Opus ohne
+  Bestellnummer), entfällt dessen Knopf; ohne Ziel zeigt der Baustein nichts.
+- Lose Kopplung: nur Admin-Adressen, je Arbeitsplatz ein eigenes Ziel (Tabelle). Ist der Treffer eindeutig, öffnet das
+  Ziel die Akte, bei mehreren die gefilterte Liste, ohne Treffer einen leeren Zustand mit „Zur Liste“. Wertet ein Ziel
+  die Angaben noch nicht aus, landet man in dessen Liste.
+- Echte Links (`<a href>`), Strg/Mittelklick öffnet einen neuen Tab. Neue Einsprünge meldet die Sitzung an
+  Admin-Design; sie kommen als kleine Vorlagen-Version in `WORKPLACES`.
+
+| Arbeitsplatz | Modul | Einsprung |
+|---|---|---|
+| Ordo | `ld-ordo` | `#/ld/ordo/list?order=<orderId>&lineItem=<lineItemId>` |
+| Proba | `ld-proba` | `#/ld-proba/proba?order=<orderId>&lineItem=<lineItemId>` |
+| Opus | `ld-opus` | `#/opus?term=<orderNumber>` bzw. `term=<orderNumber> - <positionNumber>` |
+| Versand (Vectura) | `ld-vectura` | Bestellung `sw.order.detail.general` (`id` = orderId) |
+
+### 7.16 Begriffsverzeichnis (einheitliche Wörter)
+Seit Vorlage 1.8.0 (Ü2): gleiche Sache, gleiches Wort in allen Plugins. Gilt für Texte (Snippets), nicht für technische
+Schlüssel. Neue Paare melden die Sitzungen an Admin-Design; Admin-Design entscheidet mit Umgebung LD-DEV, bei Streit
+der Benutzer. Das Wort allein „Freigegeben“ nicht mehr verwenden, weil unklar ist, wer freigegeben hat.
+
+| Bedeutung | Begriff (de-DE) | en-GB | statt bisher |
+|---|---|---|---|
+| Kunde hat die Druckdaten freigegeben | „Vom Kunden freigegeben“ | “Approved by customer” | Proba „Kunde hat freigegeben“ |
+| Auftrag darf in die Produktion | „Für Produktion frei“ | “Released for production” | Ordo „Freigegeben“ |
+| Kunde muss neue Daten liefern | „Neue Daten nötig“ | “New files needed” | Ordo „Daten fehlerhaft“ |
 
 ## 8. CSS- und Code-Regeln
 
