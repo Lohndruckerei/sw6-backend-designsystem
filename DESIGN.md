@@ -19,6 +19,11 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > räumt in eigener Verantwortung auf (siehe Abschnitt 9a); danach entfallen in Vorlage 2.0.0 die
 > Kompatibilitätsreste (Store-Wert, `--b`-Klasse, C-Bausteine aus 7.7). Ungenutzte C-Reste (`p-kpis`, `p-seg`,
 > `p-split`, `p-tabs--vertical`) hat Vorlage 1.5.0 schon entfernt.
+>
+> **Geplant für 2.0.0** (Entscheidung des Benutzers, Runde 26, 07.12.2026): ein gemeinsames Präfix für die
+> Design-Klassen (z. B. `ldd-filter` statt `lm-filter`). Das erste Plugin lädt die Stile einmal für alle, mit
+> Versionsprüfung; jedes Plugin bleibt allein lauffähig. Bis dahin bringt jedes Plugin seine eigene Kopie mit.
+> Verlangt Änderungen in den Templates aller Plugins und eine eigene Abstimmungsrunde.
 
 ---
 
