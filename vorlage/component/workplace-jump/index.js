@@ -29,7 +29,7 @@ export default {
         orderId: { type: String, default: null },
         lineItemId: { type: String, default: null },
         orderNumber: { type: String, default: null },
-        /** Positionsnummer in der Bestellung (z. B. 2), für Opus „10023 - 2“. */
+        /** Positionsnummer in der Bestellung (z. B. 2), für Opus „10023-2“. */
         positionNumber: { type: [String, Number], default: null },
     },
 

@@ -82,7 +82,7 @@ export const WORKPLACES = [
         module: 'ld-opus',
         icon: 'regular-cog',
         target: ({ orderNumber, positionNumber }) => (orderNumber
-            ? { path: '/opus', query: { term: positionNumber ? `${orderNumber} - ${positionNumber}` : String(orderNumber) } }
+            ? { path: '/opus', query: { term: positionNumber ? `${orderNumber}-${positionNumber}` : String(orderNumber) } }
             : null),
     },
     {

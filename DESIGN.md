@@ -558,7 +558,7 @@ denselben Auftrag:
 |---|---|---|
 | Ordo | `ld-ordo` | `#/ld/ordo/list?order=<orderId>&lineItem=<lineItemId>` |
 | Proba | `ld-proba` | `#/ld-proba/proba?order=<orderId>&lineItem=<lineItemId>` |
-| Opus | `ld-opus` | `#/opus?term=<orderNumber>` bzw. `term=<orderNumber> - <positionNumber>` |
+| Opus | `ld-opus` | `#/opus?term=<orderNumber>` bzw. `term=<orderNumber>-<positionNumber>` |
 | Versand (Vectura) | `ld-vectura` | Bestellung `sw.order.detail.general` (`id` = orderId) |
 
 ### 7.16 Begriffsverzeichnis (einheitliche Wörter)
