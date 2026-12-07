@@ -90,6 +90,9 @@ sind in Shopware global), gilt:
   keine Administration haben.
 - Alle Regeln hängen an `.<präfix>-design` am Wurzelelement der eigenen Seite oder Karte. **Shopware-Klassen (`sw-*`, `mt-*`) werden nicht global überschrieben**,
   sondern nur innerhalb des eigenen Wurzelelements (z. B. leere Zustände in Design B).
+- **Modale (`sw-modal`) und andere Teleports** hängen am `body`, also außerhalb der eigenen Seite und des
+  Vollbild-Rahmens. Dort fehlen die Tokens, und Chips und Status bleiben ungefärbt. Deshalb an jedes eigene
+  Modal `:class="<präfix>DesignClass"` setzen (Mixin `<präfix>-design` in der Komponente, die das Modal öffnet).
 - Neues Plugin: Zeile in `plugins.conf` ergänzen und `./sync.sh <name>` ausführen – nicht von
   Hand kopieren.
 
@@ -523,6 +526,9 @@ sondern ein Wechsler:
 `items: [{ name, label, icon?, count?, warn?, warnText?, group?, groupLabel? }]`, `select(name)`,
 `name` null = Übersicht. `count` ist optional: fehlt er, zeigt der Eintrag keine Zahl (z. B. Zielliste
 ohne Zähler); 0 bleibt als 0 sichtbar und wird blass.
+`placeholder` (seit 1.7.0) ist der Text im Knopf, solange nichts gewählt ist, z. B. „Ziel wählen“ im
+Umleiten-Dialog. Anders als `overview-label` legt er keinen wählbaren Eintrag an. Ist beides gesetzt, zeigt der Knopf
+`overview-label`.
 
 - Knopf mit aktivem Eintrag und Zähler (rot bei `warn`), aufgeklappt Suche + nach `group` gegliederte
   Liste mit Zähler und Warnzeichen; Enter nimmt den ersten Treffer, Escape oder Klick daneben schließt.

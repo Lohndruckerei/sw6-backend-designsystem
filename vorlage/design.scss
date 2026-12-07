@@ -847,6 +847,7 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         cursor: pointer;
 
         > .mt-icon:first-child { color: var(--__P__-brand-ink); }
+        .is--placeholder { color: $p-text3; font-weight: 400; }
 
         b {
             padding: 0 6px;

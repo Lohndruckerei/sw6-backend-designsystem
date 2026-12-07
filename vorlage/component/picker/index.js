@@ -9,6 +9,7 @@
  *   items: [{ name, label, icon?, count?, warn?, warnText?, group?, groupLabel? }]
  *   count fehlt (undefined/null) → keine Zahl (z. B. Zielliste ohne Zähler); 0 wird als 0 gezeigt.
  *   select(name) – name null = Übersicht.
+ *   placeholder: Text im Knopf ohne Auswahl, ohne Eintrag „Übersicht“ (z. B. Ziel im Umleiten-Dialog).
  */
 export default {
     template: `
@@ -21,8 +22,8 @@ export default {
         :aria-expanded="open ? 'true' : 'false'"
         @click="toggle"
     >
-        <mt-icon :name="current ? (current.icon || 'regular-cog') : 'regular-view-grid'" size="14px" />
-        <span>{{ current ? current.label : overviewLabel }}</span>
+        <mt-icon :name="current ? (current.icon || 'regular-cog') : (overviewLabel ? 'regular-view-grid' : 'regular-search')" size="14px" />
+        <span :class="{ 'is--placeholder': !current && !overviewLabel }">{{ current ? current.label : (overviewLabel || placeholder) }}</span>
         <b v-if="current && hasCount(current)" :class="{ 'is--warn': current.warn }">{{ current.count }}</b>
         <mt-icon name="regular-chevron-down-xs" size="12px" />
     </button>
@@ -90,6 +91,8 @@ export default {
         recent: { type: Array, default: () => [] },
         /** Text für „keine Auswahl“ (Übersicht), z. B. „Alle Stationen“. Leer = kein Eintrag dafür. */
         overviewLabel: { type: String, default: '' },
+        /** Text im Knopf ohne Auswahl, ohne wählbaren Eintrag dafür (z. B. „Ziel wählen“). overviewLabel geht vor. */
+        placeholder: { type: String, default: '' },
     },
 
     data() {
