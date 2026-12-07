@@ -33,3 +33,6 @@ im Hauptordner, den die Hauptsitzung vergibt (`git checkout --detach <commit>`, 
 - Repository: git@github.com:Lohndruckerei/sw6-backend-designsystem.git (Branch `main`)
 - Zugriff über Deploy-Key `~/.ssh/backend_designsystem_deploy` (in `core.sshCommand` hinterlegt, ohne Passphrase)
 - Nach jeder getesteten Änderung committen und pushen; nie force-pushen.
+- **Vorlagen-Versionen (Benutzer, Runde 31, 07.12.2026, ad-30-1 a):** Kleine Versionen (1.x: neue Bausteine, Ergänzungen,
+  Fehlerbehebungen, nichts fällt weg) ohne Freigabe herausgeben und danach kurz melden. Eine große Version (2.0.0, alle
+  Plugins müssen anpassen) nur mit Freigabe des Benutzers.
