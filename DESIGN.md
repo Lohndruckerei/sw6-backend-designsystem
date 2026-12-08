@@ -155,8 +155,13 @@ Feste Zuordnung **Versanddienstleister (Carrier)** (in allen Plugins gleich, lau
 | DPD | c2 (Magenta) |
 | DHL | c3 (Gelb) |
 | UPS | c4 (Key) |
+| Deutsche Post (`post`) | c3 (Gelb), wie DHL |
 
 Icon für Carrier und Versand allgemein: `regular-truck`. Weitere Carrier bekommen zuerst hier eine Farbe.
+Es bleibt bei den vier Druckfarben, eine fünfte Kategorie-Farbe gibt es nicht. Deutsche Post und DHL gehören zu einem
+Konzern und sind beide gelb; der Chip unterscheidet sie über die Bezeichnung („Post“ bzw. „DHL“). Ein unbekannter
+Carrier fällt nicht stillschweigend auf c4 zurück, sondern bekommt den neutralen Chip (`color="neutral"`, 7.3), bis er
+hier eingetragen ist.
 
 Gelb (`#E0A800`) nie als Textfarbe auf Weiß: Text in getönten Chips wird mit Dunkel gemischt
 (`color-mix(in srgb, var(--p-c3) 72%, #1c1c1c)`).
