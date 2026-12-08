@@ -349,6 +349,13 @@ z. B. per E-Mail oder SFTP. · [Schnittstelle hinzufügen]“.
   was fehlt und wo („Kein aktiver Bestellweg – Reiter Schnittstellen“).
 - **Fehlertexte** sagen, was los ist und was zu tun ist:
   „HTTP 401: API-Schlüssel abgelaufen. Neuen Schlüssel im Portal erzeugen und hier eintragen.“
+- **Anrede: du, wie Shopware selbst** (Entscheidung des Benutzers, 08.12.2026). „du“, „dein“, „dir“ werden
+  kleingeschrieben; kein „Sie“, kein „Ihr“, auch nicht gemischt auf einer Seite. Wo es ohne Anrede geht, ohne:
+  Buttons und Hinweise im Infinitiv („Neuen Schlüssel erzeugen“).
+  - Richtig: „Du hast noch keine Lieferanten angelegt. Lege den ersten an, damit Bestellungen weitergeleitet werden.“
+  - Falsch: „Sie haben noch keine Lieferanten angelegt.“ bzw. „Bitte wählen Sie eine Station.“
+  - en-GB bleibt neutral „you“. Bestehende Plugins stellen ihre de-DE-Snippets nach und nach um, mit der nächsten
+    ohnehin anstehenden Änderung, ohne eigenen Build nur dafür.
 - Buttons sagen, was passiert: „Verbindung testen“, „Schnittstelle hinzufügen“ – nicht „OK“.
 - Assistenten (Wizard) für mehrstufige Einrichtungen in `sw-modal` mit Schrittanzeige.
 
