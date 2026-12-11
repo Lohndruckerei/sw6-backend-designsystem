@@ -476,6 +476,15 @@ Seitenwechsel und jeder Änderung der Sitzung noch einige Male nach (bis 2,5 s).
 Umschalter. Das ist nur Bedienführung; die Daten schützt der Server über die Rechte. Der Guard prüft
 nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 
+**Muster: Zugang zu einer fremden Ansicht (Vectura-Versand, Bestellansicht).** Soll ein Arbeitsplatz-Benutzer eine Seite
+außerhalb seines Plugins sehen (z. B. `sw.order.detail`), ändert das Plugin nie `workspace.js`, sondern:
+1. trägt das nötige fremde Recht in `allowedForeign` ein (`['order.viewer']`), sonst leitet der Guard weg;
+2. nimmt die Route in `routes` auf, damit sie offen bleibt;
+3. der Benutzer braucht in der Rolle Shopwares Recht `<entity>.viewer` (hier `order.viewer`), sonst lädt die Seite
+   ohne Daten. Das Recht gehört in die Rollenbeschreibung des Plugins.
+Der Guard ist nur Bedienführung; ohne das Rollenrecht liefert der Server nichts aus. Vorbild: Vectura (36a5cfa).
+
+
 - **Eigener Scroll-Bereich ist Pflicht.** Shopware setzt `body, #app { height: 100%; overflow: hidden }`,
   denn im normalen Admin scrollt `sw-page`. Eine `coreRoute` hat das nicht. Mit nur `min-height: 100vh`
   wird der Inhalt abgeschnitten und lässt sich nicht scrollen. Das Wurzelelement deshalb so anlegen:

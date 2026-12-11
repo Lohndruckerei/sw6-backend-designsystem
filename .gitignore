@@ -1,3 +1,6 @@
 
 # Worktrees der Bereiche (Schema LD-DEV)
 .claude/worktrees/
+
+# Python-Cache (hilfetexte.py)
+__pycache__/
