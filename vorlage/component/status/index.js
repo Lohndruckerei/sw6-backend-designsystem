@@ -7,11 +7,11 @@ import { STATES, STATUS_ICONS } from '../../constants';
 export default {
     template: `
 <span
-    class="__P__-status"
-    :class="'__P__-status--' + state"
+    class="ldd-status"
+    :class="'ldd-status--' + state"
 >
     <mt-icon
-        class="__P__-status__icon"
+        class="ldd-status__icon"
         :name="icon"
         size="11px"
     />

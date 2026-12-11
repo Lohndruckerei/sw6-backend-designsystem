@@ -2,11 +2,11 @@
  * Erklärkarte (DESIGN.md 7.9): Info-Banner oben in einem Bereich, schließbar. Die Wahl wird je Karte im
  * Browser gemerkt (localStorage `__KEY__.info.<name>`); geschlossen bleibt ein Link „Erklärung anzeigen“.
  *
- *   <__P__-info-card name="workspace-eingang" :title="…">Ein Satz, was hier passiert, mit Beispiel.</__P__-info-card>
+ *   <ldd-info-card name="workspace-eingang" :title="…">Ein Satz, was hier passiert, mit Beispiel.</ldd-info-card>
  */
 export default {
     template: `
-<div class="__P__-info-card">
+<div class="ldd-info-card">
     <mt-banner
         v-if="open"
         variant="info"
@@ -17,9 +17,9 @@ export default {
     >
         <slot />
     </mt-banner>
-    <button v-else type="button" class="__P__-info-card__reopen" @click="setOpen(true)">
+    <button v-else type="button" class="ldd-info-card__reopen" @click="setOpen(true)">
         <mt-icon name="regular-question-circle" size="14px" />
-        {{ $tc('__P__-design.infoCard.show') }}
+        {{ $tc('ldd-design.infoCard.show') }}
     </button>
 </div>`,
 

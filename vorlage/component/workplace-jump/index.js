@@ -4,7 +4,7 @@ import { WORKPLACES } from '../../constants';
  * Sprung in andere Arbeitsplätze (DESIGN.md 7.15, Ü1): „In Ordo / Proba / Opus / Versand öffnen“ für denselben Auftrag.
  * Rechts in der Kopfkarte der Akte (`p-header`, Bereich actions).
  *
- *   <__P__-workplace-jump :order-id="order.id" :order-number="order.orderNumber"
+ *   <ldd-workplace-jump :order-id="order.id" :order-number="order.orderNumber"
  *       :line-item-id="lineItem?.id" :position-number="lineItem?.position" />
  *
  * Zeigt nur Arbeitsplätze, deren Modul registriert ist (Plugin installiert und aktiv) und deren Einsprung in
@@ -13,15 +13,15 @@ import { WORKPLACES } from '../../constants';
  */
 export default {
     template: `
-<nav v-if="targets.length" class="__P__-workplace-jump" :aria-label="$tc('__P__-design.workplaceJump.label')">
+<nav v-if="targets.length" class="ldd-workplace-jump" :aria-label="$tc('ldd-design.workplaceJump.label')">
     <a
         v-for="target in targets"
         :key="target.key"
-        class="__P__-workplace-jump__link"
+        class="ldd-workplace-jump__link"
         :href="target.href"
     >
         <mt-icon :name="target.icon" size="14px" />
-        <span>{{ $t('__P__-design.workplaceJump.open', { name: target.name }) }}</span>
+        <span>{{ $t('ldd-design.workplaceJump.open', { name: target.name }) }}</span>
     </a>
 </nav>`,
 
@@ -44,13 +44,13 @@ export default {
             };
 
             return WORKPLACES
-                .filter((place) => place.prefix !== '__P__' && modules.has(place.module))
+                .filter((place) => place.prefix !== 'ldd' && modules.has(place.module))
                 .map((place) => ({ place, location: place.target(context) }))
                 .filter(({ location }) => location)
                 .map(({ place, location }) => ({
                     key: place.key,
                     icon: place.icon,
-                    name: this.$tc(`__P__-design.workplaceJump.names.${place.key}`),
+                    name: this.$tc(`ldd-design.workplaceJump.names.${place.key}`),
                     href: this.$router.resolve(location).href,
                 }));
         },

@@ -9,17 +9,17 @@ import { CHIP_COLORS } from '../../constants';
 export default {
     template: `
 <span
-    class="__P__-chip"
-    :style="{ '--__P__-t': 'var(--__P__-' + color + ')' }"
+    class="ldd-chip"
+    :style="{ '--ldd-t': 'var(--ldd-' + color + ')' }"
     :title="title"
 >
     <mt-icon
         v-if="icon"
-        class="__P__-chip__icon"
+        class="ldd-chip__icon"
         :name="icon"
         size="12px"
     />
-    <span class="__P__-chip__label">{{ label }}</span>
+    <span class="ldd-chip__label">{{ label }}</span>
 </span>`,
 
     props: {

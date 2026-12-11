@@ -7,7 +7,7 @@ import { TRANSPORTS } from '../../constants';
  */
 export default {
     template: `
-<__P__-chip
+<ldd-chip
     :label="label"
     :color="config.color"
     :icon="config.icon"
@@ -33,7 +33,7 @@ export default {
         },
 
         label() {
-            const key = `__P__-design.transports.${this.transport}`;
+            const key = `ldd-design.transports.${this.transport}`;
 
             return this.$te(key) ? this.$tc(key) : this.transport;
         },

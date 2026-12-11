@@ -1,6 +1,3 @@
-/** Designrichtung: B · Druckbogen (entschieden am 02.12.2026). Nur noch für den Store in index.js. */
-export const DEFAULT_DESIGN = 'b';
-
 export const STATES = ['ok', 'warn', 'err', 'off'];
 
 export const STATUS_ICONS = {

@@ -43,7 +43,7 @@ render() { # render <prefix> <plugin> <key> <ziel>
     cp -r "$ROOT/vorlage/." "$out/"
     local header="GENERIERT aus ld-admin-design ${VERSION} (${COMMIT}) – nicht hier ändern, sondern in ~/projekte/sw6-entwicklung-lohndruckerei/ld-admin-design/vorlage und ./sync.sh ausführen."
     while IFS= read -r -d '' f; do
-        sed -i -e "s/__PLUGIN__/${plugin}/g" -e "s/__KEY__/${key}/g" -e "s/__P__/${prefix}/g" "$f"
+        sed -i -e "s/__PLUGIN__/${plugin}/g" -e "s/__KEY__/${key}/g" -e "s/__VERSION__/${VERSION}/g" -e "s/__P__/${prefix}/g" "$f"
         case "$f" in
             *.js) sed -i "1i /* ${header} */" "$f" ;;
             *.scss) sed -i "1i // ${header}" "$f" ;;
@@ -54,24 +54,12 @@ render() { # render <prefix> <plugin> <key> <ziel>
 
 ${header}
 
-Version: ${VERSION} · Stand: ${COMMIT} · Präfix: \`${prefix}-\` · Plugin: ${plugin}
+Version: ${VERSION} · Stand: ${COMMIT} · Plugin-Präfix: \`${prefix}-\` · Design-Präfix: \`ldd-\` · Plugin: ${plugin}
 
 Regeln und Bausteine: ~/projekte/sw6-entwicklung-lohndruckerei/ld-admin-design/DESIGN.md
 EOF
-    if grep -rq "__P__\|__PLUGIN__\|__KEY__" "$out"; then
+    if grep -rq "__P__\|__PLUGIN__\|__KEY__\|__VERSION__" "$out"; then
         die "Platzhalter nicht vollständig ersetzt in $out"
-    fi
-}
-
-collision_check() { # Store-ID darf im Plugin nur einmal registriert werden
-    local src="$1" prefix="$2" target="$3"
-    local hits
-    hits="$(grep -rlE "id: *'${prefix}Design'|Store\.register\(\{[^}]*${prefix}Design" "$src" 2>/dev/null | grep -v "^${target}/" || true)"
-    if [[ -n "$hits" ]]; then
-        echo "Abbruch: Store '${prefix}Design' wird im Plugin bereits außerhalb von ld-admin-design registriert:" >&2
-        echo "$hits" >&2
-        echo "Erst den alten design/-Ordner entfernen (Umstellung), dann erneut ausführen." >&2
-        exit 3
     fi
 }
 
@@ -143,7 +131,6 @@ sync_one() { # sync_one <entry> <check> <to>
     fi
 
     repo_guard "$name" "$dir" || { rm -rf "$tmp"; return 1; }
-    collision_check "$dir/src/Resources/app" "$prefix" "$target"
     # Fehler hier ausdrücklich prüfen: sync_one läuft mit `|| RC=1`, dort greift set -e nicht.
     rm -rf "$target" \
         && mkdir -p "$(dirname "$target")" \

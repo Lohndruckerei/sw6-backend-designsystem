@@ -5,16 +5,16 @@
  */
 export default {
     template: `
-<div class="__P__-design-switch" role="group" :aria-label="$tc('__P__-design.marker.title')">
+<div class="ldd-design-switch" role="group" :aria-label="$tc('ldd-design.marker.title')">
     <button
-        v-tooltip.bottom="{ message: $tc('__P__-design.marker.toggleTitle'), appearance: 'light' }"
+        v-tooltip.bottom="{ message: $tc('ldd-design.marker.toggleTitle'), appearance: 'light' }"
         type="button"
-        class="__P__-design-switch__option __P__-design-switch__marker"
+        class="ldd-design-switch__option ldd-design-switch__marker"
         :class="{ 'is--active': markerActive }"
         :aria-pressed="markerActive ? 'true' : 'false'"
         @click="toggleMarker"
     >
-        {{ $tc('__P__-design.marker.toggle') }}
+        {{ $tc('ldd-design.marker.toggle') }}
     </button>
 </div>`,
 

@@ -30,7 +30,7 @@ export default function createMarkerUi(manager) {
     const text = (key) => {
         const prefix = manager.plugins[0]?.prefix;
         try {
-            const snippet = `${prefix}-design.marker.${key}`;
+            const snippet = `ldd-design.marker.${key}`;
             const value = Shopware.Snippet.t(snippet);
             if (value && value !== snippet) {
                 return value;

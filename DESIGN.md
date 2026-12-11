@@ -7,23 +7,19 @@ weiteren.
 Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienung vor.
 
 - **Mockup (frühere drei Richtungen, B gilt):** https://claude.ai/artifact/6j95Mxyy6QteW1cdHAixT9
-- **Referenz-Umsetzungen:** `sw6-lieferlotse` (Präfix `ld-`), `sw6-mensura` (Präfix `lm-`)
+- **Referenz-Umsetzungen:** `sw6-lieferlotse` (eigene Klassen `ld-`), `sw6-mensura` (eigene Klassen `lm-`)
 
 > **Designrichtung: B · Druckbogen** (Petrol, Akzent Magenta, Kategorie-Farben = Druckfarben CMYK),
 > entschieden vom Benutzer am 02.12.2026. Die Richtungen A · Hafen und C · Kompass und der Schalter
 > „Design A | B | C“ entfallen.
 >
-> **Übergang:** Seit Vorlage 1.3.0 ist `<präfix>Design` immer `'b'`; die Plugin-Konfiguration
-> `adminDesign` und die Wahl je Benutzer werden nicht mehr gelesen. `p-design-switch` zeigt nur noch
-> „Markieren“. Plugins laufen damit unverändert, ihre Zweige für A und C sind toter Code. Jedes Plugin
-> räumt in eigener Verantwortung auf (siehe Abschnitt 9a); danach entfallen in Vorlage 2.0.0 die
-> Kompatibilitätsreste (Store-Wert, `--b`-Klasse, C-Bausteine aus 7.7). Ungenutzte C-Reste (`p-kpis`, `p-seg`,
-> `p-split`, `p-tabs--vertical`) hat Vorlage 1.5.0 schon entfernt.
->
-> **Geplant für 2.0.0** (Entscheidung des Benutzers, Runde 26, 07.12.2026): ein gemeinsames Präfix für die
-> Design-Klassen (z. B. `ldd-filter` statt `lm-filter`). Das erste Plugin lädt die Stile einmal für alle, mit
-> Versionsprüfung; jedes Plugin bleibt allein lauffähig. Bis dahin bringt jedes Plugin seine eigene Kopie mit.
-> Verlangt Änderungen in den Templates aller Plugins und eine eigene Abstimmungsrunde.
+> **Seit Vorlage 2.0.0 (Entscheidung des Benutzers, 11.12.2026):** Alle Design-Bausteine tragen ein **gemeinsames
+> Präfix `ldd-`** (`ldd-chip`, `ldd-filter`, `--ldd-ok`, `lddDesignClass`, Snippets `ldd-design.*`). In diesem
+> Dokument steht `p-` für dieses Präfix. Das erste geladene Plugin richtet Stile, Snippets, Mixins und Bausteine einmal für
+> alle ein (`window.ldAdminDesign`, mit Versionsprüfung); jedes Plugin bringt trotzdem seine Kopie mit und läuft allein.
+> **Eigene Klassen des Plugins** behalten ihr Plugin-Präfix (`lm-overview`, `ld-supplier-list__content`). Entfallen sind:
+> Store `<präfix>Design`, Klasse `--b`, Konfigfeld `adminDesign` sowie die C-Bausteine `p-toolbar`, `p-tiles`, `p-tile`.
+> Umstellung eines Plugins: Abschnitt 9b.
 
 ---
 
@@ -58,8 +54,9 @@ ld-admin-design/
   `main` steht oder Änderungen außerhalb des generierten Ordners und `src/Resources/public` hat (Exit 1).
   Nur nach Freigabe durch die Hauptsitzung mit `--force`. Der Admin-Build läuft nur, wenn mindestens ein
   Plugin übertragen wurde.
-- **Platzhalter in der Vorlage:** `__P__` = Präfix (`ld`, `lm` …), `__PLUGIN__` = technischer
-  Plugin-Name, `__KEY__` = Schlüssel für `user_config`.
+- **Platzhalter in der Vorlage:** `__P__` = Plugin-Präfix (`ld`, `lm` …, nur noch für Marker und Arbeitsplatz-Anmeldung),
+  `__PLUGIN__` = technischer Plugin-Name, `__KEY__` = Schlüssel für `user_config` und Merkwerte, `__VERSION__` = Vorlagenversion.
+  Das Design-Präfix ist fest `ldd`.
 - **Fachliches bleibt im Plugin:** Lieferantenstatus, Seitenlayouts (`ld-supplier-list__content`,
   `lm-areas` …) und plugin-eigene Bausteine gehören in das Plugin, nicht in die Vorlage. Was zwei
   Plugins brauchen, wandert in die Vorlage.
@@ -76,8 +73,8 @@ sind in Shopware global), gilt:
 
 | Was | Regel | LieferLotse | Mensura |
 |---|---|---|---|
-| Präfix (Komponenten, CSS-Klassen, CSS-Variablen) | eigenes Kürzel je Plugin, 2 Buchstaben | `ld-` | `lm-` |
-| Design-Store | `<präfix>Design` | `ldDesign` | `lmDesign` |
+| Plugin-Präfix (eigene Komponenten und Klassen des Plugins) | eigenes Kürzel je Plugin, 2 Buchstaben | `ld-` | `lm-` |
+| Design-Präfix (Bausteine, Klassen, CSS-Variablen, Snippets `ldd-design.*`) | gemeinsam, fest | `ldd-` | `ldd-` |
 | Mixin | `<präfix>-design` → `<präfix>Design`, `<präfix>DesignClass` | `ld-design` | `lm-design` |
 | Snippets | `<präfix>-design.*` | `ld-design.*` | `lm-design.*` |
 
@@ -112,8 +109,8 @@ sind in Shopware global), gilt:
 
 ## 3. Farb-Tokens
 
-Alle Tokens als CSS-Variablen am Wurzelelement, Namen mit Plugin-Präfix (hier `--p-` geschrieben;
-in Mensura `--lm-`, in LieferLotse `--ld-`).
+Alle Tokens als CSS-Variablen am Wurzelelement, Namen mit dem gemeinsamen Präfix (hier `--p-`
+geschrieben, tatsächlich `--ldd-`).
 
 ### Marke und Akzent
 
@@ -264,7 +261,7 @@ belegt und nicht für eigene Module gedacht. Vor neuen Icons im Container prüfe
 
 ## 7. Bausteine
 
-Jeder Baustein: Zweck, Aufbau, Aussehen. Komponentennamen mit Plugin-Präfix (`p-`).
+Jeder Baustein: Zweck, Aufbau, Aussehen. Komponentennamen mit dem Design-Präfix (`p-` = `ldd-`).
 
 ### 7.1 Schalter „Markieren“ `p-design-switch`
 In der Smart-Bar (`#smart-bar-actions`, vor „Speichern“) ein Knopf „Markieren“ für die
@@ -319,7 +316,7 @@ Die Liste selbst ist `sw-entity-listing` (randlos, Shopware-Standard). Darüber 
 Typisch: „Alle 24 · Aktiv 20 · Ohne Bestellweg 3 · Inaktiv 1“.
 
 Aus der früheren Richtung C stehen Werkzeugleiste (`p-toolbar`) und Kachelansicht (`p-tiles`) noch in der
-Vorlage, weil Plugins sie nutzen. Nicht mehr neu verwenden; sie entfallen in 2.0.0. Kennzahl-Kacheln
+Vorlage, weil Plugins sie nutzen. Seit 2.0.0 entfernt. Kennzahl-Kacheln
 (`p-kpis`), Umschalter (`p-seg`) und Seitennavigation (`p-split`) nutzte kein Plugin mehr; Vorlage 1.5.0
 hat sie entfernt. Für eine Übersicht als Kacheln gilt `p-tile-board` (7.13).
 
@@ -377,7 +374,7 @@ den kleinen Anmeldeteil (Tastenkürzel, gespeicherte Wahl); Scan, Legende und St
   Shopware-Seiten wie der Produkt-Reiter „Mensura“) bekommt einen Rahmen und ein Namensschild oben
   rechts. Menüpunkte und Reiter, deren Link den Modulnamen enthält (`ld-mensura` → „mensura“), bekommen
   einen Farbbalken links. Voraussetzung: Erweiterungen in Shopware-Seiten haben ein Wurzelelement mit
-  Präfix-Klasse (z. B. `lm-product-tab`).
+  Klasse im **Plugin-Präfix** (z. B. `lm-product-tab`); `ldd-design` allein genügt nicht, es gehört allen Plugins.
 - **Hilfetext fehlt:** Felder (`mt-*`/`sw-*`-Feld mit Beschriftung) innerhalb eines Plugin-Bereichs ohne
   `help-text` werden rot gestrichelt umrandet, die Beschriftung bekommt „⚠ Hilfetext fehlt“. Felder ohne
   Beschriftung (z. B. in Tabellenzeilen) zählen nicht. Die Legende unten rechts zählt sie; „Nächstes“
@@ -595,7 +592,7 @@ der Benutzer. Das Wort allein „Freigegeben“ nicht mehr verwenden, weil unkla
 
 ## 8. CSS- und Code-Regeln
 
-- BEM mit Präfix: `p-<block>__<element>--<modifier>`; Zustände als `is--active`, `is--warn`,
+- BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
   `is--inactive`, `is--off`.
 - Gemeinsame Bausteine ohne Entitätsnamen (`p-status`, `p-chip`, `p-tabs`, `p-header`); Seiten
   und Karten mit Entitätsnamen (`ld-supplier-detail`, `lm-overview`).
@@ -621,16 +618,24 @@ der Benutzer. Das Wort allein „Freigegeben“ nicht mehr verwenden, weil unkla
 7. Im Shop prüfen, auch bei schmalem Fenster (unter 1000 px).
 8. Vollbild-Arbeitsplätze (eigene Route ohne Menü) brauchen einen eigenen Scroll-Bereich (7.12).
 
-## 9a. Aufräumen nach der Entscheidung für B (je Plugin)
+## 9a. Aufräumen nach der Entscheidung für B (je Plugin, erledigt mit 2.0.0)
 
-Bis Vorlage 2.0.0 erledigt jedes angebundene Plugin in eigener Verantwortung:
-1. Zweige für A und C entfernen: `v-if="<p>Design === 'a'|'c'"`, `!== 'a'`, `columns(<p>Design)` usw.;
-   der B-Zweig bleibt ohne Bedingung.
-2. Plugin-Stile `.<p>-design--a` / `--c` löschen, `.<p>-design--b …` zu `.<p>-design …` machen.
-3. `<p>-design-switch` darf bleiben (zeigt „Markieren“).
-4. Konfigurationsfeld `adminDesign` aus `config.xml` entfernen (alte Werte in `system_config` sind harmlos).
-5. C-Bausteine (`p-toolbar`, `p-tiles`) nicht mehr nutzen; `p-kpis`, `p-seg`, `p-split`, `p-tabs--vertical` sind
-   seit Vorlage 1.5.0 entfernt.
+Die Reste für A und C sind mit Vorlage 2.0.0 aus der Vorlage entfernt. Im Plugin selbst heißt das: keine Zweige
+`v-if="<p>Design === 'a'|'c'"`, keine Stile `.<p>-design--a|c`, kein Konfigfeld `adminDesign` in `config.xml`,
+keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-board`, 7.13).
+
+## 9b. Umstellung eines Plugins auf 2.0.0
+
+1. Plugin-Hauptordner auf `main`, sauber. Trockenlauf: `python3 ld-admin-design/migrate-2.0.py <plugin-ordner> <präfix>`
+   (zeigt, was sich ändert und was von Hand zu prüfen ist).
+2. `… --write` ersetzt in den eigenen Admin-Quellen alle Design-Namen `<präfix>-<name>` durch `ldd-<name>`
+   (Klassen mit BEM-Teilen, Komponenten, Mixins, Snippet-Schlüssel, CSS-Variablen) und `<präfix>DesignClass` durch
+   `lddDesignClass`. Eigene Klassen des Plugins bleiben unverändert.
+3. Von Hand: Treffer unter „Von Hand prüfen“ erledigen (entfallene Bausteine, `<präfix>Design`-Store, `--a`/`--c`,
+   Konfigfeld `adminDesign`, Namenskollisionen zwischen eigenen und Design-Klassen). Jede Seite mit `lddDesignClass` am
+   Wurzelelement braucht daneben eine eigene Klasse im Plugin-Präfix (Marker, 7.11).
+4. `./sync.sh <name>` (2.0.0), alle Plugins gemeinsam bauen, im Shop prüfen (Konsole ohne Fehler, ein einziges
+   `<style id="ld-admin-design-styles">`).
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 
