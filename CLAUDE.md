@@ -14,7 +14,8 @@ jedem Plugin dasselbe Look-and-Feel vor, und die Bedienung bleibt intuitiv.
 - Gilt nur für das Backend. Das Frontend bekommt ein gesondertes Storefront-Theme (eigenes Projekt).
 - Designrichtung **B · Druckbogen** (Entscheidung des Benutzers, 02.12.2026). Seit Vorlage 1.3.0 gilt nur B,
   der Schalter zeigt nur noch „Markieren“. Die Plugins räumen ihre A/C-Zweige selbst auf (DESIGN.md 9a);
-  danach entfernt Vorlage 2.0.0 die Kompatibilitätsreste.
+  hat Vorlage 2.0.0 (freigegeben 11.12.2026) die Kompatibilitätsreste entfernt und das gemeinsame Präfix `ldd-` eingeführt;
+  Umstellung je Plugin: DESIGN.md 9b, `migrate-2.0.py`.
 - Shell-Befehle laufen auf LD-DEV (per SSH als `claude_ai`). Nach Änderungen an `sync.sh` das
   Ausführungsrecht prüfen (`chmod +x`).
 - Texte auf Deutsch; Snippets in de-DE und en-GB.
