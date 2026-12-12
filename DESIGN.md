@@ -368,7 +368,8 @@ den kleinen Anmeldeteil (Tastenkürzel, gespeicherte Wahl); Scan, Legende und St
 `marker.scss`) lädt erst das Einschalten nach, einmal für alle Plugins.
 
 - **Einschalten:** `Alt+Umschalt+M` überall im Admin oder „Markieren“ in der Smart-Bar (7.1).
-  Gilt für **alle** Plugins zugleich, gespeichert je Browser (`localStorage` `ld-admin-marker`),
+  **Nur Administratoren** sehen den Schalter „Markieren“ und die Legende („Testmodus“); für Arbeitsplatz-Benutzer gibt es sie nicht,
+  auch nicht per Tastenkürzel oder gespeicherter Wahl. Gilt für **alle** Plugins zugleich, gespeichert je Browser (`localStorage` `ld-admin-marker`),
   Standard aus. Kein Recht nötig, ändert keine Daten.
 - **Plugin-Bereiche:** Jedes oberste Element mit Präfix-Klasse (eigene Seiten, Karten, Erweiterungen in
   Shopware-Seiten wie der Produkt-Reiter „Mensura“) bekommt einen Rahmen und ein Namensschild oben
@@ -469,7 +470,8 @@ Rechte-Präfixen der angemeldeten Arbeitsplätze oder deren `allowedForeign` geh
 andere Admin-Route auf seinen ersten erlaubten Arbeitsplatz (`order`), auch Shopwares Seite „Keine
 Berechtigung“. Die eigenen Routen, Anmeldung und Sperrbildschirm bleiben offen. Weil Shopware nach der
 Anmeldung aufs Dashboard leitet, bevor Benutzer und Rechte geladen sind, prüft der Guard nach jedem
-Seitenwechsel und jeder Änderung der Sitzung noch einige Male nach (bis 2,5 s). Weitere erlaubte Arbeitsplätze erreicht er über den
+Seitenwechsel und jeder Änderung der Sitzung noch einige Male nach (bis 2,5 s). Das Startziel ist der erste erlaubte **Fach-Arbeitsplatz** (nach `order`); Übersichts-Arbeitsplätze (`overview: true`, Vorgabe
+für Ordo) nur, wenn es keinen gibt, also für Leitstand und Kundenservice. Weitere erlaubte Arbeitsplätze erreicht er über den
 Umschalter. Das ist nur Bedienführung; die Daten schützt der Server über die Rechte. Der Guard prüft
 nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 
@@ -589,6 +591,26 @@ der Benutzer. Das Wort allein „Freigegeben“ nicht mehr verwenden, weil unkla
 | Kunde hat die Druckdaten freigegeben | „Vom Kunden freigegeben“ | “Approved by customer” | Proba „Kunde hat freigegeben“ |
 | Auftrag darf in die Produktion | „Für Produktion frei“ | “Released for production” | Ordo „Freigegeben“ |
 | Kunde muss neue Daten liefern | „Neue Daten nötig“ | “New files needed” | Ordo „Daten fehlerhaft“ |
+
+### 7.17 Einschub eines anderen Plugins in die Akte (Slot `side`)
+Ein Plugin kann in der Akte eines anderen Plugins eine Seitenleiste zeigen, ohne es zu kennen. Beispiel: Ordo liefert die
+Seitenleiste „Auftrag“ (`lo-order-panel`, Props `order-id`, `line-item-id`), Proba, Opus und Vectura binden sie in ihre Akte ein.
+- **Regel:** Der Einschub kommt als globaler Baustein des liefernden Plugins. Das einbindende Plugin zeigt ihn nur, wenn er
+  registriert ist: `Shopware.Component.getComponentRegistry().has('lo-order-panel')`. Ohne das liefernde Plugin läuft die Akte
+  unverändert, kein Platzhalter, keine Fehlermeldung.
+- **Platz:** `p-workspace-frame` hat den Slot `side`: rechte Spalte (340 px) neben der Akte, bei schmalem Fenster (unter
+  1100 px) eingeklappt unter dem Inhalt; `side-title` benennt sie (Vorgabe „Weitere Angaben“). Der Slot erscheint nur, wenn er
+  Inhalt hat.
+  ```
+  <ldd-workspace-frame … :file-title="title" side-title="Auftrag">
+      …Akte…
+      <template v-if="hasOrderPanel" #side>
+          <lo-order-panel :order-id="orderId" :line-item-id="lineItemId" />
+      </template>
+  </ldd-workspace-frame>
+  ```
+- Das liefernde Plugin kapselt Rechte und Daten selbst (Leserechte genügen); der Baustein trägt keine Seiten-Navigation und
+  keine eigene Kopfleiste. Verweise zurück gehen über `p-workplace-jump` (7.15).
 
 ## 8. CSS- und Code-Regeln
 

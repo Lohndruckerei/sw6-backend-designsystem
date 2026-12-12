@@ -68,6 +68,16 @@ function createRegistry() {
             return acl ? workspaces.filter((workspace) => acl.can(workspace.privilege)) : [];
         },
 
+        /**
+         * Startziel: der erste erlaubte Arbeitsplatz nach `order`, aber Fach-Arbeitsplätze (Proba, Opus, Vectura-Versand)
+         * vor Übersichts-Arbeitsplätzen (Ordo, `overview: true`): Ordo ist Start nur für Leitstand und Kundenservice.
+         */
+        home() {
+            const list = registry.allowed();
+
+            return list.find((workspace) => !workspace.overview) || list[0];
+        },
+
         /** true, wenn der Benutzer ausschließlich Arbeitsplatz-Rechte hat (dann ohne normale Administration). */
         isWorkspaceOnly() {
             const keys = privilegeKeys();
@@ -83,7 +93,7 @@ function createRegistry() {
             if (!name || OPEN_ROUTES.test(name) || isOwnRoute(name) || !registry.isWorkspaceOnly()) {
                 return true;
             }
-            const home = registry.allowed()[0];
+            const home = registry.home();
 
             return home ? { name: home.route } : true;
         },
@@ -141,6 +151,8 @@ function createRegistry() {
  * @param {string} [options.icon]           Icon (Meteor), Standard 'regular-clipboard'
  * @param {string} [options.adminRoute]     Route „Zurück zur Administration“, z. B. 'ld.proba.index'
  * @param {number} [options.order]          Reihenfolge im Umschalter und als Ziel des Guards (klein = zuerst)
+ * @param {boolean} [options.overview]      Übersichts-Arbeitsplatz (Ordo): Start nur, wenn der Benutzer keinen Fach-Arbeitsplatz
+ *                                          hat; Vorgabe true für das Rechte-Präfix 'ld_ordo.', sonst false
  */
 export function registerWorkspace(options) {
     window.ldAdminWorkspaces ??= createRegistry();
@@ -153,6 +165,7 @@ export function registerWorkspace(options) {
         icon: 'regular-clipboard',
         adminRoute: null,
         order: 100,
+        overview: options.privilegePrefix === 'ld_ordo.',
         ...options,
     });
 }

@@ -53,10 +53,17 @@ function createManager() {
         return loading;
     };
 
+    // Nur Administratoren sehen und nutzen die Markierung (Arbeitsplatz-Benutzer nicht). Rechte kommen erst mit dem Benutzer.
+    const userReady = () => !!Shopware.Store.get('session')?.currentUser && !!Shopware.Service('acl');
+    const isAdmin = () => userReady() && Shopware.Service('acl').isAdmin() === true;
+
     const manager = {
-        version: 2,
+        version: 3,
         active: false,
         plugins,
+
+        /** true, wenn der angemeldete Benutzer Administrator ist (nur dann gibt es die Markierung). */
+        allowed: isAdmin,
 
         register(plugin) {
             if (!plugins.some((entry) => entry.prefix === plugin.prefix)) {
@@ -69,6 +76,9 @@ function createManager() {
 
         toggle(force) {
             const value = typeof force === 'boolean' ? force : !manager.active;
+            if (value && !isAdmin()) {
+                return;
+            }
             if (value === manager.active) {
                 return;
             }
@@ -94,9 +104,24 @@ function createManager() {
         }
     });
 
+    // Gespeicherte Wahl erst anwenden, wenn der Benutzer geladen ist; Nicht-Admins bekommen sie nie (bis ca. 15 s warten).
     if (read()) {
-        manager.active = true;
-        const start = () => loadUi().then((loaded) => loaded.apply());
+        let tries = 0;
+        const start = () => {
+            if (!userReady()) {
+                if (tries++ < 60) {
+                    window.setTimeout(start, 250);
+                }
+
+                return;
+            }
+            if (!isAdmin()) {
+                return;
+            }
+            manager.active = true;
+            listeners.forEach((listener) => listener(true));
+            loadUi().then((loaded) => loaded.apply());
+        };
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', start, { once: true });
         } else {

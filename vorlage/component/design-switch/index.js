@@ -5,7 +5,7 @@
  */
 export default {
     template: `
-<div class="ldd-design-switch" role="group" :aria-label="$tc('ldd-design.marker.title')">
+<div v-if="isAdmin" class="ldd-design-switch" role="group" :aria-label="$tc('ldd-design.marker.title')">
     <button
         v-tooltip.bottom="{ message: $tc('ldd-design.marker.toggleTitle'), appearance: 'light' }"
         type="button"
@@ -23,6 +23,15 @@ export default {
             markerActive: window.ldAdminMarker?.active ?? false,
             markerOff: null,
         };
+    },
+
+    computed: {
+        /** Nur Administratoren sehen den Schalter „Markieren“ (Arbeitsplatz-Benutzer nicht). */
+        isAdmin() {
+            const user = Shopware.Store.get('session').currentUser;
+
+            return !!user && Shopware.Service('acl')?.isAdmin() === true;
+        },
     },
 
     created() {
