@@ -647,8 +647,10 @@ Entwurf des Benutzers vom 12.12.2026. Der Rahmen `ldd-workspace-frame` teilt den
 
 **Linke Leiste (einzige Navigation).**
 - Gruppe **„Mein Arbeitsplatz“** (aufgeklappt): die Arbeitsplätze, die der Benutzer bearbeiten darf (`editPrivilege`, 7.12).
-  Gruppe **„Andere ansehen“** (eingeklappt, Auge): die, die er nur ansehen darf. Beide Gruppen und jeder Arbeitsplatz lassen sich
-  auf- und zuklappen; der aktive Arbeitsplatz bleibt offen. Der Zustand der Gruppen wird je Benutzer im Browser gemerkt.
+  Gruppe **„Andere ansehen“** (eingeklappt, Auge): die, die er nur ansehen darf. Beide Gruppen und **jeder Arbeitsplatz einzeln** lassen sich
+  auf- und zuklappen (Pfeil vor dem Namen; der Klick auf den Namen öffnet den Arbeitsplatz). **Vorgabe (3.0.2):** nur der aktive Arbeitsplatz ist offen, alle anderen
+  zu; zugeklappt bleibt der Gesamtzähler mit Warnton sichtbar. Wer auf- oder zuklappt, behält das (je Benutzer im Browser). Beim Wechsel in einen anderen
+  Arbeitsplatz klappt der neue auf; der alte bleibt, wie der Benutzer ihn hinterlassen hat. „Einrichtung“ ist eingeklappt, außer ein Eintrag darin ist aktiv.
 - Jeder Arbeitsplatz zeigt seine **Einträge** mit Icon, Name und Zähler (Pille, bei Warnung getönt). Die früheren Reiter
   (Proba Eingang/Prüfung/Ausgang/Freigabe/Archiv, Ordo Chef/Kundenservice, Versand Zu versenden/Abholung/Heute versendet) und die
   Opus-Stationen sind solche Einträge. Hinter dem Arbeitsplatznamen steht die Summe (oder `count`).
