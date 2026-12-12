@@ -7,7 +7,8 @@ Ersetzt in den eigenen Admin-Quellen des Plugins (nicht im generierten Ordner ld
 `<präfix>-<name>` durch `ldd-<name>` (Klassen, Komponenten, Mixins, Snippet-Schlüssel, CSS-Variablen, BEM-Teile
 `__x` und `--x` mit), `<präfix>DesignClass` durch `lddDesignClass`. Eigene Klassen des Plugins bleiben.
 Meldet, was von Hand zu tun ist: entfallene Bausteine (toolbar, tiles, tile), `<präfix>Design`-Store, A/C-Zweige,
-Klassen, die das Plugin selbst definiert und die so heißen wie ein Design-Name (Kollision).
+Klassen, die das Plugin selbst definiert und die so heißen wie ein Design-Name (Kollision), sowie Zeilen mit
+import()/from-Pfad (Pfade werden nie umbenannt; eigener Baustein mit Design-Namen muss von Hand umbenannt werden).
 """
 import pathlib, re, sys
 
@@ -33,10 +34,21 @@ changed = 0
 own_defs = re.compile(r'^\s*[.&]?\.?' + re.escape(p) + r'-(' + alt + r')\b[^;{]*\{', re.M)
 for f in files:
     text = f.read_text(encoding='utf-8')
-    new = rx.sub(lambda m: 'ldd-' + m.group(1), text)
+    rel = f.relative_to(plugin)
+
+    def repl(m):
+        # Pfade in import()/from/require nie umbenennen (Ordner und Dateien heißen weiter so);
+        # eine Zeile mit Registrierung + Pfad ist ein eigener Baustein des Plugins mit Design-Namen
+        ls = text.rfind('\n', 0, m.start()) + 1
+        le = text.find('\n', m.end())
+        line = text[ls:le if le >= 0 else len(text)]
+        if re.search(r'import\s*\(|\bfrom\s+[\'"]|require\s*\(|import\s+[\'"]', line) and ('/' in line):
+            manual.append(f'{rel}: eigener Baustein/Pfad mit Design-Namen, nicht umbenannt (Zeile {text[:m.start()].count(chr(10)) + 1}): {line.strip()[:90]}')
+            return m.group(0)
+        return 'ldd-' + m.group(1)
+    new = rx.sub(repl, text)
     new = new.replace(f'{p}DesignClass', 'lddDesignClass')
     new = new.replace('ldd-design--b', 'ldd-design')
-    rel = f.relative_to(plugin)
     for m in rx_removed.finditer(text):
         manual.append(f'{rel}: entfallener Baustein {m.group(0)} (Zeile {text[:m.start()].count(chr(10)) + 1})')
     for m in re.finditer(rf'{p}Design(?!Class)|ldd-design--[ac]\b|{p}-design--[ac]\b', text):
