@@ -422,6 +422,15 @@ Mit einem einzigen erlaubten Arbeitsplatz gibt es keine Leiste.
   Eine leichte Abfrage (nur Gesamtzahl, `limit: 1`); sie läuft beim Öffnen und danach alle 60 s. Ohne `count` kein Zähler.
 - **Startziel:** der **zuletzt benutzte Arbeitsplatz** des Benutzers (je Benutzer im Browser gemerkt), sonst die Regel unten
   (Fach-Arbeitsplatz vor Ordo). So landet eine Urlaubsvertretung im übernommenen Arbeitsplatz.
+- **Nur ansehen (seit 2.3.0, Wunsch des Benutzers 12.12.):** Jeder Mitarbeiter bearbeitet seinen Arbeitsplatz und darf die anderen
+  ansehen (Recht `<plugin>.viewer`), z. B. die Produktion den Zahlungsstand, ohne etwas freizugeben. `registerWorkspace` nimmt
+  dafür `editPrivilege` (z. B. `ld_opus.editor`). Hat der Benutzer nur `privilege`, zeigt der Rahmen den Chip „Nur ansehen“ (Auge),
+  die Leiste ein Auge am Eintrag; das Startziel ist nie ein reiner Ansehen-Arbeitsplatz, solange es einen zum Bearbeiten gibt. Der
+  Guard zählt reine Ansehen-Rechte weiter als Arbeitsplatz-Benutzer. **Das Plugin blendet dann alle Aktionen aus** (Knöpfe, Scan-Aktionen,
+  Dialoge, Menüeinträge), nicht nur deaktiviert und nicht erst vom Server mit 403 abgelehnt. Lesen, Suchen, Akte öffnen und
+  eingeschobene Seitenleisten (7.17) bleiben. Abfrage in Komponenten im Rahmen: `inject: ['lddWorkspace']`, dann
+  `v-if="lddWorkspace.canEdit"`; außerhalb des Rahmens `window.ldAdminWorkspaces.canEdit('<route>')`.
+  Der Server prüft die Rechte unabhängig davon weiter.
 - Wer welchen Arbeitsplatz darf, regeln allein die Rollen (Rechte `<plugin>.viewer` usw.); die Leiste zeigt nur, was erlaubt ist.
 
 | Prop | Bedeutung |

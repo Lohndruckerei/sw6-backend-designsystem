@@ -607,6 +607,23 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         }
     }
 
+    &__readonly {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--ldd-off-bg);
+        color: var(--ldd-off);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    &__rail-eye {
+        flex: none;
+        color: $p-text3;
+    }
+
     &__user {
         color: $p-text2;
         font-size: 13px;

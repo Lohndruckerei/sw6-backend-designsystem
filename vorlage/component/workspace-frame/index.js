@@ -21,6 +21,9 @@ import { isWorkspaceWindow, openWorkspaceWindow, workspaces } from '../../worksp
  *       @select="name => $router.push({ name: 'ld.proba.workspace', params: { area: name } })"
  *   >…</ldd-workspace-frame>
  *
+ * Nur ansehen: Hat der Benutzer nur das Ansehen-Recht (`editPrivilege` aus registerWorkspace fehlt), zeigt die Kopfleiste den
+ * Chip „Nur ansehen“; Komponenten im Inhalt lesen `inject: ['lddWorkspace']` → `lddWorkspace.canEdit` und blenden Aktionen aus.
+ *
  * Slots: default (Inhalt), brand (ersetzt Icon + Titel), tabs (ersetzt die Reiter), actions (plugin-eigene
  * Bedienelemente rechts in der Kopfleiste, z. B. Suche), heading-actions (neben der Überschrift),
  * side (Einschub eines anderen Plugins neben der Akte, z. B. die Seitenleiste „Auftrag“ von Ordo; DESIGN.md 7.17):
@@ -62,6 +65,11 @@ export default {
         <span class="ldd-workspace-frame__spacer"></span>
 
         <slot name="actions" />
+
+        <span v-if="readOnly" class="ldd-workspace-frame__readonly" v-tooltip="$tc('ldd-design.workspace.readOnlyHelp')">
+            <mt-icon name="regular-eye" size="14px" />
+            {{ $tc('ldd-design.workspace.readOnly') }}
+        </span>
 
         <ldd-design-switch v-if="designSwitch" />
 
@@ -106,6 +114,13 @@ export default {
         >
             <mt-icon :name="workspace.icon" size="16px" />
             <span class="ldd-workspace-frame__rail-text">{{ $tc(workspace.title) }}</span>
+            <mt-icon
+                v-if="!registry.canEdit(workspace)"
+                class="ldd-workspace-frame__rail-eye"
+                name="regular-eye"
+                size="12px"
+                :title="$tc('ldd-design.workspace.readOnly')"
+            />
             <b
                 v-if="counts[workspace.route]"
                 class="ldd-workspace-frame__rail-count"
@@ -173,6 +188,19 @@ export default {
 </div>`,
 
     inject: ['loginService'],
+
+    provide() {
+        // Für Komponenten im Inhalt (Slots): inject: ['lddWorkspace'] → lddWorkspace.canEdit (false = nur ansehen, Aktionen ausblenden)
+        const frame = this;
+
+        return {
+            lddWorkspace: {
+                get canEdit() {
+                    return frame.canEdit;
+                },
+            },
+        };
+    },
 
     mixins: [Shopware.Mixin.getByName('ldd-design'), Shopware.Mixin.getByName('ldd-page-title')],
 
@@ -246,6 +274,15 @@ export default {
         /** Alle Arbeitsplätze, die der Benutzer darf (Reihenfolge `order`), für die linke Leiste. */
         railItems() {
             return this.registry?.allowed() || [];
+        },
+
+        /** true, wenn der Benutzer in diesem Arbeitsplatz bearbeiten darf. */
+        canEdit() {
+            return this.own ? this.registry.canEdit(this.own) : true;
+        },
+
+        readOnly() {
+            return !this.canEdit;
         },
 
         showRail() {

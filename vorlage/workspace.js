@@ -79,12 +79,29 @@ function createRegistry() {
          * vor Übersichts-Arbeitsplätzen (Ordo, `overview: true`): Ordo ist Start nur für Leitstand und Kundenservice.
          */
         home() {
-            const list = registry.allowed();
+            const all = registry.allowed();
+            // Nie ein Arbeitsplatz, den der Benutzer nur ansehen darf, solange es einen zum Bearbeiten gibt.
+            const editable = all.filter((workspace) => registry.canEdit(workspace));
+            const list = editable.length ? editable : all;
             const last = registry.last();
 
             return list.find((workspace) => workspace.route === last)
                 || list.find((workspace) => !workspace.overview)
                 || list[0];
+        },
+
+        /**
+         * Darf der Benutzer in diesem Arbeitsplatz bearbeiten? `workspace` ist der Eintrag oder seine Route. Ohne
+         * `editPrivilege` gilt das Recht `privilege` als Bearbeiten (Arbeitsplatz ohne reinen Ansehen-Modus).
+         */
+        canEdit(workspace) {
+            const entry = typeof workspace === 'string' ? workspaces.find((item) => item.route === workspace) : workspace;
+            const acl = Shopware.Service('acl');
+            if (!entry || !acl) {
+                return false;
+            }
+
+            return !entry.editPrivilege || acl.can(entry.editPrivilege);
         },
 
         /** Zuletzt benutzter Arbeitsplatz dieses Benutzers (Route) oder null; Urlaubsvertretung landet dort wieder. */
@@ -190,6 +207,9 @@ function createRegistry() {
  * @param {string} [options.icon]           Icon (Meteor), Standard 'regular-clipboard'
  * @param {string} [options.adminRoute]     Route „Zurück zur Administration“, z. B. 'ld.proba.index'
  * @param {number} [options.order]          Reihenfolge im Umschalter und als Ziel des Guards (klein = zuerst)
+ * @param {string} [options.editPrivilege] Recht zum Bearbeiten (z. B. 'ld_opus.editor'). Hat der Benutzer nur `privilege`
+ *                                          (Ansehen), zeigt der Rahmen „Nur ansehen“, die Leiste ein Auge, und das Plugin blendet
+ *                                          alle Aktionen aus (`lddWorkspace.canEdit`, DESIGN.md 7.12). Ohne Angabe immer bearbeiten.
  * @param {Function} [options.count]       `() => Promise<{ count, warn? }>`: Zähler und Warnung in der linken Leiste; ohne count kein Zähler.
  *                                          Leichte Abfrage (z. B. nur Gesamtzahl, limit 1), sie läuft alle 60 s und beim Öffnen.
  * @param {boolean} [options.overview]      Übersichts-Arbeitsplatz (Ordo): Start nur, wenn der Benutzer keinen Fach-Arbeitsplatz
@@ -201,6 +221,7 @@ export function registerWorkspace(options) {
         plugin: '__PLUGIN__',
         prefix: '__P__',
         fileRoute: null,
+        editPrivilege: null,
         routes: [],
         allowedForeign: [],
         icon: 'regular-clipboard',
