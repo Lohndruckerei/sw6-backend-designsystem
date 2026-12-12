@@ -406,11 +406,23 @@ Proba `/proba/:area`, Opus). Seit Vorlage 1.2.0 ein gemeinsamer Baustein (Entsch
 bleibt im Plugin.
 
 **Rahmen `p-workspace-frame`:** Kopfleiste (sticky, 4 px Markenbalken `--p-brand` oben) mit Icon und
-Titel, Reitern der Bereiche (`p-tabs`, Zähler und Warnung je Bereich nach 7.4), Umschalter zu den
-anderen erlaubten Arbeitsplätzen, Benutzername und den Knöpfen „In eigenem Fenster öffnen“,
+Titel, Reitern der Bereiche (`p-tabs`, Zähler und Warnung je Bereich nach 7.4), Benutzername und den Knöpfen „In eigenem Fenster öffnen“,
 „Zurück zur Administration“ (nur wer mehr als Arbeitsplätze darf) und „Abmelden“. Darunter ein
 eigener Scroll-Bereich mit Überschrift und Erklärkarte des Bereichs, dann der Inhalt (Slot).
 Ist eine Akte offen (`file-title`), zeigt er „Zurück“ und deren Überschrift.
+
+**Linke Leiste „Arbeitsplätze“ (seit 2.2.0, Wunsch des Benutzers 12.12.):** Jeder Mitarbeiter kann jeden Arbeitsplatz
+bedienen, für den er das Recht hat, und eine Urlaubsvertretung übernimmt den Arbeitsplatz eines anderen einfach über die
+Rolle. Dafür zeigt der Rahmen ab zwei erlaubten Arbeitsplätzen links eine Leiste mit **allen** Arbeitsplätzen des Benutzers
+(Reihenfolge `order`): Icon, Name, optional Zähler (Pille, bei Warnung getönt). Der aktive ist hervorgehoben; oben bleiben
+nur die Bereiche des aktiven Arbeitsplatzes als Reiter. Sie ersetzt den früheren Umschalter in der Kopfleiste. Unter 1000 px
+ist sie auf Icons eingeklappt (Knopf unten schaltet um), unter 700 px ein Menü hinter dem Knopf links in der Kopfleiste.
+Mit einem einzigen erlaubten Arbeitsplatz gibt es keine Leiste.
+- **Zähler:** `registerWorkspace({ count: () => Promise<{ count, warn? }> })`, z. B. Anzahl offener Einträge dieses Arbeitsplatzes.
+  Eine leichte Abfrage (nur Gesamtzahl, `limit: 1`); sie läuft beim Öffnen und danach alle 60 s. Ohne `count` kein Zähler.
+- **Startziel:** der **zuletzt benutzte Arbeitsplatz** des Benutzers (je Benutzer im Browser gemerkt), sonst die Regel unten
+  (Fach-Arbeitsplatz vor Ordo). So landet eine Urlaubsvertretung im übernommenen Arbeitsplatz.
+- Wer welchen Arbeitsplatz darf, regeln allein die Rollen (Rechte `<plugin>.viewer` usw.); die Leiste zeigt nur, was erlaubt ist.
 
 | Prop | Bedeutung |
 |---|---|
@@ -456,7 +468,7 @@ registerWorkspace({
     title: 'ld-proba.workspace.title',    // Snippet-Schlüssel
     icon: 'regular-file-text',
     adminRoute: 'ld.proba.index',
-    order: 20,                            // Reihenfolge im Umschalter und als Ziel des Guards
+    order: 20,                            // Reihenfolge in der linken Leiste und als Ziel des Guards
 });
 ```
 `workspaceRoutes` nimmt optional `name`, `fileName` und `fileProp` (Ordo: `fileName: 'workspaceOrder'`,
@@ -470,9 +482,8 @@ Rechte-Präfixen der angemeldeten Arbeitsplätze oder deren `allowedForeign` geh
 andere Admin-Route auf seinen ersten erlaubten Arbeitsplatz (`order`), auch Shopwares Seite „Keine
 Berechtigung“. Die eigenen Routen, Anmeldung und Sperrbildschirm bleiben offen. Weil Shopware nach der
 Anmeldung aufs Dashboard leitet, bevor Benutzer und Rechte geladen sind, prüft der Guard nach jedem
-Seitenwechsel und jeder Änderung der Sitzung noch einige Male nach (bis 2,5 s). Das Startziel ist der erste erlaubte **Fach-Arbeitsplatz** (nach `order`); Übersichts-Arbeitsplätze (`overview: true`, Vorgabe
-für Ordo) nur, wenn es keinen gibt, also für Leitstand und Kundenservice. Weitere erlaubte Arbeitsplätze erreicht er über den
-Umschalter. Das ist nur Bedienführung; die Daten schützt der Server über die Rechte. Der Guard prüft
+Seitenwechsel und jeder Änderung der Sitzung noch einige Male nach (bis 2,5 s). Das Startziel ist der zuletzt benutzte, sonst der erste erlaubte **Fach-Arbeitsplatz** (nach `order`); Übersichts-Arbeitsplätze (`overview: true`, Vorgabe
+für Ordo) nur, wenn es keinen gibt, also für Leitstand und Kundenservice. Weitere erlaubte Arbeitsplätze erreicht er über die linke Leiste. Das ist nur Bedienführung; die Daten schützt der Server über die Rechte. Der Guard prüft
 nach der Anmeldung erneut, weil die Rechte erst mit dem Benutzer kommen.
 
 **Muster: Zugang zu einer fremden Ansicht (Vectura-Versand, Bestellansicht).** Soll ein Arbeitsplatz-Benutzer eine Seite
