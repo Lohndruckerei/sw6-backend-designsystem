@@ -21,6 +21,12 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > Store `<präfix>Design`, Klasse `--b`, Konfigfeld `adminDesign` sowie die C-Bausteine `p-toolbar`, `p-tiles`, `p-tile`.
 > Umstellung eines Plugins: Abschnitt 9b.
 
+> **Seit Vorlage 3.0.0 (Auftrag des Benutzers, 12.12.2026):** Der Arbeitsplatz-Rahmen ist neu (Abschnitt **7.18**): die linke Leiste ist die
+> einzige Navigation (Reiter entfallen, Plugins melden `entries`, `counts`, `notices`), die Kopfleiste ist schlank (Ort als Pfad, Suche,
+> Glocke), Hinweise stehen im ausblendbaren Streifen, Erklärkarten klappen nach dem ersten Besuch ein, das Benutzermenü sitzt unten in der
+> Leiste. Dazu der **Dunkelmodus** (Abschnitt **7.19**): alle Bausteine folgen Shopwares Theme (`data-theme`), kein eigener Schalter.
+> Umstellung eines Plugins: Abschnitt 9c.
+
 ---
 
 ## 1. Bereitstellung: zentrale Vorlage, Kopie je Plugin
@@ -399,6 +405,8 @@ den kleinen Anmeldeteil (Tastenkürzel, gespeicherte Wahl); Scan, Legende und St
   eingeschaltet); Shopware-Klassen werden nicht verändert.
 
 ### 7.12 Vollbild-Arbeitsplatz (eigene Route ohne Shopware-Menü)
+> **Ab 3.0 gilt für Rahmen, Leiste, Kopfleiste und Hinweise Abschnitt 7.18**; die Beschreibung der Kopfleiste mit Reitern und die der linken Leiste „Arbeitsplätze“ unten sind der Stand 2.x. Guard, Startziel, „Nur ansehen“ und Props `route`, `title`, `heading`, `info`, `file-title` gelten unverändert.
+
 Für Arbeitsplätze, die ohne Admin-Menü laufen, auch in einem eigenen Fenster (Ordo `/ordo/:area`,
 Proba `/proba/:area`, Opus). Seit Vorlage 1.2.0 ein gemeinsamer Baustein (Entscheidung Proba Q13,
 01.12.2026): Rahmen `p-workspace-frame`, Erklärkarte `p-info-card` und `ld-admin-design/workspace.js`
@@ -632,6 +640,73 @@ Seitenleiste „Auftrag“ (`lo-order-panel`, Props `order-id`, `line-item-id`),
 - Das liefernde Plugin kapselt Rechte und Daten selbst (Leserechte genügen); der Baustein trägt keine Seiten-Navigation und
   keine eigene Kopfleiste. Verweise zurück gehen über `p-workplace-jump` (7.15).
 
+### 7.18 Arbeitsplatz-Rahmen 3.0 (Leiste, Kopfleiste, Hinweise, Benutzermenü)
+Entwurf des Benutzers vom 12.12.2026. Der Rahmen `ldd-workspace-frame` teilt den Bildschirm in **linke Leiste** und **Bühne**.
+
+**Linke Leiste (einzige Navigation).**
+- Gruppe **„Mein Arbeitsplatz“** (aufgeklappt): die Arbeitsplätze, die der Benutzer bearbeiten darf (`editPrivilege`, 7.12).
+  Gruppe **„Andere ansehen“** (eingeklappt, Auge): die, die er nur ansehen darf. Beide Gruppen und jeder Arbeitsplatz lassen sich
+  auf- und zuklappen; der aktive Arbeitsplatz bleibt offen. Der Zustand der Gruppen wird je Benutzer im Browser gemerkt.
+- Jeder Arbeitsplatz zeigt seine **Einträge** mit Icon, Name und Zähler (Pille, bei Warnung getönt). Die früheren Reiter
+  (Proba Eingang/Prüfung/Ausgang/Freigabe/Archiv, Ordo Chef/Kundenservice, Versand Zu versenden/Abholung/Heute versendet) und die
+  Opus-Stationen sind solche Einträge. Hinter dem Arbeitsplatznamen steht die Summe (oder `count`).
+- **Einrichtung und Kennzahlen** (`setup: true`) stehen als eingeklappter letzter Eintrag „Einrichtung“ des Arbeitsplatzes.
+- **Schmales Fenster (Entscheidung B a):** unter 1000 px (oder per Knopf unten) klappt die Leiste auf Symbole mit Zahlen zusammen,
+  die Zähler bleiben sichtbar; offen zeigt nur der aktive Arbeitsplatz seine Einträge. Unter 700 px ist sie ein Menü hinter dem Knopf links in der Kopfleiste.
+- **Benutzermenü unten:** Avatar und Name öffnen: Darstellung (Hell/Dunkel/System, 7.19), „In eigenem Fenster öffnen“, „Zurück zur
+  Administration“ (nur wer mehr als Arbeitsplätze darf), für **Administratoren** zusätzlich „Markieren“ (Testmodus), „Abmelden“.
+
+**Kopfleiste (schlank).** Links der **Ort als Pfad** („Opus › Mimaki A › Auftrag 123“; die vorderen Teile führen zurück), in der Mitte der
+Slot `search` (ein Suchfeld, „Suchen oder scannen“, das Plugin liefert die Komponente), rechts der Chip „Nur ansehen“ und die **Glocke**
+mit der Zahl der Hinweise. Reiter, Fenster-, Zurück- und Abmelden-Knöpfe fallen weg. Slot `actions` bleibt für Seltenes.
+
+**Hinweis-Streifen (unter der Kopfleiste).** Zeigt alle aktuellen Hinweise (überfällig, Material knapp …), mit ✕ ausblendbar. Danach
+bleibt nur die Glocke (Liste der Hinweise, Klick springt zu `to`). Der Streifen erscheint erst wieder, wenn sich ein Hinweis ändert:
+Der Rahmen merkt sich den Stand aus `key`, `level` und `text` aller Hinweise; neuer Schlüssel oder anderer Text (z. B. „3 überfällig“
+→ „4 überfällig“) zeigt ihn wieder. Texte mit Zahlen sind also gewollt; wer den Streifen nicht ständig zurückholen will, nennt Zahlen nicht im Text.
+
+**Erklärkarte (`ldd-info-card`).** Beim ersten Besuch offen, danach eingeklappt als „? Erklärung anzeigen“ (je Karte im Browser gemerkt).
+
+**API für Plugins** (alles in `registerWorkspace`, `workspace.js`; die Plugins melden nur Einträge, Zähler und Hinweise):
+```js
+registerWorkspace({
+    route: 'ld.proba.workspace', privilege: 'ld_proba.viewer', editPrivilege: 'ld_proba.editor', /* … wie bisher */
+    // Einträge: Array oder (async) Funktion, z. B. die Opus-Stationen aus der Datenbank
+    entries: [
+        { name: 'eingang', label: 'ld-proba.area.eingang', icon: 'regular-inbox' },      // label = Snippet-Schlüssel (oder fertiger Text)
+        { name: 'archiv',  label: 'ld-proba.area.archiv',  icon: 'regular-archive' },
+        { name: 'zuschlaege', label: 'ld-pecunia.area.zuschlaege', icon: 'regular-cog', setup: true },   // unter „Einrichtung“
+        { name: 'mimaki-a', label: 'Mimaki A', icon: 'regular-print', to: { name: 'ld.opus.workspace', params: { area: 'mimaki-a' } } },
+    ],
+    // Zähler und Warnton je Eintrag in EINER leichten Abfrage (alle 60 s, beim Öffnen und bei registry.refresh())
+    counts: () => repository.search(/* nur Zahlen */).then(() => ({ eingang: { count: 12, warn: true }, archiv: { count: 340 } })),
+    // Hinweise für Streifen und Glocke
+    notices: () => Promise.resolve([{ key: 'proba.overdue', level: 'warn', text: 'Überfällige Prüfungen', to: { name: 'ld.proba.workspace', params: { area: 'pruefung' } } }]),
+});
+```
+- Ohne `to` öffnet ein Eintrag die Route des Arbeitsplatzes mit `params.area = name` (so liefert `workspaceRoutes` sie bereits). Der Rahmen
+  bekommt den aktiven Eintrag über `active` (gleicher Name) und zeigt `heading`, `info` (Erklärkarte) und den Inhalt.
+- `level` ist `info`, `warn` oder `err`; `key` ist je Hinweis eindeutig und stabil (doppelte Schlüssel zählen einmal).
+- Summe hinter dem Arbeitsplatz: `count` (2.2.0) hat Vorrang, sonst die Summe der `counts`. Warnung, wenn irgendein Eintrag warnt.
+- `window.ldAdminWorkspaces.refresh()` lädt Leiste und Hinweise sofort neu (nach einer Aktion, die Zähler ändert).
+- **Übergang:** Reicht ein Plugin noch `areas` und `@select` an den Rahmen, ohne `entries` angemeldet zu haben, zeigt die Leiste die `areas`
+  unter dem aktiven Arbeitsplatz. Fremde Arbeitsplätze zeigen dann nur ihren Namen. Für 3.0 gilt `entries`.
+- Entfallen: Prop `areas` als Reiter, Slots `brand` und `tabs`, Schalter „Design“ in der Kopfleiste (jetzt im Benutzermenü).
+
+### 7.19 Dunkelmodus
+Shopware 6.7.17 hat ihn eingebaut: Meteor-Theme `light`/`dark`/`system`, je Benutzer in `user_config` `core.userTheme`, als
+`data-theme="dark"` an `<html>`. Ein eigener Schalter entfällt; die Bausteine folgen dem Theme.
+- **Global (ganze Administration):** Shopwares eigener Schalter, im Profil unter **„Mein Profil → Allgemein → Theme“** (auch Tastenkürzel
+  der Oberfläche). Wer in den Arbeitsplätzen umschaltet (Benutzermenü, „Darstellung“), setzt dasselbe Attribut und dieselbe Einstellung
+  (`core.userTheme`): Die Wahl gilt dann überall, auch in der normalen Administration und umgekehrt.
+- **Regel für Bausteine:** Farben nur über Meteor-Variablen (`--color-text-primary-default`, `--color-border-primary-default`,
+  `--color-elevation-surface-raised`, `--color-background-…`) oder unsere Tokens (`--ldd-…`). Keine festen Hex-Werte für Text, Fläche,
+  Rahmen und Schatten. Die Statusfarben (`--ldd-ok/warn/err/off` mit `-bg`, `-dot`) und die Marke (`--ldd-brand`, `--ldd-brand-ink`) bekommen im
+  Dunkelmodus eigene Werte (`:root[data-theme='dark'] .ldd-design`, `design.scss`); Plugins überschreiben sie nicht.
+- Eigene Styles eines Plugins: statt `#fff`/`#1c1c1c`/`#f0f2f5` etc. die Variablen oben; wo es keine passende gibt, ein eigenes Token in
+  `.ldd-design` samt Dunkelwert ergänzen (nicht im Plugin). Textfarbe auf Markenfläche bleibt `#fff`.
+- Prüfen: im Profil auf „Dunkel“ stellen, jede Seite des Plugins ansehen (Listen, Karten, Chips, Dialoge, Leerzustände, Arbeitsplatz).
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
@@ -678,6 +753,15 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
    Wurzelelement braucht daneben eine eigene Klasse im Plugin-Präfix (Marker, 7.11).
 4. `./sync.sh <name>` (2.0.0), alle Plugins gemeinsam bauen, im Shop prüfen (Konsole ohne Fehler, ein einziges
    `<style id="ld-admin-design-styles">`).
+
+## 9c. Umstellung eines Plugins auf 3.0.0
+1. `./sync.sh <plugin>` (nur auf Signal von Umgebung). Der Rahmen zeigt die Leiste immer, auch mit einem Arbeitsplatz.
+2. In `registerWorkspace`: `entries` (ersetzen die Reiter), `counts` (ersetzen `count` je Reiter), `notices` (Warnungen), Einrichtungsseiten mit `setup: true`.
+3. Im Aufruf von `ldd-workspace-frame`: `areas` und `@select` entfernen, `active` bleibt; Suchfeld in den Slot `search`; Slots `brand`/`tabs` entfernen;
+   nach Aktionen, die Zähler ändern, `window.ldAdminWorkspaces.refresh()`.
+4. Eigene Hex-Farben durch Variablen ersetzen (7.19), Seiten im Dunkelmodus prüfen.
+5. Reihenfolge im Entwurf des Benutzers: Pecunia bekommt einen neuen Arbeitsplatz „Buchhaltung“ mit den Einträgen Offene Zahlungen, Überfällig, Erstattungen;
+   unter Einrichtung Zuschläge, Bedingungen, Mahnstufen, Feiertage.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 

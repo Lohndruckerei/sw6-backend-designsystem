@@ -15,7 +15,7 @@ jedem Plugin dasselbe Look-and-Feel vor, und die Bedienung bleibt intuitiv.
 - Designrichtung **B · Druckbogen** (Entscheidung des Benutzers, 02.12.2026). Seit Vorlage 1.3.0 gilt nur B,
   der Schalter zeigt nur noch „Markieren“. Die Plugins räumen ihre A/C-Zweige selbst auf (DESIGN.md 9a);
   hat Vorlage 2.0.0 (freigegeben 11.12.2026) die Kompatibilitätsreste entfernt und das gemeinsame Präfix `ldd-` eingeführt;
-  Umstellung je Plugin: DESIGN.md 9b, `migrate-2.0.py`.
+  Umstellung je Plugin: DESIGN.md 9b, `migrate-2.0.py`. Seit 3.0.0 (Auftrag 12.12.2026): neuer Arbeitsplatz-Rahmen und Dunkelmodus (DESIGN.md 7.18, 7.19, 9c).
 - Shell-Befehle laufen auf LD-DEV (per SSH als `claude_ai`). Nach Änderungen an `sync.sh` das
   Ausführungsrecht prüfen (`chmod +x`).
 - Texte auf Deutsch; Snippets in de-DE und en-GB.

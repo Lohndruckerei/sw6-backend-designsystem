@@ -1,6 +1,6 @@
 /**
- * Erklärkarte (DESIGN.md 7.9): Info-Banner oben in einem Bereich, schließbar. Die Wahl wird je Karte im
- * Browser gemerkt (localStorage `__KEY__.info.<name>`); geschlossen bleibt ein Link „Erklärung anzeigen“.
+ * Erklärkarte (DESIGN.md 7.9): Info-Banner oben in einem Bereich, schließbar. Seit 3.0: beim ersten Besuch offen,
+ * danach eingeklappt als „? Erklärung“; „open“ im localStorage (`__KEY__.info.<name>`) hält sie offen, bis man sie schließt.
  *
  *   <ldd-info-card name="workspace-eingang" :title="…">Ein Satz, was hier passiert, mit Beispiel.</ldd-info-card>
  */
@@ -40,7 +40,12 @@ export default {
 
     created() {
         try {
-            this.open = window.localStorage.getItem(this.storageKey) !== 'closed';
+            // Erster Besuch: offen und sofort als gesehen merken, danach eingeklappt („? Erklärung“); „Erklärung anzeigen“ öffnet sie wieder.
+            const stored = window.localStorage.getItem(this.storageKey);
+            this.open = stored === null || stored === 'open';
+            if (stored === null) {
+                window.localStorage.setItem(this.storageKey, 'closed');
+            }
         } catch {
             this.open = true;
         }
