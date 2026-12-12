@@ -26,6 +26,8 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > Glocke), Hinweise stehen im ausblendbaren Streifen, Erklärkarten klappen nach dem ersten Besuch ein, das Benutzermenü sitzt unten in der
 > Leiste. Dazu der **Dunkelmodus** (Abschnitt **7.19**): alle Bausteine folgen Shopwares Theme (`data-theme`), kein eigener Schalter.
 > Umstellung eines Plugins: Abschnitt 9c.
+>
+> **Seit 3.0.1:** Bei gemischten Ständen gewinnt die **höchste** Version (`index.js` ersetzt Stile, Snippets und Bausteine der niedrigeren; `workspace.js` ersetzt ein älteres Register).
 
 ---
 
@@ -653,16 +655,16 @@ Entwurf des Benutzers vom 12.12.2026. Der Rahmen `ldd-workspace-frame` teilt den
 - **Einrichtung und Kennzahlen** (`setup: true`) stehen als eingeklappter letzter Eintrag „Einrichtung“ des Arbeitsplatzes.
 - **Schmales Fenster (Entscheidung B a):** unter 1000 px (oder per Knopf unten) klappt die Leiste auf Symbole mit Zahlen zusammen,
   die Zähler bleiben sichtbar; offen zeigt nur der aktive Arbeitsplatz seine Einträge. Unter 700 px ist sie ein Menü hinter dem Knopf links in der Kopfleiste.
-- **Benutzermenü unten:** Avatar und Name öffnen: Darstellung (Hell/Dunkel/System, 7.19), „In eigenem Fenster öffnen“, „Zurück zur
+- **Benutzermenü unten:** Avatar und Name öffnen: Darstellung (Hell/Dunkel/System, wirkt sofort in der ganzen Administration, 7.19), „In eigenem Fenster öffnen“, „Zurück zur
   Administration“ (nur wer mehr als Arbeitsplätze darf), für **Administratoren** zusätzlich „Markieren“ (Testmodus), „Abmelden“.
 
 **Kopfleiste (schlank).** Links der **Ort als Pfad** („Opus › Mimaki A › Auftrag 123“; die vorderen Teile führen zurück), in der Mitte der
 Slot `search` (ein Suchfeld, „Suchen oder scannen“, das Plugin liefert die Komponente), rechts der Chip „Nur ansehen“ und die **Glocke**
 mit der Zahl der Hinweise. Reiter, Fenster-, Zurück- und Abmelden-Knöpfe fallen weg. Slot `actions` bleibt für Seltenes.
 
-**Hinweis-Streifen (unter der Kopfleiste).** Zeigt alle aktuellen Hinweise (überfällig, Material knapp …), mit ✕ ausblendbar. Danach
-bleibt nur die Glocke (Liste der Hinweise, Klick springt zu `to`). Der Streifen erscheint erst wieder, wenn sich ein Hinweis ändert:
-Der Rahmen merkt sich den Stand aus `key`, `level` und `text` aller Hinweise; neuer Schlüssel oder anderer Text (z. B. „3 überfällig“
+**Hinweis-Streifen (unter der Kopfleiste).** Zeigt die aktuellen Hinweise **des aktiven Arbeitsplatzes** (überfällig, Material knapp …), mit ✕ ausblendbar (seit 3.0.1; vorher alle). Danach
+bleibt nur die Glocke: Sie zählt und zeigt **alle** Hinweise, nach Arbeitsplatz gruppiert und aufklappbar (der aktive offen), Klick springt zu `to`. Der Streifen erscheint erst wieder, wenn sich ein Hinweis ändert:
+Der Rahmen merkt sich den Stand aus `key`, `level` und `text` der Hinweise des Streifens; neuer Schlüssel oder anderer Text (z. B. „3 überfällig“
 → „4 überfällig“) zeigt ihn wieder. Texte mit Zahlen sind also gewollt; wer den Streifen nicht ständig zurückholen will, nennt Zahlen nicht im Text.
 
 **Erklärkarte (`ldd-info-card`).** Beim ersten Besuch offen, danach eingeklappt als „? Erklärung anzeigen“ (je Karte im Browser gemerkt).

@@ -606,6 +606,33 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         color: $p-text2;
     }
 
+    &__notice-group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 4px;
+    }
+
+    &__notice-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: $p-text2;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: $p-sunken;
+        }
+    }
+
     &__notice-item {
         display: flex;
         gap: 8px;

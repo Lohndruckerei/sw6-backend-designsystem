@@ -15,6 +15,8 @@
 const OPEN_ROUTES = /^(sw\.login\.|sw\.inactivity\.login)/;
 /** Nach Anmeldung und Seitenwechsel erneut prüfen: Rechte und Plugin-Bundles kommen nach der Anmeldung verzögert. */
 const RECHECK_MS = [0, 300, 1000, 2500];
+/** Stand der Register-Schnittstelle (2 = loadNav/loadNotices/refresh, ab Vorlage 3.0). */
+const REGISTRY_VERSION = 2;
 const WINDOW_PREFIX = 'ld-workspace-';
 const WINDOW_FEATURES = 'popup=yes,width=1440,height=900';
 
@@ -55,7 +57,7 @@ function createRegistry() {
     ));
 
     const registry = {
-        version: 2,
+        version: REGISTRY_VERSION,
         workspaces,
 
         register(workspace) {
@@ -282,7 +284,12 @@ function createRegistry() {
  *                                          hat; Vorgabe true für das Rechte-Präfix 'ld_ordo.', sonst false
  */
 export function registerWorkspace(options) {
-    window.ldAdminWorkspaces ??= createRegistry();
+    // Ein Register aus einer älteren Vorlage (version < REGISTRY_VERSION) wird ersetzt; seine Arbeitsplätze ziehen um.
+    const existing = window.ldAdminWorkspaces;
+    if (!existing || (existing.version || 1) < REGISTRY_VERSION) {
+        window.ldAdminWorkspaces = createRegistry();
+        (existing?.workspaces || []).forEach((workspace) => window.ldAdminWorkspaces.register(workspace));
+    }
     window.ldAdminWorkspaces.register({
         plugin: '__PLUGIN__',
         prefix: '__P__',
