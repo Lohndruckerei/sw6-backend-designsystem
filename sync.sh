@@ -4,7 +4,9 @@
 #   ./sync.sh --list                 Plugins und Stand anzeigen
 #   ./sync.sh <name>|all             übertragen (all = nur angebundene Plugins)
 #   ./sync.sh <name>|all --check     nur prüfen, ob das Plugin aktuell ist (Exit 1 bei Abweichung)
-#   ./sync.sh <name> --to <ordner>   in einen beliebigen Ordner rendern (Test)
+#   ./sync.sh <name> --to <ordner>   in einen Ordner rendern (Test). ERSETZT den Ordner ganz: nur ein neuer/leerer oder ein
+#                                    früher gerenderter Ordner, z. B. <plugin>/src/Resources/app/administration/src/ld-admin-design;
+#                                    alles andere (Plugin-Ordner, Worktree) lehnt das Skript ab
 #   ... --build                      danach Admin-Build, assets:install, cache:clear im Container
 #   ... --force                      Schutz unten übergehen (nur nach Freigabe durch die Hauptsitzung des Plugins)
 #
@@ -112,6 +114,12 @@ sync_one() { # sync_one <entry> <check> <to>
     render "$prefix" "$plugin" "$key" "$tmp/out"
 
     if [[ -n "$to" ]]; then
+        # Schutz: --to ersetzt den Zielordner ganz. Nur einen leeren/neuen Ordner oder einen früher gerenderten (README
+        # „ld-admin-design (generiert)“) ersetzen, nie einen Plugin-Ordner, Worktree oder Git-Ordner.
+        if [[ -e "$to" && -n "$(ls -A "$to" 2>/dev/null)" ]] && ! grep -qs '^# ld-admin-design (generiert)' "$to/README.md"; then
+            rm -rf "$tmp"
+            die "$to ist nicht leer und kein gerenderter ld-admin-design-Ordner – nichts geändert. --to ersetzt den Ordner ganz; z. B. <plugin>/$TARGET_SUB oder einen neuen Ordner angeben."
+        fi
         rm -rf "$to"; mkdir -p "$(dirname "$to")"; cp -r "$tmp/out" "$to"
         echo "$name: gerendert nach $to"
         rm -rf "$tmp"; return 0

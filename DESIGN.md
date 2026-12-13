@@ -859,7 +859,12 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
    Optional: `?station=`/`lddWorkspace.station` lesen, wenn eine Station filtern soll (z. B. „Prüfen Folie“).
 3. Ordo: `registerStationNav(…)`, `workspaceHomeRoutes(…)` in die Routen, die Startroute zusätzlich in `registerWorkspace({ routes })`,
    Route `stations/mine` am Server (Ordo-Vertrag 1.21, admin-api.md 5.12), Einrichtung ruft `stationTypes()` und nach dem Speichern `reloadStations()`.
-4. Im Shop prüfen: ohne Ordo-Arbeitsplätze Leiste wie 3.0; mit „Datenprüfung“ (mit RIP) und „Produktion“ (ohne RIP) Leiste, Zähler,
+   Ordo umgesetzt auf `arbeitsplatz/stationen` (Vertrag 1.21, 5.12.4a): `homeRoute: 'ld.ordo.home'`, ohne `setupRoute` (Einrichtung ist ein
+   `setup`-Eintrag).
+4. Vorab ausprobieren: `./sync.sh <plugin> --to <plugin>/src/Resources/app/administration/src/ld-admin-design` rendert diesen Stand.
+   **`--to` ersetzt den Zielordner ganz**; seit 4.0.0 lehnt das Skript jeden nicht leeren Ordner ab, der kein gerenderter ld-admin-design-Ordner
+   ist (Schutz vor gelöschtem Plugin-Ordner oder Worktree).
+5. Im Shop prüfen: ohne Ordo-Arbeitsplätze Leiste wie 3.0; mit „Datenprüfung“ (mit RIP) und „Produktion“ (ohne RIP) Leiste, Zähler,
    Startseiten, Kacheln anpassen, leere ausblenden, Nur ansehen, Dunkelmodus.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
