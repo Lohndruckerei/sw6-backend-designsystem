@@ -68,7 +68,7 @@ if (loaded && !replace) {
         // Höhere Version später geladen: alte Stile und Bausteine entfernen (Shopware ignoriert sonst doppelte Namen).
         const registry = Shopware.Component.getComponentRegistry?.();
         ['ldd-design-switch', 'ldd-status', 'ldd-chip', 'ldd-transport-chip', 'ldd-tabs', 'ldd-info-card', 'ldd-tile-board',
-            'ldd-picker', 'ldd-workplace-jump', 'ldd-workspace-frame', 'ldd-workspace-home', 'ldd-station-actions', 'ldd-order-path'].forEach((name) => registry?.delete(name));
+            'ldd-picker', 'ldd-workplace-jump', 'ldd-workspace-frame', 'ldd-workspace-home', 'ldd-station-actions', 'ldd-order-path', 'ldd-help-hint'].forEach((name) => registry?.delete(name));
         document.getElementById('ld-admin-design-styles')?.remove();
         console.info(`ld-admin-design: ${loaded.version} (${loaded.plugin}) ersetzt durch ${VERSION} (__PLUGIN__).`);
     }
@@ -124,6 +124,7 @@ if (loaded && !replace) {
     // Vollbild-Arbeitsplatz (DESIGN.md 7.12); Routen und Guard: import { registerWorkspace, workspaceRoutes } from './ld-admin-design/workspace'
     Shopware.Component.register('ldd-workspace-frame', () => import('./component/workspace-frame'));
     // Stationen (4.0, DESIGN.md 7.20): Startseiten (Route über workspaceHomeRoutes, Ordo) und Aktionsleiste (Inhalt ab Stufe 2)
+    Shopware.Component.register('ldd-help-hint', () => import('./component/help-hint'));
     Shopware.Component.register('ldd-workspace-home', () => import('./component/workspace-home'));
     Shopware.Component.register('ldd-station-actions', () => import('./component/station-actions'));
     Shopware.Component.register('ldd-order-path', () => import('./component/order-path'));

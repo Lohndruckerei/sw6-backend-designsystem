@@ -29,6 +29,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 >
 > **Seit 3.0.1:** Bei gemischten Ständen gewinnt die **höchste** Version (`index.js` ersetzt Stile, Snippets und Bausteine der niedrigeren; `workspace.js` ersetzt ein älteres Register).
 
+> **Seit Vorlage 4.1.0:** Hilfemodus (Abschnitt **7.21**, `ldd-help-hint`, `helpMixin`, `user_config` `ld.design.help`); rein ergänzend.
 > **Seit Vorlage 4.0.0 (Stationen-Konzept Fassung 2, freigegeben 13.12.2026, Stufe 1):** Die Leiste kann aus den **Ordo-Arbeitsplätzen** gebaut
 > werden (Stationen aus allen Plugins in einem Arbeitsplatz), es gibt **Stationstypen** im Browser (`registerStationType`), **Startseiten**
 > (Gesamt und je Arbeitsplatz) und den Platz für die **Aktionsleiste**. Ohne Ordo oder ohne eingerichtete Arbeitsplätze bleibt alles wie 3.0.
@@ -805,6 +806,16 @@ Stationstyp (`actions(station, context)`).
 **Auftragsweg `ldd-order-path` (ab 4.0, Inhalt ab Stufe 2).** Leiste der Stationen einer Position: erledigt ✓ (`done`), aktuell ● (`current`,
 Marke), geplant (`planned`), angehalten/Problem ⚠ (`blocked`), übersprungen (`skipped`, durchgestrichen). Reine Anzeige; den Weg stellt Ordo
 zusammen (Konzept 4.4). `<ldd-order-path :steps="[{ key, label, state, hint?, to? }]" @select="…" />`; mit `to` führt ein Schritt zur Station.
+
+### 7.21 Hilfemodus (ab 4.1)
+„Mehr Erklärung“ für neue Mitarbeiter, kein Übungsmodus (keine Sandbox, keine Aktionen ohne Wirkung). Schalter **„Hilfemodus“** im Benutzermenü des
+Arbeitsplatz-Rahmens (7.18); die Wahl gilt je Benutzer und liegt in `user_config` unter **`ld.design.help`** = `{ active: bool }` (zusätzlich im Browser,
+damit die Seite sofort richtig aufgebaut wird).
+- **Zustand:** `window.ldAdminHelp` (`active`, `set`, `toggle`, `subscribe`), Mixin **`helpMixin`** aus `vorlage/help.js` (`lddHelpMode`, `lddToggleHelp()`);
+  Plugin-eigene Komponenten binden es ein: `import { helpMixin } from './ld-admin-design/help'; mixins: [helpMixin]`.
+- **Wirkung:** Der Rahmen trägt die Klasse `ldd-help-mode` und zeigt oben den Streifen „Hilfemodus an – Ausschalten“. Alle Erklärkarten (`ldd-info-card`) sind offen
+  (das gemerkte Einklappen bleibt, wird nicht gelöscht, schließen ist dann gesperrt). Hilfetext-Symbole (`sw-help-text`) im Rahmen sind hervorgehoben.
+- **`ldd-help-hint`:** „So geht’s“-Hinweis mit Slot und optionalem `title`; erscheint nur im Hilfemodus. Beispiel: `<ldd-help-hint>1. Position öffnen · 2. prüfen · 3. Weiterleiten</ldd-help-hint>`.
 
 ## 8. CSS- und Code-Regeln
 

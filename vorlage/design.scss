@@ -1754,3 +1754,57 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         text-decoration: line-through;
     }
 }
+
+
+// Hilfemodus (ab 4.1, DESIGN.md 7.21)
+.ldd-help-hint {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border: 1px dashed $p-primary;
+    border-radius: 8px;
+    background: color-mix(in srgb, #{$p-primary} 8%, transparent);
+    color: $p-text;
+    font-size: 13px;
+
+    &__title {
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    &__text {
+        color: $p-text2;
+    }
+}
+
+.ldd-workspace-frame {
+    &__help-strip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        background: color-mix(in srgb, #{$p-primary} 12%, transparent);
+        color: $p-text;
+        font-size: 12px;
+    }
+
+    &__help-off {
+        margin-left: auto;
+        padding: 2px 8px;
+        border: 1px solid $p-primary;
+        border-radius: 6px;
+        background: transparent;
+        color: $p-primary;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    &.ldd-help-mode .sw-help-text,
+    &.ldd-help-mode .mt-help-text {
+        color: $p-primary;
+        outline: 2px solid color-mix(in srgb, #{$p-primary} 40%, transparent);
+        border-radius: 50%;
+    }
+}

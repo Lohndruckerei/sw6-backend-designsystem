@@ -1,3 +1,5 @@
+import { helpMixin } from '../../help';
+
 /**
  * Erklärkarte (DESIGN.md 7.9): Info-Banner oben in einem Bereich, schließbar. Seit 3.0: beim ersten Besuch offen,
  * danach eingeklappt als „? Erklärung“; „open“ im localStorage (`__KEY__.info.<name>`) hält sie offen, bis man sie schließt.
@@ -8,11 +10,11 @@ export default {
     template: `
 <div class="ldd-info-card">
     <mt-banner
-        v-if="open"
+        v-if="shown"
         variant="info"
         icon="regular-lightbulb"
         :title="title"
-        closable
+        :closable="!lddHelpMode"
         @close="setOpen(false)"
     >
         <slot />
@@ -28,11 +30,18 @@ export default {
         title: { type: String, required: true },
     },
 
+    mixins: [helpMixin],
+
     data() {
         return { open: true };
     },
 
     computed: {
+        /** Im Hilfemodus immer offen; das gemerkte Einklappen bleibt erhalten. */
+        shown() {
+            return this.open || this.lddHelpMode;
+        },
+
         storageKey() {
             return `__KEY__.info.${this.name}`;
         },

@@ -1,3 +1,4 @@
+import { helpMixin } from '../../help';
 import { isWorkspaceWindow, openWorkspaceWindow, workspaces } from '../../workspace';
 
 /**
@@ -43,7 +44,7 @@ const THEMES = ['light', 'dark', 'system'];
 
 export default {
     template: `
-<div class="ldd-workspace-frame" :class="[lddDesignClass, { 'is--collapsed': railCollapsed }]">
+<div class="ldd-workspace-frame" :class="[lddDesignClass, { 'is--collapsed': railCollapsed, 'ldd-help-mode': lddHelpMode }]">
     <nav
         class="ldd-workspace-frame__rail"
         :class="{ 'is--open': railOpen }"
@@ -190,6 +191,16 @@ export default {
                     <mt-icon :name="hideEmpty ? 'regular-checkmark-xs' : 'regular-circle'" size="14px" />
                     {{ $tc('ldd-design.workspace.hideEmpty') }}
                 </button>
+                <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    class="ldd-workspace-frame__usermenu-item"
+                    :aria-checked="lddHelpMode ? 'true' : 'false'"
+                    @click="lddToggleHelp"
+                >
+                    <mt-icon :name="lddHelpMode ? 'regular-checkmark-xs' : 'regular-question-circle'" size="14px" />
+                    {{ $tc('ldd-design.help.mode') }}
+                </button>
                 <button v-if="!inWindow" type="button" role="menuitem" class="ldd-workspace-frame__usermenu-item" @click="openWindow">
                     <mt-icon name="regular-external-link" size="14px" />
                     {{ $tc('ldd-design.workspace.openWindow') }}
@@ -304,6 +315,12 @@ export default {
             </div>
         </header>
 
+        <div v-if="lddHelpMode" class="ldd-workspace-frame__help-strip" role="status">
+            <mt-icon name="regular-lightbulb" size="14px" />
+            <span>{{ $tc('ldd-design.help.on') }}</span>
+            <button type="button" class="ldd-workspace-frame__help-off" @click="lddToggleHelp">{{ $tc('ldd-design.help.off') }}</button>
+        </div>
+
         <div v-if="stripVisible" class="ldd-workspace-frame__notices" role="status">
             <ul>
                 <li v-for="notice in ownNotices" :key="notice.key" :class="'is--' + (notice.level || 'info')">
@@ -389,7 +406,7 @@ export default {
         };
     },
 
-    mixins: [Shopware.Mixin.getByName('ldd-design'), Shopware.Mixin.getByName('ldd-page-title')],
+    mixins: [Shopware.Mixin.getByName('ldd-design'), Shopware.Mixin.getByName('ldd-page-title'), helpMixin],
 
     emits: ['select', 'close-file', 'nav'],
 
