@@ -29,6 +29,11 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 >
 > **Seit 3.0.1:** Bei gemischten Ständen gewinnt die **höchste** Version (`index.js` ersetzt Stile, Snippets und Bausteine der niedrigeren; `workspace.js` ersetzt ein älteres Register).
 
+> **Seit Vorlage 4.0.0 (Stationen-Konzept Fassung 2, freigegeben 13.12.2026, Stufe 1):** Die Leiste kann aus den **Ordo-Arbeitsplätzen** gebaut
+> werden (Stationen aus allen Plugins in einem Arbeitsplatz), es gibt **Stationstypen** im Browser (`registerStationType`), **Startseiten**
+> (Gesamt und je Arbeitsplatz) und den Platz für die **Aktionsleiste**. Ohne Ordo oder ohne eingerichtete Arbeitsplätze bleibt alles wie 3.0.
+> Abschnitt **7.20**, Umstellung 9d. 4.0 kommt an einem **Stichtag** in alle Plugins gleichzeitig (A4 b).
+
 ---
 
 ## 1. Bereitstellung: zentrale Vorlage, Kopie je Plugin
@@ -711,6 +716,80 @@ Shopware 6.7.17 hat ihn eingebaut: Meteor-Theme `light`/`dark`/`system`, je Benu
   `.ldd-design` samt Dunkelwert ergänzen (nicht im Plugin). Textfarbe auf Markenfläche bleibt `#fff`.
 - Prüfen: im Profil auf „Dunkel“ stellen, jede Seite des Plugins ansehen (Listen, Karten, Chips, Dialoge, Leerzustände, Arbeitsplatz).
 
+### 7.20 Stationen, Arbeitsplätze aus Ordo, Startseiten (ab 4.0)
+Konzept: `fragenkatalog/KONZEPT-STATIONEN.md` (Fassung 2). **Station** = eingerichtete Instanz eines **Stationstyps** (z. B. „RIP“ vom Typ
+Opus-Maschine); **Arbeitsplatz** = Zusammenstellung von Stationen aus beliebigen Plugins, in Ordo gepflegt und Rollen zum Bearbeiten oder
+Ansehen zugewiesen. Admin-Design zeigt nur an; Daten, Rechte und Einrichtung liegen in Ordo und den Fach-Plugins.
+
+**Zwei Betriebsarten der Leiste (jedes Plugin bleibt allein lauffähig).**
+| Fall | Leiste |
+|---|---|
+| Ordo nicht aktiv, oder für den Benutzer keine Ordo-Arbeitsplätze | **genau wie 3.0** (7.18): je Plugin ein Arbeitsplatz aus `registerWorkspace` |
+| Ordo liefert Arbeitsplätze für den Benutzer | **Stationen-Modus**: oben „Startseite“, dann „Mein Arbeitsplatz“ (Bearbeiten) und „Andere ansehen“ (Ansehen, Auge) mit den Ordo-Arbeitsplätzen und ihren Stationen in Ordo-Reihenfolge, zuletzt „Einrichtung“ (eingeklappt: „Stationen und Arbeitsplätze“ von Ordo und die `setup`-Einträge der Plugins) |
+
+Im Stationen-Modus gilt sonst alles aus 7.18: Einklappen je Arbeitsplatz (Vorgabe nur der aktive offen, Wahl je Benutzer gemerkt), Zähler
+als Pille mit Warnton, Summe hinter dem Arbeitsplatz, schmale Symbolleiste, Benutzermenü, Glocke und Streifen. Neu:
+- **Leere Stationen ausblendbar:** In Ordo je Station („ausblenden, wenn leer“, z. B. Lieferanten ohne Positionen) und für sich selbst im
+  Benutzermenü („Leere Stationen ausblenden“). Ausgeblendet wird nur bei Zähler 0; die gerade offene Station bleibt sichtbar.
+- **Gleiche Station in mehreren Arbeitsplätzen:** Hervorgehoben wird sie nur in dem Arbeitsplatz, aus dem sie geöffnet wurde (`?ws=` in der
+  Adresse, sonst zuletzt gewählter Arbeitsplatz im Tab, sonst der erste).
+- **Nur ansehen:** Ist der aktive Ordo-Arbeitsplatz einer zum Ansehen, zeigt der Rahmen „Nur ansehen“ (`lddWorkspace.canEdit = false`), auch
+  wenn das Fachrecht Bearbeiten erlaubt. Umgekehrt bleibt das Fachrecht maßgeblich: ohne `editPrivilege` nie bearbeiten.
+- **Pfad:** „Datenprüfung › Eingang › Auftrag 123“ (Ordo-Arbeitsplatz › Station › Akte); der Arbeitsplatz führt zu seiner Startseite.
+- Stationen, deren Typ fehlt (Plugin nicht aktiv) oder für die der Benutzer kein Recht hat, erscheinen nicht.
+
+**Stationstypen (Browser).** Jeder `entries`-Eintrag aus `registerWorkspace` (ohne `setup`) ist **automatisch ein Typ „Liste“** mit dem
+Schlüssel `list:<route>/<eintrag>` (z. B. `list:ld.proba.workspace/eingang`); Ziel, Zähler und Warnton kommen aus `entries`/`counts` des
+Plugins, es ist nichts zu tun. Eigene Typen (ab Stufe 2) meldet das Plugin an, gleicher Schlüssel wie am Server (`ordo.station_types.collect`):
+```js
+import { registerStationType } from '../../ld-admin-design/workspace';
+registerStationType({
+    key: 'opus.station', label: 'ld-opus.station.type', icon: 'regular-cog', kind: 'flow',
+    privilege: 'ld_opus.viewer', editPrivilege: 'ld_opus.worker',
+    list: (station) => ({ name: 'ld.opus.workspace', params: { area: station.config.code } }),
+    counts: (stations) => api.counts(stations.map((s) => s.config.code))   // EINE Abfrage → { [stationId]: { count, warn? } }
+        .then((rows) => Object.fromEntries(stations.map((s) => [s.id, rows[s.config.code]]))),
+    tiles: (station) => Promise.resolve([{ key: 'late', label: 'überfällig', value: 2, state: 'warn' }]),     // Startseite, optional
+    actions: (station, context) => Promise.resolve([]),                                                     // Aktionsleiste, ab Stufe 2
+});
+```
+- **Zähler:** eine Abfrage je Stationstyp (bzw. je Plugin-Arbeitsplatz für die Typen „Liste“) für alle Stationen zugleich, alle 60 s, beim
+  Öffnen und nach `window.ldAdminWorkspaces.refresh()`. Die Liste der Ordo-Arbeitsplätze selbst wird 5 min gemerkt.
+- Für die Einrichtung (Ordo): `await window.ldAdminWorkspaces.stationTypes()` → alle Typen der gerade aktiven Plugins
+  (`{ key, plugin, label, icon, kind, source: 'list'|'type', workspaceRoute?, entryName? }`). Fehlt ein Typ, ist sein Plugin nicht aktiv.
+- Die geöffnete Station hängt `?station=<id>&ws=<arbeitsplatz>` an die Route; Fach-Plugins dürfen das ignorieren oder als Filter lesen
+  (`inject: ['lddWorkspace']` → `lddWorkspace.station`, `lddWorkspace.stationWorkspace`).
+
+**Quelle der Ordo-Arbeitsplätze (nur Ordo).**
+```js
+import { registerStationNav, workspaceHomeRoutes } from '../../ld-admin-design/workspace';
+// Module.register({ routes: { ...workspaceRoutes(…), ...workspaceHomeRoutes({ path: '/ordo/start' }) } })  → 'ld.ordo.home'
+registerStationNav({ endpoint: '/_action/ld-ordo/station-nav', homeRoute: 'ld.ordo.home', setupRoute: 'ld.ordo.stationSetup' });
+```
+Antwort von `GET /api/_action/ld-ordo/station-nav` (für den angemeldeten Benutzer gefiltert, Admins alle):
+`{ configured, workspaces: [{ id, name, icon, mode: 'edit'|'view', homeTiles: [stationId]|null, stations: [{ id, typeKey, plugin, name,
+shortName, icon, color, kind, config, hideWhenEmpty }] }] }`. Nach dem Speichern in der Einrichtung `window.ldAdminWorkspaces.reloadStations()`.
+Im Stationen-Modus führt der Guard (7.12) Arbeitsplatz-Benutzer auf die Gesamt-Startseite; Start- und Einrichtungsroute bleiben offen.
+
+**Startseiten (A1 c) `ldd-workspace-home`.** Route aus `workspaceHomeRoutes` (`/ordo/start` = Gesamt-Startseite der Person,
+`/ordo/start/<arbeitsplatz>` = Startseite des Arbeitsplatzes), im Rahmen mit Leiste. Stufe 1: **Zählerkacheln** je Station (Zahl, Warnton =
+Rahmen in `--ldd-warn-dot`, 0 = blass, Klick öffnet die Station) und die `tiles` angemeldeter Typen. Gesamt-Startseite: ein Abschnitt je
+Arbeitsplatz, Bearbeiten zuerst, jede Station nur einmal. „Kacheln anpassen“ wählt die Stationen, **nur für den Benutzer** in `user_config`
+`ld.ordo.home` bzw. `ld.ordo.home.<arbeitsplatz>` (`{ tiles: [stationId] }`). Ohne eigene Wahl: `homeTiles` aus Ordo, sonst alle Stationen;
+auf der Gesamt-Startseite nur die Arbeitsplätze zum Bearbeiten. Ohne Ordo-Arbeitsplätze: Leerzustand „Noch keine Arbeitsplätze“.
+
+**Aktionsleiste `ldd-station-actions` (Platz ab 4.0, Inhalt ab Stufe 2).** Steht in der Akte unter der Überschrift (Slot `station-actions`
+des Rahmens). Knöpfe klein, erster primär; Aktionen als Array oder vom Stationstyp (`actions`). Ohne Bearbeiten-Recht erscheint die Leiste
+nicht (7.12). Welche Knöpfe es gibt (Weiterleiten, Zurück, Anhalten, Problem melden, Fachaktion; Ausnahmen Verschieben/Überspringen mit
+Grund), entscheidet der Server (Konzept 4.5).
+```html
+<ldd-workspace-frame …>
+    <template #station-actions>
+        <ldd-station-actions :station="lddWorkspace.station" :context="{ positionId }" />
+    </template>
+</ldd-workspace-frame>
+```
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
@@ -766,6 +845,15 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
 4. Eigene Hex-Farben durch Variablen ersetzen (7.19), Seiten im Dunkelmodus prüfen.
 5. Reihenfolge im Entwurf des Benutzers: Pecunia bekommt einen neuen Arbeitsplatz „Buchhaltung“ mit den Einträgen Offene Zahlungen, Überfällig, Erstattungen;
    unter Einrichtung Zuschläge, Bedingungen, Mahnstufen, Feiertage.
+
+## 9d. Umstellung eines Plugins auf 4.0.0 (Stichtag, A4 b)
+1. Kein Plugin synchronisiert vorher einzeln: Umgebung LD-DEV stößt `./sync.sh all --build` an, wenn Ordo Stufe 1 bereit ist (vorher DB-Dump).
+2. Fach-Plugins: nichts zu ändern. Ihre `entries` sind automatisch Stationstypen „Liste“; ohne Ordo-Arbeitsplätze sieht alles aus wie 3.0.
+   Optional: `?station=`/`lddWorkspace.station` lesen, wenn eine Station filtern soll (z. B. „Prüfen Folie“).
+3. Ordo: `registerStationNav(…)`, `workspaceHomeRoutes(…)` in die Routen, die Startroute zusätzlich in `registerWorkspace({ routes })`,
+   Route `station-nav` am Server, Einrichtung ruft `stationTypes()` und nach dem Speichern `reloadStations()`.
+4. Im Shop prüfen: ohne Ordo-Arbeitsplätze Leiste wie 3.0; mit „Datenprüfung“ (mit RIP) und „Produktion“ (ohne RIP) Leiste, Zähler,
+   Startseiten, Kacheln anpassen, leere ausblenden, Nur ansehen, Dunkelmodus.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 
