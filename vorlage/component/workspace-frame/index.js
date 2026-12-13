@@ -195,7 +195,7 @@ export default {
                     {{ $tc('ldd-design.workspace.openWindow') }}
                 </button>
                 <button v-if="showAdministration" type="button" role="menuitem" class="ldd-workspace-frame__usermenu-item" @click="toAdministration">
-                    <mt-icon name="regular-arrow-left" size="14px" />
+                    <mt-icon name="regular-long-arrow-left" size="14px" />
                     {{ $tc('ldd-design.workspace.toAdministration') }}
                 </button>
                 <ldd-design-switch v-if="designSwitch" class="ldd-workspace-frame__usermenu-marker" />
@@ -452,8 +452,9 @@ export default {
             userMenuOpen: false,
             bellOpen: false,
             noticeGroupsOpen: {},
-            nav: {},
-            stationNav: null,
+            // Letzter Stand der Leiste (Register), damit sie beim Seitenwechsel nicht leer aufblitzt
+            nav: workspaces()?.lastNav || {},
+            stationNav: workspaces()?.lastStationNav || null,
             hideEmpty: this.readJson('hideEmpty', false),
             notices: [],
             hidden: this.readHidden(),
@@ -671,12 +672,14 @@ export default {
             registry?.loadNav()
                 .then((nav) => {
                     this.nav = nav;
+                    registry.lastNav = nav;
 
                     return typeof registry.loadStationNav === 'function' ? registry.loadStationNav(nav) : null;
                 })
                 .catch(() => null)
                 .then((stationNav) => {
                     this.stationNav = stationNav || null;
+                    registry.lastStationNav = this.stationNav;
                     this.$emit('nav', this.stationNav);
                 });
             this.registry?.loadNotices().then((notices) => {

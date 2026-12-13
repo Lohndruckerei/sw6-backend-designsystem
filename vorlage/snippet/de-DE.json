@@ -104,7 +104,20 @@
             "saveError": "Die Auswahl der Kacheln konnte nicht gespeichert werden."
         },
         "stationActions": {
-            "label": "Aktionen der Station"
+            "label": "Aktionen der Station",
+            "forward": "Weiterleiten",
+            "back": "Zurück",
+            "reroute": "Umleiten",
+            "move": "Verschieben",
+            "skip": "Überspringen",
+            "hold": "Anhalten",
+            "resume": "Fortsetzen",
+            "problem": "Problem melden",
+            "reasonLabel": "Grund für „{action}“ (Pflicht)",
+            "cancel": "Abbrechen"
+        },
+        "orderPath": {
+            "label": "Auftragsweg"
         }
     }
 }

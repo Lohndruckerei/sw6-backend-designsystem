@@ -8,7 +8,7 @@
  * `lddDesignClass` an ihr Wurzelelement (mit einer eigenen Klasse `__P__-…` daneben, dadurch erkennt der Marker das Plugin).
  * Bausteine: ldd-design-switch (nur „Markieren“), ldd-status, ldd-chip, ldd-transport-chip, ldd-tabs, ldd-info-card,
  * ldd-tile-board, ldd-picker, ldd-workplace-jump, ldd-workspace-frame (mit workspace.js), ab 4.0 ldd-workspace-home und
- * ldd-station-actions (Stationen: registerStationType, registerStationNav, workspaceHomeRoutes); Klassen siehe design.scss und DESIGN.md.
+ * ldd-station-actions, ldd-order-path (Stationen: registerStationType, registerStationNav, workspaceHomeRoutes); Klassen siehe design.scss und DESIGN.md.
  */
 import designCss from './design.scss?inline';
 import deDE from './snippet/de-DE.json';
@@ -68,7 +68,7 @@ if (loaded && !replace) {
         // Höhere Version später geladen: alte Stile und Bausteine entfernen (Shopware ignoriert sonst doppelte Namen).
         const registry = Shopware.Component.getComponentRegistry?.();
         ['ldd-design-switch', 'ldd-status', 'ldd-chip', 'ldd-transport-chip', 'ldd-tabs', 'ldd-info-card', 'ldd-tile-board',
-            'ldd-picker', 'ldd-workplace-jump', 'ldd-workspace-frame', 'ldd-workspace-home', 'ldd-station-actions'].forEach((name) => registry?.delete(name));
+            'ldd-picker', 'ldd-workplace-jump', 'ldd-workspace-frame', 'ldd-workspace-home', 'ldd-station-actions', 'ldd-order-path'].forEach((name) => registry?.delete(name));
         document.getElementById('ld-admin-design-styles')?.remove();
         console.info(`ld-admin-design: ${loaded.version} (${loaded.plugin}) ersetzt durch ${VERSION} (__PLUGIN__).`);
     }
@@ -126,4 +126,5 @@ if (loaded && !replace) {
     // Stationen (4.0, DESIGN.md 7.20): Startseiten (Route über workspaceHomeRoutes, Ordo) und Aktionsleiste (Inhalt ab Stufe 2)
     Shopware.Component.register('ldd-workspace-home', () => import('./component/workspace-home'));
     Shopware.Component.register('ldd-station-actions', () => import('./component/station-actions'));
+    Shopware.Component.register('ldd-order-path', () => import('./component/order-path'));
 }

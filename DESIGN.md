@@ -785,17 +785,26 @@ Arbeitsplatz, Bearbeiten zuerst, jede Station nur einmal. „Kacheln anpassen“
 `ld.ordo.home` bzw. `ld.ordo.home.<arbeitsplatz>` (`{ tiles: [stationId] }`). Ohne eigene Wahl: `homeTiles` aus Ordo, sonst alle Stationen;
 auf der Gesamt-Startseite nur die Arbeitsplätze zum Bearbeiten. Ohne Ordo-Arbeitsplätze: Leerzustand „Noch keine Arbeitsplätze“.
 
-**Aktionsleiste `ldd-station-actions` (Platz ab 4.0, Inhalt ab Stufe 2).** Steht in der Akte unter der Überschrift (Slot `station-actions`
-des Rahmens). Knöpfe klein, erster primär; Aktionen als Array oder vom Stationstyp (`actions`). Ohne Bearbeiten-Recht erscheint die Leiste
-nicht (7.12). Welche Knöpfe es gibt (Weiterleiten, Zurück, Anhalten, Problem melden, Fachaktion; Ausnahmen Verschieben/Überspringen mit
-Grund), entscheidet der Server (Konzept 4.5).
+**Aktionsleiste `ldd-station-actions` (ab 4.0, Knöpfe ab Stufe 2).** Steht in der Akte unter der Überschrift (Slot `station-actions` des
+Rahmens). Feste Schlüssel mit Beschriftung und Icon aus der Vorlage: Regelweg `forward` (Weiterleiten = quittieren, primär), `back` (Zurück),
+`hold`/`resume` (Anhalten/Fortsetzen), `problem` (Problem melden); Ausnahmen `move` (Verschieben), `skip` (Überspringen), `reroute` (Umleiten);
+dazu **eine** Fachaktion (`specific` oder eigener Schlüssel, Beschriftung und Icon vom Plugin). Zurück, Verschieben, Überspringen, Umleiten
+und Problem melden verlangen einen **Grund** (Pflicht, Textfeld in der Leiste; je Eintrag mit `reason` änderbar). Die Leiste zeigt nur, was der
+Server erlaubt (Konzept 4.5: Datenprüfung und Kundenfreigabe nie überspringen); ohne Bearbeiten-Recht bleibt sie leer (7.12). Ereignis
+`@action` mit `{ key, reason }`, oder `handler(context)` je Aktion; danach lädt die Leiste die Zähler neu. Aktionen als Array oder vom
+Stationstyp (`actions(station, context)`).
 ```html
 <ldd-workspace-frame …>
     <template #station-actions>
-        <ldd-station-actions :station="lddWorkspace.station" :context="{ positionId }" />
+        <ldd-station-actions :actions="[{ key: 'forward' }, { key: 'back' }, { key: 'specific', label: 'Prüfen' }]" :busy="saving" @action="run" />
+        <!-- oder: <ldd-station-actions :station="lddWorkspace.station" :context="{ positionId }" /> -->
     </template>
 </ldd-workspace-frame>
 ```
+
+**Auftragsweg `ldd-order-path` (ab 4.0, Inhalt ab Stufe 2).** Leiste der Stationen einer Position: erledigt ✓ (`done`), aktuell ● (`current`,
+Marke), geplant (`planned`), angehalten/Problem ⚠ (`blocked`), übersprungen (`skipped`, durchgestrichen). Reine Anzeige; den Weg stellt Ordo
+zusammen (Konzept 4.4). `<ldd-order-path :steps="[{ key, label, state, hint?, to? }]" @select="…" />`; mit `to` führt ein Schritt zur Station.
 
 ## 8. CSS- und Code-Regeln
 

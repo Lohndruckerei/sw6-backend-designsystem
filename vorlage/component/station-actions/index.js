@@ -1,41 +1,64 @@
 import { workspaces } from '../../workspace';
 
 /**
- * Aktionsleiste einer Station (4.0, DESIGN.md 7.20). Stufe 1 bereitet nur den Platz vor: Slot `station-actions` im
- * Arbeitsplatz-Rahmen (in der Akte unter der Überschrift). Den Inhalt (Weiterleiten, Zurück, Anhalten, Problem melden,
- * Fachaktion; Ausnahmen Verschieben/Überspringen) bringt Stufe 2.
+ * Einheitliche Aktionsleiste einer Station (DESIGN.md 7.20, ab 4.0; Knöpfe ab Stufe 2, Konzept 4.5).
+ * Regelweg: Weiterleiten (= quittieren), Zurück, Anhalten/Fortsetzen, Problem melden und die **eine** Fachaktion (`specific`).
+ * Ausnahmen: Verschieben (`move`) und Überspringen (`skip`), dazu Umleiten (`reroute`). Die Leiste zeigt nur, was der Server erlaubt, und
+ * sammelt bei Zurück, Verschieben, Überspringen, Umleiten und Problem melden einen Grund ein (Pflicht, Textfeld).
  *
- *   <template #station-actions>
- *       <ldd-station-actions :actions="[{ key: 'forward', label: …, icon: 'regular-arrow-right', variant: 'primary', handler }]" />
- *       <!-- oder aus dem Stationstyp: <ldd-station-actions :station="lddWorkspace.station" :context="{ positionId }" /> -->
+ *   <template #station-actions>   <!-- Slot des Arbeitsplatz-Rahmens, in der Akte unter der Überschrift -->
+ *       <ldd-station-actions :actions="[{ key: 'forward' }, { key: 'back' }, { key: 'specific', label: 'Prüfen', icon: 'regular-checkmark' }]"
+ *                            :busy="saving" @action="run" />
+ *       <!-- oder vom Stationstyp (registerStationType actions): -->
+ *       <ldd-station-actions :station="lddWorkspace.station" :context="{ positionId }" @action="…" />
  *   </template>
  *
- * Aktion: { key, label, icon?, variant?: 'primary'|'secondary'|'critical', disabled?, help?, handler(context) }.
- * Ohne Bearbeiten-Recht („Nur ansehen“) erscheint die Leiste nicht (DESIGN.md 7.12); welche Knöpfe es gibt, entscheidet der Server.
- * Ereignis `action` (key) nach jedem Klick, dazu `window.ldAdminWorkspaces.refresh()` für die Zähler.
+ * Je Eintrag: `key` (forward, back, move, skip, reroute, hold, resume, problem; Beschriftung und Icon aus der Vorlage; jeder andere
+ * Schlüssel oder `specific` = Fachaktion mit `label`/`icon` vom Plugin), `disabled`, `tooltip`, `variant`, `reason: true|false`
+ * (Vorgabe siehe STANDARD) und optional `handler(context)` (context = `context`-Prop plus `reason`).
+ * Ereignis `@action` mit `{ key, reason }`; danach lädt die Leiste die Zähler neu (`refresh()`). Ausführen tut das Plugin (Event oder handler).
+ * Im Modus „Nur ansehen“ (`lddWorkspace.canEdit` false) bleibt die Leiste leer.
  */
+const STANDARD = {
+    forward: { icon: 'regular-long-arrow-right', variant: 'primary', reason: false },
+    back: { icon: 'regular-undo', variant: 'secondary', reason: true },
+    move: { icon: 'regular-arrows', variant: 'secondary', reason: true },
+    skip: { icon: 'regular-forward', variant: 'secondary', reason: true },
+    reroute: { icon: 'regular-exchange-s', variant: 'secondary', reason: true },
+    hold: { icon: 'regular-pause', variant: 'secondary', reason: false },
+    resume: { icon: 'regular-play', variant: 'secondary', reason: false },
+    problem: { icon: 'regular-exclamation-triangle', variant: 'secondary', reason: true },
+    specific: { icon: 'regular-checkmark', variant: 'primary', reason: false },
+};
+
 export default {
     template: `
-<div
-    v-if="visible"
-    class="ldd-station-actions"
-    :class="lddDesignClass"
-    role="toolbar"
-    :aria-label="$tc('ldd-design.stationActions.label')"
->
-    <mt-button
-        v-for="(action, index) in list"
-        :key="action.key"
-        size="small"
-        :variant="action.variant || (index === 0 ? 'primary' : 'secondary')"
-        :disabled="!!action.disabled || busy"
-        v-tooltip="{ message: action.help || '', disabled: !action.help }"
-        @click="run(action)"
-    >
-        <mt-icon v-if="action.icon" :name="action.icon" size="12px" />
-        {{ action.label }}
-    </mt-button>
-    <slot />
+<div v-if="visible.length || hasSlot()" class="ldd-station-actions" :class="lddDesignClass" role="toolbar" :aria-label="$tc('ldd-design.stationActions.label')">
+    <div class="ldd-station-actions__buttons">
+        <mt-button
+            v-for="action in visible"
+            :key="action.key"
+            size="small"
+            :variant="action.variant"
+            :disabled="isBusy || !!action.disabled"
+            v-tooltip="{ message: action.tooltip || '', disabled: !action.tooltip }"
+            @click="start(action)"
+        >
+            <mt-icon v-if="action.icon" :name="action.icon" size="12px" />
+            {{ action.text }}
+        </mt-button>
+        <slot />
+    </div>
+    <form v-if="pending" class="ldd-station-actions__reason" @submit.prevent="confirm">
+        <label>
+            <span>{{ $tc('ldd-design.stationActions.reasonLabel', 0, { action: pending.text }) }}</span>
+            <textarea v-model="reason" rows="2" required></textarea>
+        </label>
+        <div class="ldd-station-actions__reason-buttons">
+            <mt-button size="small" variant="primary" :disabled="isBusy || !reason.trim()" @click="confirm">{{ pending.text }}</mt-button>
+            <mt-button size="small" variant="secondary" @click="cancel">{{ $tc('ldd-design.stationActions.cancel') }}</mt-button>
+        </div>
+    </form>
 </div>`,
 
     inject: { lddWorkspace: { default: null } },
@@ -45,26 +68,39 @@ export default {
     emits: ['action'],
 
     props: {
-        /** Fertige Aktionen; ohne Angabe holt die Leiste sie vom Stationstyp der `station` (actions). */
+        /** [{ key, label?, icon?, variant?, disabled?, tooltip?, reason?, handler? }]; nur was der Server erlaubt. Ohne Angabe vom Stationstyp. */
         actions: { type: Array, required: false, default: null },
+        /** Station (z. B. lddWorkspace.station): ohne `actions` liefert ihr Typ die Aktionen (registerStationType actions) */
         station: { type: Object, required: false, default: null },
-        /** Wird an `actions(station, context)` und `handler(context)` gereicht, z. B. { positionId } */
+        /** an `actions(station, context)` und `handler(context)`, z. B. { positionId } */
         context: { type: Object, required: false, default: () => ({}) },
+        busy: { type: Boolean, required: false, default: false },
     },
 
     data() {
-        return { loadedActions: [], busy: false };
+        return { pending: null, reason: '', loadedActions: [], running: false };
     },
 
     computed: {
-        list() {
-            return this.actions || this.loadedActions;
+        isBusy() {
+            return this.busy || this.running;
         },
 
         visible() {
-            const canEdit = this.lddWorkspace ? this.lddWorkspace.canEdit : true;
+            if (this.lddWorkspace && this.lddWorkspace.canEdit === false) {
+                return [];
+            }
 
-            return canEdit && (this.list.length > 0 || !!this.$slots.default);
+            return (this.actions || this.loadedActions).filter((action) => action && action.key).map((action) => {
+                const standard = STANDARD[action.key] && action.key !== 'specific';
+                const base = STANDARD[action.key] || STANDARD.specific;
+
+                return {
+                    ...base,
+                    ...action,
+                    text: action.label || (standard ? this.$tc(`ldd-design.stationActions.${action.key}`) : action.key),
+                };
+            });
         },
     },
 
@@ -82,6 +118,11 @@ export default {
     },
 
     methods: {
+        // $slots ist nicht reaktiv (Vue 3): Methode statt computed
+        hasSlot() {
+            return !!this.$slots.default && !(this.lddWorkspace && this.lddWorkspace.canEdit === false);
+        },
+
         load() {
             if (this.actions || !this.station) {
                 this.loadedActions = [];
@@ -93,13 +134,42 @@ export default {
             });
         },
 
-        run(action) {
-            this.busy = true;
+        start(action) {
+            if (action.reason) {
+                this.pending = action;
+                this.reason = '';
+
+                return;
+            }
+            this.run(action, null);
+        },
+
+        confirm() {
+            if (!this.pending || !this.reason.trim()) {
+                return;
+            }
+            const action = this.pending;
+            const reason = this.reason.trim();
+            this.cancel();
+            this.run(action, reason);
+        },
+
+        cancel() {
+            this.pending = null;
+            this.reason = '';
+        },
+
+        run(action, reason) {
+            this.$emit('action', { key: action.key, reason });
+            if (typeof action.handler !== 'function') {
+                return;
+            }
+            this.running = true;
             Promise.resolve()
-                .then(() => (typeof action.handler === 'function' ? action.handler(this.context) : null))
+                .then(() => action.handler({ ...this.context, reason }))
+                .catch(() => null)
                 .finally(() => {
-                    this.busy = false;
-                    this.$emit('action', action.key);
+                    this.running = false;
                     workspaces()?.refresh?.();
                     this.load();
                 });

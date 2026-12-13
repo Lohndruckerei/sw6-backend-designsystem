@@ -1655,15 +1655,102 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     }
 }
 
-// ---- 4.0 Stationen: Aktionsleiste (7.20, Inhalt ab Stufe 2) ---------------------------------------------------------
+// ---- 4.0 Stationen: Aktionsleiste (7.20, Knöpfe ab Stufe 2) -------------------------------------------------------
 .ldd-station-actions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    gap: 10px;
     margin: 0 0 16px;
     padding: 8px 10px;
     border: 1px solid $p-border;
     border-radius: 8px;
     background: $p-sunken;
+
+    &__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__reason {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid $p-border;
+        border-radius: 8px;
+        background: $p-surface;
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            color: $p-text2;
+            font-size: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid $p-border;
+            border-radius: 6px;
+            background: $p-surface;
+            color: $p-text;
+            font: inherit;
+            resize: vertical;
+        }
+    }
+
+    &__reason-buttons {
+        display: flex;
+        gap: 8px;
+    }
+}
+
+// ---- 4.0 Stationen: Auftragsweg (7.20, Inhalt ab Stufe 2) ---------------------------------------------------------
+.ldd-order-path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__step {
+        display: inline-flex;
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border: 1px solid $p-border;
+        border-radius: 999px;
+        background: $p-surface;
+        color: $p-text2;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    &__step.is--done &__link {
+        color: var(--ldd-ok);
+    }
+
+    &__step.is--current &__link {
+        border-color: var(--ldd-brand);
+        background: color-mix(in srgb, var(--ldd-brand) 12%, transparent);
+        color: var(--ldd-brand-ink);
+        font-weight: 600;
+    }
+
+    &__step.is--blocked &__link {
+        border-color: var(--ldd-err-dot);
+        color: var(--ldd-err);
+    }
+
+    &__step.is--skipped &__link {
+        color: $p-text3;
+        text-decoration: line-through;
+    }
 }

@@ -104,7 +104,20 @@
             "saveError": "The tile selection could not be saved."
         },
         "stationActions": {
-            "label": "Station actions"
+            "label": "Station actions",
+            "forward": "Forward",
+            "back": "Send back",
+            "reroute": "Reroute",
+            "move": "Move",
+            "skip": "Skip",
+            "hold": "Put on hold",
+            "resume": "Resume",
+            "problem": "Report a problem",
+            "reasonLabel": "Reason for “{action}” (required)",
+            "cancel": "Cancel"
+        },
+        "orderPath": {
+            "label": "Order path"
         }
     }
 }
