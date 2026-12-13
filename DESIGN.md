@@ -29,6 +29,10 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 >
 > **Seit 3.0.1:** Bei gemischten Ständen gewinnt die **höchste** Version (`index.js` ersetzt Stile, Snippets und Bausteine der niedrigeren; `workspace.js` ersetzt ein älteres Register).
 
+> **Seit Vorlage 4.2.0 (Stationen-Konzept Fassung 2.1, Stufe 5, §11.4 „Die eine Akte“, E17):** Shopware-Seiten im Arbeitsplatz-Rahmen
+> (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
+> Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
+> (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
 > **Seit Vorlage 4.1.0:** Hilfemodus (Abschnitt **7.21**, `ldd-help-hint`, `helpMixin`, `user_config` `ld.design.help`); rein ergänzend.
 > **Seit Vorlage 4.0.0 (Stationen-Konzept Fassung 2, freigegeben 13.12.2026, Stufe 1):** Die Leiste kann aus den **Ordo-Arbeitsplätzen** gebaut
 > werden (Stationen aus allen Plugins in einem Arbeitsplatz), es gibt **Stationstypen** im Browser (`registerStationType`), **Startseiten**
@@ -51,7 +55,8 @@ ld-admin-design/
 ├── sync.sh          überträgt die Vorlage in die Plugins
 └── vorlage/         index.js (Store, Mixins, Registrierung), marker.js (+ marker-ui.js, marker.scss,
                      nachgeladen), workspace.js, constants.js, design.scss, component/{design-switch,
-                     status,chip,transport-chip,tabs,info-card,tile-board,picker,workplace-jump,workspace-frame}, snippet/
+                     status,chip,transport-chip,tabs,info-card,tile-board,picker,workplace-jump,workspace-frame,
+                     workspace-home,station-actions,order-path,help-hint,page-frame,contact}, help.js, contact.js, snippet/
 ```
 
 - **Ziel im Plugin:** `src/Resources/app/administration/src/ld-admin-design/` – generiert, jede
@@ -817,6 +822,114 @@ damit die Seite sofort richtig aufgebaut wird).
   (das gemerkte Einklappen bleibt, wird nicht gelöscht, schließen ist dann gesperrt). Hilfetext-Symbole (`sw-help-text`) im Rahmen sind hervorgehoben.
 - **`ldd-help-hint`:** „So geht’s“-Hinweis mit Slot und optionalem `title`; erscheint nur im Hilfemodus. Beispiel: `<ldd-help-hint>1. Position öffnen · 2. prüfen · 3. Weiterleiten</ldd-help-hint>`.
 
+### 7.22 Shopware-Seiten im Arbeitsplatz-Rahmen (ab 4.2, „Die eine Akte“)
+Entscheidung des Benutzers vom 13.12.2026 („Wie b mit c“, Konzept §11.4): Die Akte ist die **Shopware-Bestellansicht mit der Ordo-Seitenleiste**
+und öffnet sich **im Arbeitsplatz-Rahmen**. Der Mitarbeiter sieht kein Shopware-Backend; Belege, Adressen und Änderungen bleiben Shopware-Kern.
+Die volle Shopware-Ansicht haben nur Chef und Admin. Das Muster gilt für jede Shopware-Seite, die ein Plugin freigibt.
+
+**Anmelden** (einmal, im Plugin, das die Seite freigibt; für die Bestellansicht Ordo):
+```js
+import { registerFramedPage } from '../../ld-admin-design/workspace';
+registerFramedPage({
+    route: 'sw.order.detail',                     // samt Kind-Routen (sw.order.detail.general …)
+    workspace: 'ld.ordo.workspace',               // in dessen Rahmen (Leiste, Pfad, Nur ansehen)
+    tabs: ['sw.order.detail.general', 'sw.order.detail.details', 'sw.order.detail.documents'],
+    cards: null,                                  // nur diese Karten (CSS-Selektoren); null = alle Karten der Seite
+    hide: [],                                     // weitere Teile ausblenden (CSS-Selektoren)
+    allowedForeign: ['order.viewer', 'order.editor'],   // Rechte, die Arbeitsplatz-Benutzer dafür haben dürfen (Guard, 7.12)
+    backendPrivilege: null,                       // Chef-Recht: wer es hat, ist kein reiner Arbeitsplatz-Benutzer
+    title: (route) => loadOrderNumber(route.params.id).then((no) => `Bestellung ${no}`),
+    icon: 'regular-shopping-bag',
+});
+```
+**Wirkung.** `index.js` überschreibt `sw-desktop` einmal für alle Plugins. Gilt für die Route der Rahmen, entfällt das Shopware-Hauptmenü,
+und die Seite steht in `ldd-page-frame` (intern, Plugins binden ihn nicht selbst ein):
+- links die **Arbeitsplatz-Leiste** (3.0 oder Stationen-Modus), oben der **Pfad** „Arbeitsplatz › Station › Bestellung 10023“, Glocke, Nur ansehen;
+- **ausgeblendet:** Shopware-Suchleiste und obere Leiste (Hilfe, Benachrichtigungen), Zurück-Knopf der Smart-Bar, nicht freigegebene **Reiter**
+  (`tabs`; ein Aufruf einer anderen Kind-Route leitet auf den ersten), **Karten** außerhalb von `cards` (nur oberste Karten der Seite; ein
+  Selektor passt auf die Karte, ein Element darin oder ein Eltern-Element) und alles aus `hide`. Die Filter laufen nach jeder Änderung im DOM
+  (Karten, die Shopware nachlädt, Reiter fremder Plugins);
+- **bleibt:** die Smart-Bar mit Speichern/Bearbeiten, alle Shopware-Modale (Adresse ändern, Beleg erzeugen) und die Einschübe anderer Plugins in
+  der Seite (z. B. `lo-order-panel`, 7.17);
+- Kopfleiste: Knopf **„Neues Fenster“** und für Chef/Admin **„Volle Ansicht“** (dieselbe Seite ohne Rahmen, `?ldd=full`).
+
+**Wann gerahmt.**
+| Benutzer | gerahmt |
+|---|---|
+| Arbeitsplatz-Benutzer (nur Arbeitsplatz-Rechte und `allowedForeign`, 7.12) | **immer**; jede andere Shopware-Seite leitet der Guard weiter um |
+| Chef (`backendPrivilege`), Admin, Benutzer mit weiteren Shopware-Rechten | wenn **aus einem Arbeitsplatz geöffnet** (Merker im Browser-Tab), sonst die normale Shopware-Seite |
+| im Akten-Fenster | immer, schlank |
+
+Der Merker (sessionStorage `ld-admin-frame`) geht an beim Wechsel aus einer Arbeitsplatz-Route in eine gerahmte Seite oder mit `?ldd=frame` bzw.
+`?station=`, und aus beim Wechsel in eine andere Shopware-Seite oder mit „Volle Ansicht“. Er merkt sich **Station und Arbeitsplatz** aus
+`?station=&ws=`, damit Leiste und Pfad auch nach einem Reiterwechsel stimmen (Ordo hängt sie beim Öffnen aus der Stationsliste an).
+Eigene Links aus einem Arbeitsplatz in die Akte brauchen sonst nichts.
+
+**Akten-Fenster (zweiter Bildschirm).** `openFileWindow(to)` (und „Neues Fenster“ im Rahmen bzw. im Benutzermenü einer offenen Akte) öffnet
+die Akte im Fenster **`ld-workspace-akte`**: schlank, **ohne Leiste** und Benutzermenü, nur Pfad, Glocke und Inhalt. Alle Akten nutzen dasselbe
+Fenster (die nächste ersetzt die vorige). Auch eigene Akten der Plugins (coreRoute mit `file-title`) erscheinen dort schlank. Prop `slim` am
+Rahmen erzwingt das; `isFileWindow()` fragt es ab.
+
+**Rechte.** Der Guard ist Bedienführung; die Daten schützt der Server. Für die Bestellansicht braucht die Rolle Shopwares `order.viewer`
+(Ansehen) bzw. `order.editor` (Adressen, Positionen) und für Belege die Dokument-Rechte; die Rollenbeschreibung des Plugins nennt sie.
+`backendPrivilege` gehört nur dem Chef: Wer es hat, gilt nie als reiner Arbeitsplatz-Benutzer.
+
+**Prüfen:** reiner Arbeitsplatz-Benutzer öffnet eine Bestellung aus der Station (Leiste, Pfad, Reiter, Speichern, Adresse ändern, Beleg erzeugen,
+kein Shopware-Menü, `#/sw/dashboard` leitet um); Chef öffnet dieselbe aus dem Arbeitsplatz (gerahmt, „Volle Ansicht“) und aus Shopwares
+Bestellliste (nicht gerahmt); „Neues Fenster“ (schlank, zweite Akte im selben Fenster); Dunkelmodus.
+
+### 7.23 Startseiten-Kacheln (ab 4.2)
+Baut auf den Startseiten aus 7.20 auf („Mein Tag“: Gesamt-Startseite der Person und je Arbeitsplatz eine). Neben den Zählerkacheln der Stationen
+melden Plugins eigene **Kacheln** an: eine Kennzahl, eine kurze Liste oder eine eigene Komponente (z. B. Chef-Statistik, Nachkalkulation).
+```js
+import { registerHomeTile } from '../../ld-admin-design/workspace';
+registerHomeTile({
+    key: 'ordo.late',                          // eindeutig; Kachel-ID beim Benutzer: 'tile:ordo.late'
+    label: 'ld-ordo.tile.late', icon: 'regular-clock',
+    privilege: 'ld_ordo.viewer',               // ohne Recht keine Kachel
+    stationTypes: ['list:ld.ordo.workspace/chef'],   // auch auf der Startseite jedes Arbeitsplatzes mit so einer Station
+    overall: true,                             // auf der Gesamt-Startseite (Abschnitt „Überblick“), Vorgabe true
+    size: 'small',                             // 'small' oder 'wide' (doppelt breit, für Listen)
+    order: 10,
+    load: ({ workspaceId }) => api.late().then((r) => ({
+        value: r.count, unit: 'Pos.', state: r.count ? 'warn' : 'ok', text: 'älter als 2 Tage',
+        to: { name: 'ld.ordo.workspace', params: { area: 'late' } },
+        items: r.top.map((p) => ({ label: p.number, value: p.days + ' T', to: p.to })),   // höchstens 5 sichtbar
+    })),
+    // component: 'lo-tile-revenue',          // statt load-Anzeige eine eigene Komponente (Props tile, data, workspaceId)
+});
+```
+- **Darstellung:** Kopf mit Icon und Titel, Wert (mit Einheit), Kurztext, bis zu 5 Listenzeilen; `state` färbt wie die Zählerkacheln (`warn`, `err`
+  mit Rahmen, `ok` mit grünem Rand links). Lädt nur sichtbare Kacheln, beim Öffnen und höchstens einmal je Minute; ein Fehler zeigt „!“ und
+  „Gerade nicht verfügbar“ nur in dieser Kachel. Kachel ohne `to` ist nicht klickbar.
+- **Persönlich („Kacheln anpassen“):** Häkchen an/ab, verschieben mit den Pfeilen (Tastatur) oder durch Ziehen, „Vorgabe wiederherstellen“. Die Wahl gilt
+  nur für den Benutzer, je Startseite in `user_config` `ld.ordo.home` bzw. `ld.ordo.home.<arbeitsplatz>`: ab 4.2 `{ tiles: [id …], hidden: [id …] }`
+  (`tiles` = Reihenfolge, `hidden` = abgewählt; neue Kacheln erscheinen dadurch von selbst). Der Stand 4.0 `{ tiles }` (nur diese sichtbar) wird weiter
+  gelesen; Plugin-Kacheln kommen dort dazu. IDs: Stations-ID oder `tile:<key>`.
+- **Vorgabe ohne eigene Wahl:** `homeTiles` des Ordo-Arbeitsplatzes, sonst alle Stationen, dazu alle erlaubten Plugin-Kacheln; Gesamt-Startseite ohne
+  die Arbeitsplätze zum Ansehen.
+- Kacheln je Stationstyp (`registerStationType({ tiles })`, 7.20) bleiben und hängen an der Zählerkachel ihrer Station.
+
+### 7.24 Mail und Anrufen `ldd-contact` (ab 4.2, E17)
+Persönliche Kommunikation läuft über **Outlook** und **Starface**, geöffnet aus der Akte (Benutzer 13.12., Konzept §11.1). Routine-Mails
+(Status, Versand, Rechnungen, Freigaben …) verschickt Shopware über seine Mailvorlagen; einen Versand aus dem Backend gibt es dafür nicht.
+```html
+<ldd-contact
+    :email="order.orderCustomer.email" :phone="order.billingAddress.phoneNumber"
+    :name="customerName" :subject="'Bestellung ' + order.orderNumber"
+    :body="textbaustein"          <!-- optional, Platzhalter {name} {subject}; Textbausteine pflegbar ab Stufe 6 -->
+    @contact="logContact"         <!-- { kind: 'mail'|'call', to }, z. B. Eintrag im Protokoll der Akte -->
+/>
+```
+- **„Mail“** öffnet das Standard-Mailprogramm (Outlook) über `mailto:` mit Empfänger, Betreff und optional Text; der Text wird gekürzt, damit die
+  Adresse unter ~2000 Zeichen bleibt (Grenze von Outlook/Windows). **„Anrufen“** öffnet Starface über `tel:`; die Nummer wird normalisiert
+  (`0711 / 123 45-6` → `+49711123456`, `00…` → `+…`, `(0)` entfällt, Landesvorwahl über `country`, Vorgabe 49).
+- Fehlt Adresse oder Nummer, bleibt der Knopf sichtbar und gesperrt (gestrichelt, Tooltip „Keine Mail-Adresse hinterlegt“). So sieht jede Akte gleich aus.
+- `compact` = nur Icons (Listenzeilen), `show` = `both` | `mail` | `call`, `cc` für Kopie.
+- **Platz:** in der Akte in der Kopfkarte bzw. Seitenleiste beim Kunden (Ordo), in Listen kompakt in der Zeile. Immer dieser Baustein, keine eigenen
+  `mailto:`/`tel:`-Links; für Sonderfälle die Hilfen `mailtoHref`, `telHref`, `normalizePhone`, `fillTemplate` aus `ld-admin-design/contact`.
+- Voraussetzung am Arbeitsplatz: Outlook ist Standard-Mailprogramm, der Starface-Client ist für `tel:` registriert (Windows „Standard-Apps“).
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
@@ -886,6 +999,15 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
    ist (Schutz vor gelöschtem Plugin-Ordner oder Worktree).
 5. Im Shop prüfen: ohne Ordo-Arbeitsplätze Leiste wie 3.0; mit „Datenprüfung“ (mit RIP) und „Produktion“ (ohne RIP) Leiste, Zähler,
    Startseiten, Kacheln anpassen, leere ausblenden, Nur ansehen, Dunkelmodus.
+
+## 9e. Umstellung eines Plugins auf 4.2.0
+1. Kommt mit dem nächsten Stichtag (`./sync.sh all --build` durch Umgebung LD-DEV). Rein ergänzend: ohne Anmeldungen ändert sich nichts.
+2. Ordo: `registerFramedPage({ route: 'sw.order.detail', workspace: 'ld.ordo.workspace', tabs, allowedForeign, title, backendPrivilege })`;
+   Links aus Stationslisten in die Bestellansicht mit `?station=&ws=` (wie bisher). Die Route `sw.order.detail` muss dann nicht mehr in
+   `registerWorkspace({ routes })` stehen (die gerahmte Seite samt Kind-Routen bleibt für den Guard offen).
+3. Wer eine eigene Akte hat: Knopf „Neues Fenster“ über das Benutzermenü des Rahmens oder `openFileWindow(to)`.
+4. Plugins mit Kennzahlen für Startseiten: `registerHomeTile(…)` (7.23). Mail- und Telefon-Links durch `ldd-contact` ersetzen (7.24).
+5. Im Shop prüfen: Prüfliste aus 7.22, Kacheln anpassen (an/ab, verschieben, Vorgabe), Mail/Anrufen mit und ohne Angaben, Dunkelmodus.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 

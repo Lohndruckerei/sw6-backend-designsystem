@@ -16,6 +16,12 @@
  * - `registerStationNav()` meldet die Quelle der Ordo-Arbeitsplätze an (nur Ordo ruft das auf). Liefert sie für den Benutzer
  *   Arbeitsplätze, baut der Rahmen die Leiste daraus; sonst (Ordo nicht aktiv oder nichts eingerichtet) genau wie 3.0.
  * - `workspaceHomeRoutes()` liefert die Route der Startseiten (Gesamt und je Arbeitsplatz) für das Modul, das sie trägt (Ordo).
+ *
+ * Ab 4.2 (Stufe 5, DESIGN.md 7.22–7.24):
+ * - `registerFramedPage()` zeigt eine Shopware-Seite (zuerst die Bestellansicht = Akte) im Arbeitsplatz-Rahmen: ohne Shopware-Menü,
+ *   Suchleiste und fremde Reiter/Karten. Für Arbeitsplatz-Benutzer immer, für Chef/Admin, wenn aus einem Arbeitsplatz geöffnet.
+ * - `openFileWindow()` öffnet eine Akte im schlanken Fenster ohne Leiste (zweiter Bildschirm, ein Fenster für alle Akten).
+ * - `registerHomeTile()` meldet eine Kachel für die Startseiten an (Kennzahl, kurze Liste); der Benutzer wählt und ordnet sie.
  */
 
 /** Diese Routen leitet der Guard nie um (Anmeldung, Sperrbildschirm). */
@@ -23,13 +29,33 @@ const OPEN_ROUTES = /^(sw\.login\.|sw\.inactivity\.login)/;
 /** Nach Anmeldung und Seitenwechsel erneut prüfen: Rechte und Plugin-Bundles kommen nach der Anmeldung verzögert. */
 const RECHECK_MS = [0, 300, 1000, 2500];
 /** Stand der Register-Schnittstelle (2 = loadNav/loadNotices/refresh, ab Vorlage 3.0; 3 = Stationen, ab 4.0). */
-const REGISTRY_VERSION = 3;
+const REGISTRY_VERSION = 4;
 /** Liste der Ordo-Arbeitsplätze so lange im Browser behalten (Zähler laufen trotzdem im 60-s-Takt). */
 const STATION_CACHE_MS = 300000;
 /** Schlüssel der Stationstypen „Liste“ aus `entries`: list:<route>/<eintrag> */
 const LIST_TYPE = /^list:([^/]+)\/(.+)$/;
 const WINDOW_PREFIX = 'ld-workspace-';
 const WINDOW_FEATURES = 'popup=yes,width=1440,height=900';
+/** Ein Fenster für alle Akten (zweiter Bildschirm); beginnt mit WINDOW_PREFIX, gilt also auch als Arbeitsplatz-Fenster. */
+const FILE_WINDOW = `${WINDOW_PREFIX}akte`;
+/** Merker im Tab: gerahmte Shopware-Seite aus einem Arbeitsplatz geöffnet ({ on, station, ws, workspace }). */
+const FRAME_KEY = 'ld-admin-frame';
+
+function readFrameState() {
+    try {
+        return JSON.parse(window.sessionStorage.getItem(FRAME_KEY) || 'null') || { on: false };
+    } catch {
+        return { on: false };
+    }
+}
+
+function writeFrameState(state) {
+    try {
+        window.sessionStorage.setItem(FRAME_KEY, JSON.stringify(state));
+    } catch {
+        // ohne Speicher gilt die Seite nur bis zum nächsten Wechsel als gerahmt
+    }
+}
 
 function routerInstance() {
     const root = Shopware.Application.getApplicationRoot?.();
@@ -50,6 +76,10 @@ function createRegistry() {
     let router = null;
     let navSource = null;
     let stationCache = { at: 0, user: null, data: null, promise: null };
+    const frames = [];
+    const homeTiles = new Map();
+    const frameListeners = new Set();
+    let frameState = readFrameState();
 
     /** Rechte-Schlüssel (Bereich.Rolle) des Benutzers ohne Entity-Rechte (entity:read); null für Admins. */
     function privilegeKeys() {
@@ -63,12 +93,15 @@ function createRegistry() {
 
     const belongs = (key) => workspaces.some((workspace) => key.startsWith(workspace.privilegePrefix));
     // Erlaubte fremde Rechte: genauer Schlüssel ('ld_mensura.viewer') oder Präfix ('ld_mensura.*')
-    const foreignAllowed = (key) => workspaces.some((workspace) => workspace.allowedForeign.some((entry) => (
+    const foreignAllowed = (key) => [...workspaces, ...frames].some((workspace) => (workspace.allowedForeign || []).some((entry) => (
         entry.endsWith('*') ? key.startsWith(entry.slice(0, -1)) : key === entry
     )));
-    const isOwnRoute = (name) => workspaces.some((workspace) => (
+    // Gerahmte Shopware-Seite (4.2): die Route selbst und alle Kind-Routen (sw.order.detail → sw.order.detail.general …)
+    const frameOf = (name) => frames.find((page) => name === page.route || String(name || '').startsWith(`${page.route}.`)) || null;
+    const isWorkspaceRoute = (name) => workspaces.some((workspace) => (
         [workspace.route, workspace.fileRoute, ...workspace.routes].includes(name)
     )) || (!!navSource && [navSource.homeRoute, navSource.setupRoute].includes(name));
+    const isOwnRoute = (name) => isWorkspaceRoute(name) || !!frameOf(name);
     const userId = () => Shopware.Store.get('session').currentUser?.id || null;
     const can = (privilege) => {
         const acl = Shopware.Service('acl');
@@ -457,6 +490,110 @@ function createRegistry() {
             return Promise.resolve().then(() => type.actions(station, context)).then((list) => list || []).catch(() => []);
         },
 
+        // ---- Shopware-Seiten im Rahmen (4.2) -----------------------------------------------------------------------------
+
+        frames,
+
+        /** Gerahmte Seite anmelden (registerFramedPage); gleiche Route ersetzt die frühere. */
+        registerFrame(page) {
+            const index = frames.findIndex((entry) => entry.route === page.route);
+            if (index >= 0) {
+                frames.splice(index, 1, page);
+            } else {
+                frames.push(page);
+            }
+            frameListeners.forEach((listener) => listener());
+        },
+
+        /** Anmeldung der gerahmten Seite zu einem Routennamen (auch Kind-Route) oder null. */
+        framedPage: frameOf,
+
+        /**
+         * Erscheint diese Route im Rahmen? → Anmeldung (registerFramedPage) oder null. Immer für Arbeitsplatz-Benutzer und im
+         * Akten-Fenster; sonst (Chef, Admin), wenn sie aus einem Arbeitsplatz geöffnet wurde (Merker im Tab) oder `?ldd=frame`.
+         */
+        frameFor(route) {
+            const page = frameOf(route?.name);
+            if (!page) {
+                return null;
+            }
+            const query = route.query || {};
+            if (query.ldd === 'full' && registry.canFullView()) {
+                return null;
+            }
+            if (registry.isWorkspaceOnly() || isFileWindow() || query.ldd === 'frame' || query.ldd === 'window') {
+                return page;
+            }
+
+            return frameState.on ? page : null;
+        },
+
+        /** Merker im Tab: { on, station, ws, workspace } (Station und Arbeitsplatz, aus denen die Akte geöffnet wurde). */
+        frameState() {
+            return frameState;
+        },
+
+        setFrameState(state) {
+            frameState = { ...frameState, ...state };
+            writeFrameState(frameState);
+            frameListeners.forEach((listener) => listener());
+        },
+
+        onFrameChange(listener) {
+            frameListeners.add(listener);
+
+            return () => frameListeners.delete(listener);
+        },
+
+        /** Darf der Benutzer die volle Shopware-Ansicht? Admins, Nicht-Arbeitsplatz-Benutzer und wer ein `backendPrivilege` hat. */
+        canFullView() {
+            return !registry.isWorkspaceOnly();
+        },
+
+        // ---- Startseiten-Kacheln (4.2) -----------------------------------------------------------------------------------
+
+        homeTiles,
+
+        registerHomeTile(tile) {
+            homeTiles.set(tile.key, tile);
+        },
+
+        /** Kacheln, die der Benutzer sehen darf; `stationTypes` = Typen der Stationen des Arbeitsplatzes (null = Gesamt-Startseite). */
+        availableHomeTiles(stationTypes = null) {
+            return [...homeTiles.values()]
+                .filter((tile) => can(tile.privilege))
+                .filter((tile) => {
+                    if (stationTypes === null) {
+                        return tile.overall !== false;
+                    }
+
+                    return (tile.stationTypes || []).some((key) => stationTypes.includes(key));
+                })
+                .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+        },
+
+        /** Inhalte der Kacheln: { [key]: { value, unit?, state?, text?, to?, items? } | { error: true } }; Fehler einzelner bleiben einzeln. */
+        async loadHomeTiles(keys, context = {}) {
+            const result = {};
+            await Promise.all(keys.map((key) => {
+                const tile = homeTiles.get(key);
+                if (!tile || typeof tile.load !== 'function') {
+                    return null;
+                }
+
+                return Promise.resolve()
+                    .then(() => tile.load(context))
+                    .then((data) => {
+                        result[key] = data || {};
+                    })
+                    .catch(() => {
+                        result[key] = { error: true };
+                    });
+            }));
+
+            return result;
+        },
+
         /** Die offenen Rahmen laden Leiste und Hinweise sofort neu (z. B. nach einer Aktion, die Zähler ändert). */
         refresh() {
             listeners.forEach((listener) => listener());
@@ -474,6 +611,11 @@ function createRegistry() {
             if (!keys) {
                 return false;
             }
+            // Chef-Recht (4.2): wer es hat, sieht die volle Shopware-Administration
+            const backend = [...workspaces, ...frames].map((entry) => entry.backendPrivilege).filter(Boolean);
+            if (backend.some((privilege) => keys.includes(privilege))) {
+                return false;
+            }
             return keys.some(belongs) && keys.every((key) => belongs(key) || foreignAllowed(key));
         },
 
@@ -488,6 +630,47 @@ function createRegistry() {
             return home ? { name: home.route } : true;
         },
     };
+
+    /**
+     * Gerahmte Seiten (4.2): Merker setzen und löschen, nicht freigegebene Reiter umleiten. → undefined (weiter) oder ein Ziel.
+     * Merker an: Wechsel aus einem Arbeitsplatz (oder `?ldd=frame`, `?station=`) in eine gerahmte Seite; Station und Arbeitsplatz aus
+     * `?station=&ws=` (bleiben beim Reiterwechsel). Merker aus: Wechsel in eine andere Shopware-Seite oder `?ldd=full`.
+     */
+    function frameStep(to, from) {
+        const page = frameOf(to?.name);
+        const query = to?.query || {};
+        if (page) {
+            const fromWorkspace = isWorkspaceRoute(from?.name);
+            if (query.ldd === 'full') {
+                if (frameState.on) {
+                    registry.setFrameState({ on: false });
+                }
+            } else if (fromWorkspace || query.ldd === 'frame' || query.ldd === 'window' || query.station) {
+                const source = query.station ? query : (fromWorkspace ? (from.query || {}) : {});
+                const next = { on: true, workspace: page.workspace };
+                if (source.station || fromWorkspace) {
+                    next.station = source.station ? String(source.station) : null;
+                    next.ws = source.ws ? String(source.ws) : null;
+                }
+                const changed = !frameState.on || next.station !== undefined && (next.station !== frameState.station || next.ws !== frameState.ws);
+                if (changed) {
+                    registry.setFrameState(next);
+                }
+            }
+            const framed = registry.frameFor(to);
+            const tabs = framed?.tabs;
+            if (framed && Array.isArray(tabs) && tabs.length && to.name !== page.route && !tabs.includes(to.name)) {
+                return { name: tabs[0], params: to.params, query: to.query };
+            }
+
+            return undefined;
+        }
+        if (frameState.on && to?.name && !isWorkspaceRoute(to.name) && !OPEN_ROUTES.test(String(to.name))) {
+            registry.setFrameState({ on: false, station: null, ws: null });
+        }
+
+        return undefined;
+    }
 
     function check() {
         const redirect = registry.target(router.currentRoute.value);
@@ -512,7 +695,7 @@ function createRegistry() {
 
             return;
         }
-        router.beforeEach((to) => registry.target(to));
+        router.beforeEach((to, from) => frameStep(to, from) ?? registry.target(to));
         // Nach der Anmeldung leitet Shopware aufs Dashboard, bevor Benutzer und Rechte geladen sind; deshalb nach
         // jedem Seitenwechsel und jeder Änderung der Sitzung (Benutzer, Rechte) noch einige Male nachprüfen.
         router.afterEach(() => recheck());
@@ -542,6 +725,10 @@ function ensureRegistry() {
         (existing?.workspaces || []).forEach((workspace) => registry.register(workspace));
         if (existing?.types instanceof Map) {
             existing.types.forEach((type) => registry.registerType(type));
+        }
+        (existing?.frames || []).forEach((page) => registry.registerFrame(page));
+        if (existing?.homeTiles instanceof Map) {
+            existing.homeTiles.forEach((tile) => registry.registerHomeTile(tile));
         }
         const source = typeof existing?.navSource === 'function' ? existing.navSource() : null;
         if (source) {
@@ -709,6 +896,94 @@ export function workspaceRoutes({
             meta: { privilege },
         },
     };
+}
+
+/**
+ * Shopware-Seite im Arbeitsplatz-Rahmen (4.2, DESIGN.md 7.22), zuerst die Bestellansicht als Akte (Ordo). Shopware-Hauptmenü, Suchleiste,
+ * Zurück-Knopf und nicht freigegebene Reiter und Karten sind ausgeblendet; links die Leiste, oben der Pfad. Die Seite selbst bleibt
+ * Shopware-Kern (Speichern, Belege, Adressen, Modale).
+ *
+ *   registerFramedPage({
+ *       route: 'sw.order.detail',                 // samt Kind-Routen
+ *       workspace: 'ld.ordo.workspace',           // in dessen Rahmen (Leiste, Pfad, Nur ansehen)
+ *       tabs: ['sw.order.detail.general', 'sw.order.detail.details', 'sw.order.detail.documents'],
+ *       cards: null,                              // erlaubte Karten als CSS-Selektoren; null = alle
+ *       hide: [],                                 // weitere Teile zum Ausblenden (CSS-Selektoren)
+ *       allowedForeign: ['order.viewer', 'order.editor'],
+ *       backendPrivilege: null,                   // Chef-Recht: wer es hat, sieht die volle Administration
+ *       title: (route) => Promise<string>,       // Aktentitel im Pfad, z. B. „Bestellung 10023“
+ *       icon: 'regular-shopping-bag',
+ *   });
+ *
+ * @param {object} options
+ * @param {string} options.route
+ * @param {string} [options.workspace]
+ * @param {string[]} [options.tabs]          erlaubte Kind-Routen (Reiter); andere sind ausgeblendet, ein Aufruf leitet auf die erste
+ * @param {string[]|null} [options.cards]    nur diese Karten (Selektor passt auf die Karte oder ein Element darin); null = alle
+ * @param {string[]} [options.hide]          zusätzlich ausblenden
+ * @param {string[]} [options.allowedForeign] Rechte, die Arbeitsplatz-Benutzer dafür haben dürfen (Guard, 7.12)
+ * @param {string} [options.backendPrivilege] Chef-Recht für die volle Shopware-Ansicht
+ * @param {Function} [options.title]         `(route) => string | Promise<string>`
+ * @param {string} [options.label]           Snippet-Schlüssel oder Text, solange der Titel lädt
+ * @param {string} [options.icon]
+ */
+export function registerFramedPage(options) {
+    if (!options || !options.route) {
+        return;
+    }
+    ensureRegistry().registerFrame({
+        plugin: '__PLUGIN__',
+        workspace: null,
+        tabs: null,
+        cards: null,
+        hide: [],
+        allowedForeign: [],
+        backendPrivilege: null,
+        title: null,
+        label: null,
+        icon: 'regular-file-text',
+        ...options,
+    });
+}
+
+/**
+ * Kachel für die Startseiten anmelden (4.2, DESIGN.md 7.23). Kacheln stehen neben den Zählerkacheln der Stationen; der Benutzer wählt
+ * und ordnet sie in „Kacheln anpassen“ (user_config, Kachel-ID `tile:<key>`).
+ *
+ *   registerHomeTile({
+ *       key: 'ordo.late', label: 'ld-ordo.tile.late', icon: 'regular-clock', privilege: 'ld_ordo.viewer',
+ *       stationTypes: ['list:ld.ordo.workspace/chef'],   // auch auf der Startseite jedes Arbeitsplatzes mit so einer Station
+ *       overall: true,                                    // auf der Gesamt-Startseite (Vorgabe true)
+ *       size: 'small',                                    // 'small' | 'wide' (doppelt breit, für Listen)
+ *       load: (context) => Promise<{ value, unit?, state?: 'ok'|'warn'|'err', text?, to?, items?: [{ label, value?, to? }] }>,
+ *   });
+ *
+ * `context` = { workspaceId } (null = Gesamt-Startseite). Eine Kachel lädt beim Öffnen und höchstens einmal je Minute.
+ */
+export function registerHomeTile(tile) {
+    if (!tile || !tile.key) {
+        return;
+    }
+    ensureRegistry().registerHomeTile({ plugin: '__PLUGIN__', size: 'small', overall: true, stationTypes: [], order: 100, ...tile });
+}
+
+/** Läuft diese Seite im Akten-Fenster (schlank, ohne Leiste)? */
+export function isFileWindow() {
+    return typeof window.name === 'string' && window.name === FILE_WINDOW;
+}
+
+/** Akte (Route) im schlanken Fenster öffnen; ein offenes Akten-Fenster wird wiederverwendet (zweiter Bildschirm). */
+export function openFileWindow(to) {
+    const router = routerInstance();
+    if (!router || !to) {
+        return null;
+    }
+    const location = typeof to === 'string' ? to : { ...to, query: { ...(to.query || {}), ldd: 'window' } };
+    const { href } = router.resolve(location);
+    const target = window.open(href, FILE_WINDOW, WINDOW_FEATURES);
+    target?.focus();
+
+    return target;
 }
 
 /** Name des eigenen Fensters je Arbeitsplatz. */
