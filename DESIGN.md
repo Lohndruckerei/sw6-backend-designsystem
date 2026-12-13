@@ -737,6 +737,10 @@ als Pille mit Warnton, Summe hinter dem Arbeitsplatz, schmale Symbolleiste, Benu
   wenn das Fachrecht Bearbeiten erlaubt. Umgekehrt bleibt das Fachrecht maßgeblich: ohne `editPrivilege` nie bearbeiten.
 - **Pfad:** „Datenprüfung › Eingang › Auftrag 123“ (Ordo-Arbeitsplatz › Station › Akte); der Arbeitsplatz führt zu seiner Startseite.
 - Stationen, deren Typ fehlt (Plugin nicht aktiv) oder für die der Benutzer kein Recht hat, erscheinen nicht.
+  Eine Station „Liste“, deren Eintrag das Plugin gerade nicht in `entries` führt (z. B. im Ordo-Arbeitsplatz ausgeblendete Bereiche), bleibt
+  sichtbar, ohne Zähler, mit Ziel `params.area`; ob sie gilt, entscheidet der Server.
+- Eigene Typen: Ein späteres `registerStationType` mit demselben Schlüssel ersetzt das frühere (z. B. Opus übernimmt `opus.station` von
+  Ordos Übergang). Die offene Station wird über Routenname und **alle** Parameter des Ziels erkannt (z. B. `params.stationId`), auch in der Akte.
 
 **Stationstypen (Browser).** Jeder `entries`-Eintrag aus `registerWorkspace` (ohne `setup`) ist **automatisch ein Typ „Liste“** mit dem
 Schlüssel `list:<route>/<eintrag>` (z. B. `list:ld.proba.workspace/eingang`); Ziel, Zähler und Warnton kommen aus `entries`/`counts` des

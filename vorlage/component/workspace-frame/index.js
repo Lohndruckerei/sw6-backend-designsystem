@@ -874,8 +874,12 @@ export default {
             if (to.name !== routeName && to.name !== this.route) {
                 return false;
             }
+            // Alle Parameter des Ziels müssen passen (z. B. Opus params.stationId, auch in der Akte); area auch über `active`
+            const params = this.$route?.params || {};
 
-            return !to.params?.area || to.params.area === this.active;
+            return Object.entries(to.params || {}).every(([key, value]) => (
+                String(params[key] ?? '') === String(value) || (key === 'area' && value === this.active)
+            ));
         },
 
         /** Leere Station ausblenden (Zähler 0): in Ordo festgelegt (hideWhenEmpty) oder eigene Wahl; die aktive bleibt sichtbar. */

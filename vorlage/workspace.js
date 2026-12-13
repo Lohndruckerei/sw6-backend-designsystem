@@ -378,9 +378,8 @@ function createRegistry() {
                     if (resolved.source === 'list') {
                         const navEntries = nav[resolved.workspace.route]?.entries;
                         const entry = navEntries?.find((candidate) => candidate.name === resolved.entryName);
-                        if (navEntries && !entry) {
-                            return null; // Eintrag gibt es nicht mehr (z. B. Opus-Station gelöscht)
-                        }
+                        // Fehlt der Eintrag in `entries` (z. B. im Ordo-Arbeitsplatz ausgeblendete Bereiche, 5.11.3), bleibt die Station:
+                        // Ziel = Route mit params.area, ohne Zähler. Ob die Station gilt, entscheidet der Server (stations/mine).
                         item.label = station.name || entry?.label || resolved.entryName;
                         item.icon = station.icon || entry?.icon || resolved.workspace.icon;
                         item.count = entry?.count ?? null;
