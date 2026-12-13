@@ -43,6 +43,17 @@ export default {
         :aria-label="$tc('ldd-design.workspace.railLabel')"
     >
         <div class="ldd-workspace-frame__rail-scroll">
+            <a
+                v-if="homeLink"
+                href="#"
+                class="ldd-workspace-frame__rail-item ldd-workspace-frame__rail-home"
+                :class="{ 'is--active': isHomeActive }"
+                :title="$tc('ldd-design.workspace.home')"
+                @click.prevent="openHome"
+            >
+                <mt-icon name="regular-home" size="16px" />
+                <span class="ldd-workspace-frame__rail-text">{{ $tc('ldd-design.workspace.home') }}</span>
+            </a>
             <template v-for="group in groups" :key="group.key">
                 <button
                     v-if="group.title"
@@ -64,7 +75,7 @@ export default {
                                 type="button"
                                 class="ldd-workspace-frame__rail-arrow"
                                 :aria-expanded="workspaceOpen(workspace) ? 'true' : 'false'"
-                                :aria-label="$tc('ldd-design.workspace.toggleEntries', 0, { name: $tc(workspace.title) })"
+                                :aria-label="$tc('ldd-design.workspace.toggleEntries', 0, { name: titleOf(workspace) })"
                                 @click="toggleWorkspace(workspace)"
                             >
                                 <mt-icon :name="workspaceOpen(workspace) ? 'regular-chevron-down-xs' : 'regular-chevron-right-xs'" size="12px" />
@@ -74,11 +85,11 @@ export default {
                                 href="#"
                                 class="ldd-workspace-frame__rail-item ldd-workspace-frame__rail-workspace"
                                 :class="{ 'is--active': workspace.route === route, 'is--current': workspace.route === route && !active }"
-                                :title="$tc(workspace.title)"
+                                :title="titleOf(workspace)"
                                 @click.prevent="openWorkspace(workspace)"
                             >
                                 <mt-icon :name="workspace.icon" size="16px" />
-                                <span class="ldd-workspace-frame__rail-text">{{ $tc(workspace.title) }}</span>
+                                <span class="ldd-workspace-frame__rail-text">{{ titleOf(workspace) }}</span>
                                 <b
                                     v-if="total(workspace) !== null"
                                     class="ldd-workspace-frame__rail-count"
@@ -159,6 +170,10 @@ export default {
                         >{{ $tc('ldd-design.workspace.themes.' + item) }}</button>
                     </span>
                 </div>
+                <label class="ldd-workspace-frame__usermenu-row ldd-workspace-frame__usermenu-check">
+                    <input type="checkbox" :checked="hideEmpty" @change="setHideEmpty($event.target.checked)" />
+                    <span>{{ $tc('ldd-design.workspace.hideEmpty') }}</span>
+                </label>
                 <button v-if="!inWindow" type="button" role="menuitem" class="ldd-workspace-frame__usermenu-item" @click="openWindow">
                     <mt-icon name="regular-external-link" size="14px" />
                     {{ $tc('ldd-design.workspace.openWindow') }}
@@ -409,7 +424,8 @@ export default {
             userMenuOpen: false,
             bellOpen: false,
             noticeGroupsOpen: {},
-            nav: {},
+            nav: workspaces()?.lastNav || {},
+            hideEmpty: this.readJson('hideEmpty', false),
             notices: [],
             hidden: this.readHidden(),
             groupState: this.readJson('groups', {}),
@@ -432,7 +448,7 @@ export default {
 
         /** Alle Arbeitsplätze, die der Benutzer darf, in Gruppen: bearbeiten („Mein Arbeitsplatz“) und nur ansehen („Andere ansehen“). */
         groups() {
-            const all = this.registry?.allowed() || [];
+            const all = this.railWorkspaces;
             const mine = all.filter((workspace) => this.registry.canEdit(workspace));
             const others = all.filter((workspace) => !this.registry.canEdit(workspace));
             const list = [];
@@ -446,12 +462,54 @@ export default {
             return list;
         },
 
+        /**
+         * Arbeitsplätze der Leiste: die der Quelle (Stationen, `virtual`), wenn der Benutzer welche hat, dazu die Plugin-Arbeitsplätze,
+         * die die Quelle nicht ersetzt (`hidden` fehlt); sonst wie in 3.x die Plugin-Arbeitsplätze.
+         */
+        railWorkspaces() {
+            const legacy = (this.registry?.allowed() || []).filter((workspace) => !this.nav[workspace.route]?.hidden);
+            const virtual = Object.entries(this.nav)
+                .filter(([, value]) => value && value.virtual)
+                .map(([route, value]) => ({ route, virtual: true, title: value.title, icon: value.icon, mode: value.mode, order: value.order, home: value.home }))
+                .sort((a, b) => a.order - b.order);
+
+            return [...virtual, ...legacy];
+        },
+
+        /** Ziel „Mein Tag“ (Gesamtseite der Person), wenn die Quelle eine Startseite kennt. */
+        homeLink() {
+            const layout = this.registry?.lastLayout;
+
+            return layout && typeof layout.home === 'function' ? layout.home(null) : null;
+        },
+
+        isHomeActive() {
+            return !!this.homeLink && this.homeLink.name === this.$route.name && !this.$route.params.workspace;
+        },
+
+        /** Station dieser Seite (der aktive Eintrag eines Arbeitsplatzes der Quelle), für Bearbeiten/Ansehen nach Rolle. */
+        activeStationModes() {
+            const modes = [];
+            Object.values(this.nav).filter((value) => value && value.virtual).forEach((value) => {
+                if (value.entries.some((entry) => entry.match && entry.match.route === this.route && String(entry.match.active ?? '') === String(this.active ?? ''))) {
+                    modes.push(value.mode);
+                }
+            });
+
+            return modes;
+        },
+
         hasEntries() {
             return (this.nav[this.route]?.entries || []).length > 0;
         },
 
         /** true, wenn der Benutzer in diesem Arbeitsplatz bearbeiten darf. */
         canEdit() {
+            // Liegt die Seite in Arbeitsplätzen der Quelle, entscheidet deren Rolle (Bearbeiten, wenn mindestens einer bearbeiten lässt).
+            if (this.activeStationModes.length) {
+                return this.activeStationModes.includes('edit');
+            }
+
             return this.own ? this.registry.canEdit(this.own) : true;
         },
 
@@ -516,7 +574,7 @@ export default {
                 let group = groups.find((entry) => entry.route === notice.workspace);
                 if (!group) {
                     const workspace = this.registry?.workspaces.find((entry) => entry.route === notice.workspace);
-                    group = { route: notice.workspace, title: workspace ? this.$tc(workspace.title) : (notice.plugin || ''), items: [] };
+                    group = { route: notice.workspace, title: workspace ? this.titleOf(workspace) : (notice.plugin || ''), items: [] };
                     groups.push(group);
                 }
                 group.items.push(notice);
@@ -580,6 +638,10 @@ export default {
             }
             entries = entries.map((entry) => ({ ...entry, label: entry.label && !entry.fromAreas && /^[a-z0-9-]+(\.[A-Za-z0-9_-]+)+$/.test(entry.label) ? this.$tc(entry.label) : entry.label }));
 
+            if (this.hideEmpty) {
+                entries = entries.filter((entry) => entry.count !== 0 || this.isActive(workspace, entry));
+            }
+
             return setup === null ? entries : entries.filter((entry) => !!entry.setup === setup);
         },
 
@@ -590,6 +652,10 @@ export default {
         },
 
         isActive(workspace, entry) {
+            if (entry.match) {
+                return entry.match.route === this.route && String(entry.match.active ?? '') === String(this.active ?? '');
+            }
+
             return workspace.route === this.route && entry.name === this.active;
         },
 
@@ -606,11 +672,13 @@ export default {
         // Arbeitsplatz auf-/zugeklappt: eigene Wahl des Benutzers (je Benutzer im Browser gemerkt), sonst nur der aktive offen.
         // Schmale Symbolleiste: nur der aktive zeigt seine Einträge.
         workspaceOpen(workspace) {
+            const holdsActive = workspace.route === this.route
+                || (workspace.virtual && (this.nav[workspace.route]?.entries || []).some((entry) => this.isActive(workspace, entry)));
             if (this.railCollapsed) {
-                return workspace.route === this.route;
+                return holdsActive;
             }
 
-            return this.groupState[`ws.${workspace.route}`] ?? workspace.route === this.route;
+            return this.groupState[`ws.${workspace.route}`] ?? holdsActive;
         },
 
         toggleWorkspace(workspace) {
@@ -632,8 +700,32 @@ export default {
             this.setupState = { ...this.setupState, [workspace.route]: !this.setupOpen(workspace) };
         },
 
+        titleOf(workspace) {
+            return workspace.virtual ? workspace.title : this.$tc(workspace.title);
+        },
+
+        openHome() {
+            this.railOpen = false;
+            if (this.homeLink) {
+                this.$router.push(this.homeLink);
+            }
+        },
+
+        setHideEmpty(value) {
+            this.hideEmpty = !!value;
+            this.writeJson('hideEmpty', this.hideEmpty);
+        },
+
         openWorkspace(workspace) {
             this.railOpen = false;
+            if (workspace.virtual) {
+                this.setWorkspaceOpen(workspace.route, true);
+                if (workspace.home) {
+                    this.$router.push(workspace.home);
+                }
+
+                return;
+            }
             if (workspace.route === this.route) {
                 this.$router.push({ name: this.route });
 
@@ -648,6 +740,9 @@ export default {
             if (entry.fromAreas) {
                 this.$emit('select', entry.name);
 
+                return;
+            }
+            if (!entry.to && workspace.virtual) {
                 return;
             }
             this.$router.push(entry.to || { name: workspace.route, params: { area: entry.name } });

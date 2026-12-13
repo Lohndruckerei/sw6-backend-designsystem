@@ -7,7 +7,7 @@
  * Seiten mit metaInfo nutzen das Mixin `ldd-page-title`, Komponenten das Mixin `ldd-design` und setzen
  * `lddDesignClass` an ihr Wurzelelement (mit einer eigenen Klasse `__P__-…` daneben, dadurch erkennt der Marker das Plugin).
  * Bausteine: ldd-design-switch (nur „Markieren“), ldd-status, ldd-chip, ldd-transport-chip, ldd-tabs, ldd-info-card,
- * ldd-tile-board, ldd-picker, ldd-workplace-jump, ldd-workspace-frame (mit workspace.js); Klassen siehe design.scss und DESIGN.md.
+ * ldd-tile-board, ldd-picker, ldd-workplace-jump, ldd-workspace-frame (mit workspace.js), ab 4.0 ldd-station-home, ldd-station-actions, ldd-order-path; Klassen siehe design.scss und DESIGN.md.
  */
 import designCss from './design.scss?inline';
 import deDE from './snippet/de-DE.json';
@@ -122,4 +122,8 @@ if (loaded && !replace) {
     Shopware.Component.register('ldd-workplace-jump', () => import('./component/workplace-jump'));
     // Vollbild-Arbeitsplatz (DESIGN.md 7.12); Routen und Guard: import { registerWorkspace, workspaceRoutes } from './ld-admin-design/workspace'
     Shopware.Component.register('ldd-workspace-frame', () => import('./component/workspace-frame'));
+    // Stationen (DESIGN.md 7.20, ab 4.0): Startseite „Mein Tag“, einheitliche Aktionsleiste, Auftragsweg
+    Shopware.Component.register('ldd-station-home', () => import('./component/station-home'));
+    Shopware.Component.register('ldd-station-actions', () => import('./component/station-actions'));
+    Shopware.Component.register('ldd-order-path', () => import('./component/order-path'));
 }

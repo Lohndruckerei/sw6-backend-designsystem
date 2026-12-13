@@ -60,7 +60,9 @@
             "bell": "Hinweise",
             "noNotices": "Keine Hinweise.",
             "hideNotices": "Hinweise ausblenden",
-            "toggleEntries": "Einträge von {name} ein- oder ausklappen"
+            "toggleEntries": "Einträge von {name} ein- oder ausklappen",
+            "home": "Mein Tag",
+            "hideEmpty": "Leere Stationen ausblenden"
         },
         "tileBoard": {
             "flowLabel": "Durchlauf: offene Einträge je Gruppe",
@@ -91,6 +93,27 @@
                 "opus": "Opus",
                 "vectura": "Versand"
             }
+        },
+        "stationHome": {
+            "customize": "Anpassen",
+            "emptyTitle": "Noch keine Kacheln",
+            "emptyText": "Dir ist noch kein Arbeitsplatz mit Stationen zugewiesen. Wende dich an die Person, die die Arbeitsplätze einrichtet.",
+            "show": "Kachel wieder einblenden",
+            "hide": "Kachel ausblenden"
+        },
+        "stationActions": {
+            "label": "Aktionen der Station",
+            "forward": "Weiterleiten",
+            "back": "Zurück",
+            "reroute": "Umleiten",
+            "hold": "Anhalten",
+            "resume": "Fortsetzen",
+            "problem": "Problem melden",
+            "reasonLabel": "Grund für „{action}“ (Pflicht)",
+            "cancel": "Abbrechen"
+        },
+        "orderPath": {
+            "label": "Auftragsweg"
         }
     }
 }

@@ -60,7 +60,9 @@
             "bell": "Notices",
             "noNotices": "No notices.",
             "hideNotices": "Hide notices",
-            "toggleEntries": "Expand or collapse entries of {name}"
+            "toggleEntries": "Expand or collapse entries of {name}",
+            "home": "My day",
+            "hideEmpty": "Hide empty stations"
         },
         "tileBoard": {
             "flowLabel": "Flow: open entries per group",
@@ -91,6 +93,27 @@
                 "opus": "Opus",
                 "vectura": "Shipping"
             }
+        },
+        "stationHome": {
+            "customize": "Customise",
+            "emptyTitle": "No tiles yet",
+            "emptyText": "No workspace with stations has been assigned to you yet. Please ask the person who sets up the workspaces.",
+            "show": "Show tile again",
+            "hide": "Hide tile"
+        },
+        "stationActions": {
+            "label": "Station actions",
+            "forward": "Forward",
+            "back": "Send back",
+            "reroute": "Reroute",
+            "hold": "Put on hold",
+            "resume": "Resume",
+            "problem": "Report a problem",
+            "reasonLabel": "Reason for “{action}” (required)",
+            "cancel": "Cancel"
+        },
+        "orderPath": {
+            "label": "Order path"
         }
     }
 }

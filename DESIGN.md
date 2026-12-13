@@ -21,6 +21,10 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > Store `<präfix>Design`, Klasse `--b`, Konfigfeld `adminDesign` sowie die C-Bausteine `p-toolbar`, `p-tiles`, `p-tile`.
 > Umstellung eines Plugins: Abschnitt 9b.
 
+> **Seit Vorlage 4.0.0 (Freigabe des Benutzers, 13.12.2026, Stationen-Konzept `fragenkatalog/KONZEPT-STATIONEN.md`):** Stationen, Arbeitsplätze aus
+> Stationen, „Mein Tag“, einheitliche Aktionsleiste und Auftragsweg (Abschnitt **7.20**). Heutige Arbeitsplätze laufen weiter (Rückfall ohne Quelle);
+> Umstellung eines Plugins: **9d**. Sync in die Plugins nur gemeinsam am Stichtag auf Signal von Umgebung.
+
 > **Seit Vorlage 3.0.0 (Auftrag des Benutzers, 12.12.2026):** Der Arbeitsplatz-Rahmen ist neu (Abschnitt **7.18**): die linke Leiste ist die
 > einzige Navigation (Reiter entfallen, Plugins melden `entries`, `counts`, `notices`), die Kopfleiste ist schlank (Ort als Pfad, Suche,
 > Glocke), Hinweise stehen im ausblendbaren Streifen, Erklärkarten klappen nach dem ersten Besuch ein, das Benutzermenü sitzt unten in der
@@ -711,6 +715,31 @@ Shopware 6.7.17 hat ihn eingebaut: Meteor-Theme `light`/`dark`/`system`, je Benu
   `.ldd-design` samt Dunkelwert ergänzen (nicht im Plugin). Textfarbe auf Markenfläche bleibt `#fff`.
 - Prüfen: im Profil auf „Dunkel“ stellen, jede Seite des Plugins ansehen (Listen, Karten, Chips, Dialoge, Leerzustände, Arbeitsplatz).
 
+### 7.20 Stationen, Mein Tag, Aktionsleiste, Auftragsweg (ab 4.0)
+Grundlage: `fragenkatalog/KONZEPT-STATIONEN.md`. Der Rahmen kennt jetzt drei Ebenen: **Stationstyp** (Plugin sagt, was eine Station kann) →
+**Station** (einmal angelegt) → **Arbeitsplatz** (Zusammenstellung von Stationen, mit Rolle zum Bearbeiten oder Ansehen). Die Verwaltung (Tabellen,
+Einrichtung, Rechte) liegt in **Ordo**; die Vorlage liefert nur Register, Leiste und Bausteine und bleibt datenfrei.
+- **`registerStationType({ key, plugin, label, icon, kind, privilege?, to(station), match?(station), counts?(stations), tiles?(stations) })`**
+  (aus `workspace.js`). Jedes Plugin meldet seine Typen (`opus.station`, `proba.check`, `lieferlotse.supplier`, `vectura.label`, `pecunia.*`).
+  `counts` eine Abfrage je Typ (60-s-Takt wie bisher), `to` das Routenziel der Seite einer Station, `match` bestimmt die Hervorhebung
+  (Vorgabe `{ route: to.name, active: String(station.id) }`; die Seite übergibt `:active="station.id"` an den Rahmen).
+- **`registerWorkspaceSource({ load, home })`** (nur Ordo). `load()` liefert `{ workspaces: [{ id, name, icon?, mode: 'edit'|'view', order?, stations: [{ id, typeKey, name, icon?, config? }] }], keepLegacy?: [Routen] }`;
+  der Server gibt nur her, was die Rollen des Benutzers bekommen haben. `home(workspaceId|null)` ist das Routenziel von „Mein Tag“.
+- **Leiste:** Hat der Benutzer Arbeitsplätze mit Stationen, ersetzen sie die Plugin-Arbeitsplätze (außer `keepLegacy`); ohne Quelle, bei Fehler oder ohne
+  Arbeitsplatz gilt alles wie in 3.x. Eine Station darf in mehreren Arbeitsplätzen stehen (der Zähler erscheint in jedem). „Mein Tag“ steht über allen
+  Arbeitsplätzen. Bearbeiten/Ansehen je Seite folgt dem Arbeitsplatz der Quelle (mindestens einer mit `edit` genügt); der Server schützt weiter.
+- **Übergang:** Jeder `entries`-Eintrag eines Plugin-Arbeitsplatzes ist ein Stationstyp `legacy:<route>:<name>` (`registry.availableTypes()` für die
+  Einrichtung). So lassen sich heutige Seiten ohne Umbau als Stationen zusammenstellen.
+- **Leere Stationen ausblenden:** Schalter im Benutzermenü (je Benutzer im Browser gemerkt); die aktive Station bleibt sichtbar.
+- **`ldd-station-home`** („Mein Tag“): Kacheln je Station (Zähler, Warnrand) plus die `tiles` der Typen; ohne `workspace-id` die Gesamtseite der Person
+  (gruppiert nach Arbeitsplatz), mit ID die eines Arbeitsplatzes. Jede Person blendet Kacheln für sich aus („Anpassen“, Browser; die Reihenfolge ist fest).
+  Die Seite selbst (Route, Rahmen) legt Ordo an.
+- **`ldd-station-actions`:** `Weiterleiten`, `Zurück`, `Umleiten`, `Anhalten/Fortsetzen`, `Problem melden` plus **eine** Fachaktion (`specific`). Nur
+  anzeigen, was der Server erlaubt; Zurück, Umleiten und Problem melden verlangen einen Grund (Pflicht, Textfeld). Event `@action` mit `{ key, reason }`;
+  ausführen tut das Plugin. Bei „Nur ansehen“ bleibt die Leiste leer.
+- **`ldd-order-path`:** Leiste der Stationen einer Position (erledigt ✓, aktuell ●, geplant, angehalten ⚠, übersprungen); reine Anzeige, den Weg liefert Ordo.
+- Regeln: Texte der Station kommen vom Anwender (`name`), alles andere aus Snippets `ldd-design.stationHome/stationActions/orderPath`. Kacheln nie mit festen Farben.
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
@@ -766,6 +795,13 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
 4. Eigene Hex-Farben durch Variablen ersetzen (7.19), Seiten im Dunkelmodus prüfen.
 5. Reihenfolge im Entwurf des Benutzers: Pecunia bekommt einen neuen Arbeitsplatz „Buchhaltung“ mit den Einträgen Offene Zahlungen, Überfällig, Erstattungen;
    unter Einrichtung Zuschläge, Bedingungen, Mahnstufen, Feiertage.
+
+## 9d. Umstellung eines Plugins auf 4.0.0
+1. `./sync.sh <plugin>` nur am gemeinsamen Stichtag auf Signal von Umgebung (alle sieben Plugins, danach ein gemeinsamer Build).
+2. Nichts ist Pflicht: bestehende `registerWorkspace`-Arbeitsplätze laufen unverändert weiter und werden bei Ordo als Übergangstypen angeboten.
+3. Für echte Stationen: `registerStationType` je Typ (Seite, Zähler, Kacheln), Seiten mit `ldd-workspace-frame` und `ldd-station-actions` statt eigener Knöpfe,
+   nach Aktionen `window.ldAdminWorkspaces.refresh()`.
+4. Plugins ohne Ordo bleiben allein lauffähig: Ohne Quelle zeigt der Rahmen ihren Arbeitsplatz wie bisher.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 

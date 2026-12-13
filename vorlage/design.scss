@@ -940,6 +940,19 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         padding: 4px 6px 8px;
     }
 
+    &__usermenu-check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    &__rail-home {
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+
     &__usermenu-label {
         color: $p-text2;
         font-size: 11px;
@@ -1567,5 +1580,207 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
             border-color: var(--ldd-brand);
             background: color-mix(in srgb, var(--ldd-brand) 8%, $p-surface);
         }
+    }
+}
+
+
+// Stationen (ab 4.0, DESIGN.md 7.20): Startseite „Mein Tag“, Aktionsleiste, Auftragsweg
+.ldd-station-home {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    &__bar {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    &__edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid $p-border;
+        border-radius: 6px;
+        background: $p-surface;
+        color: $p-text2;
+        font-size: 12px;
+        cursor: pointer;
+
+        &[aria-pressed='true'] {
+            border-color: $p-primary;
+            color: $p-primary;
+        }
+    }
+
+    &__title {
+        margin: 0 0 8px;
+        color: $p-text2;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    &__tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 12px;
+    }
+
+    &__tile {
+        position: relative;
+        border: 1px solid $p-border;
+        border-radius: 8px;
+        background: $p-surface;
+
+        &.is--warn {
+            border-color: var(--color-border-critical-default, #de294c);
+        }
+
+        &.is--hidden {
+            opacity: .5;
+            border-style: dashed;
+        }
+
+        &.is--link:hover {
+            border-color: $p-primary;
+        }
+    }
+
+    &__tile-link {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px 14px;
+        color: $p-text;
+        text-decoration: none;
+    }
+
+    &__tile-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: $p-text2;
+        font-size: 12px;
+    }
+
+    &__tile-value {
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    &__tile.is--warn &__tile-value {
+        color: var(--color-text-critical-default, #de294c);
+    }
+
+    &__tile-text {
+        color: $p-text3;
+        font-size: 12px;
+    }
+
+    &__tile-toggle {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        padding: 2px;
+        border: 0;
+        background: transparent;
+        color: $p-text2;
+        cursor: pointer;
+    }
+}
+
+.ldd-station-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__reason {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid $p-border;
+        border-radius: 8px;
+        background: $p-sunken;
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            color: $p-text2;
+            font-size: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid $p-border;
+            border-radius: 6px;
+            background: $p-surface;
+            color: $p-text;
+            font: inherit;
+            resize: vertical;
+        }
+    }
+
+    &__reason-buttons {
+        display: flex;
+        gap: 8px;
+    }
+}
+
+.ldd-order-path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__step {
+        display: inline-flex;
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border: 1px solid $p-border;
+        border-radius: 999px;
+        background: $p-surface;
+        color: $p-text2;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    &__step.is--done &__link {
+        color: var(--color-text-positive-default, #1a9552);
+    }
+
+    &__step.is--current &__link {
+        border-color: $p-primary;
+        background: color-mix(in srgb, #{$p-primary} 12%, transparent);
+        color: $p-primary;
+        font-weight: 600;
+    }
+
+    &__step.is--blocked &__link {
+        border-color: var(--color-border-critical-default, #de294c);
+        color: var(--color-text-critical-default, #de294c);
+    }
+
+    &__step.is--skipped &__link {
+        color: $p-text3;
+        text-decoration: line-through;
     }
 }
