@@ -593,7 +593,7 @@ export function registerStationType(type) {
  * Quelle der Ordo-Arbeitsplätze anmelden (4.0, nur Ordo). Liefert sie für den Benutzer Arbeitsplätze, baut der Rahmen die Leiste
  * daraus; sonst bleibt alles wie 3.0. Die Antwort wird 5 min gemerkt (`window.ldAdminWorkspaces.reloadStations()` nach dem Speichern).
  *
- *   registerStationNav({ endpoint: '/_action/ld-ordo/station-nav', homeRoute: 'ld.ordo.home', setupRoute: 'ld.ordo.stationSetup' });
+ *   registerStationNav({ endpoint: '/_action/ld-ordo/stations/mine', homeRoute: 'ld.ordo.home', setupRoute: 'ld.ordo.station.setup' });
  *
  * @param {object} source
  * @param {string} [source.endpoint]  Admin-API-Pfad (GET) mit { configured, workspaces: [{ id, name, icon, mode: 'edit'|'view',

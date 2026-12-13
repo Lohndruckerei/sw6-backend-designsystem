@@ -764,11 +764,14 @@ registerStationType({
 ```js
 import { registerStationNav, workspaceHomeRoutes } from '../../ld-admin-design/workspace';
 // Module.register({ routes: { ...workspaceRoutes(…), ...workspaceHomeRoutes({ path: '/ordo/start' }) } })  → 'ld.ordo.home'
-registerStationNav({ endpoint: '/_action/ld-ordo/station-nav', homeRoute: 'ld.ordo.home', setupRoute: 'ld.ordo.stationSetup' });
+registerStationNav({ endpoint: '/_action/ld-ordo/stations/mine', homeRoute: 'ld.ordo.home', setupRoute: 'ld.ordo.station.setup' });
 ```
-Antwort von `GET /api/_action/ld-ordo/station-nav` (für den angemeldeten Benutzer gefiltert, Admins alle):
+Antwort von `GET /api/_action/ld-ordo/stations/mine` (für den angemeldeten Benutzer gefiltert, Admins alle):
 `{ configured, workspaces: [{ id, name, icon, mode: 'edit'|'view', homeTiles: [stationId]|null, stations: [{ id, typeKey, plugin, name,
-shortName, icon, color, kind, config, hideWhenEmpty }] }] }`. Nach dem Speichern in der Einrichtung `window.ldAdminWorkspaces.reloadStations()`.
+shortName, icon, color, kind, config, hideWhenEmpty }] }], types }` (Ordo-Vertrag 1.21, admin-api.md 5.12.4; `types` liest der Rahmen
+nicht, die Browser-Typen kommen aus `registerStationType`). Leeres `homeTiles` gilt wie keins. Nach dem Speichern in der Einrichtung
+`window.ldAdminWorkspaces.reloadStations()`. `setupRoute` ist optional: Steht die Einrichtung schon als `setup`-Eintrag im Ordo-Arbeitsplatz,
+weglassen, sonst erscheint sie unter „Einrichtung“ doppelt.
 Im Stationen-Modus führt der Guard (7.12) Arbeitsplatz-Benutzer auf die Gesamt-Startseite; Start- und Einrichtungsroute bleiben offen.
 
 **Startseiten (A1 c) `ldd-workspace-home`.** Route aus `workspaceHomeRoutes` (`/ordo/start` = Gesamt-Startseite der Person,
@@ -851,7 +854,7 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
 2. Fach-Plugins: nichts zu ändern. Ihre `entries` sind automatisch Stationstypen „Liste“; ohne Ordo-Arbeitsplätze sieht alles aus wie 3.0.
    Optional: `?station=`/`lddWorkspace.station` lesen, wenn eine Station filtern soll (z. B. „Prüfen Folie“).
 3. Ordo: `registerStationNav(…)`, `workspaceHomeRoutes(…)` in die Routen, die Startroute zusätzlich in `registerWorkspace({ routes })`,
-   Route `station-nav` am Server, Einrichtung ruft `stationTypes()` und nach dem Speichern `reloadStations()`.
+   Route `stations/mine` am Server (Ordo-Vertrag 1.21, admin-api.md 5.12), Einrichtung ruft `stationTypes()` und nach dem Speichern `reloadStations()`.
 4. Im Shop prüfen: ohne Ordo-Arbeitsplätze Leiste wie 3.0; mit „Datenprüfung“ (mit RIP) und „Produktion“ (ohne RIP) Leiste, Zähler,
    Startseiten, Kacheln anpassen, leere ausblenden, Nur ansehen, Dunkelmodus.
 
