@@ -95,8 +95,9 @@ export default {
                         </span>
                     </div>
 
-                    <template v-else-if="item.station">
+                    <template v-else>
                         <a
+                            v-if="item.station"
                             href="#"
                             class="ldd-workspace-home__tile"
                             :class="{ 'is--warn': item.station.warn, 'is--empty': item.station.count === 0 }"
@@ -108,53 +109,50 @@ export default {
                             </span>
                             <b class="ldd-workspace-home__tile-value">{{ item.station.count === null || item.station.count === undefined ? '–' : item.station.count }}</b>
                         </a>
-                        <a
-                            v-for="tile in (extraTiles[item.station.id] || [])"
-                            :key="item.station.id + '.' + tile.key"
-                            href="#"
+                        <component
+                            v-if="item.tile && item.tile.component"
+                            :is="item.tile.component"
                             class="ldd-workspace-home__tile"
-                            :class="tile.state ? 'is--' + tile.state : null"
-                            @click.prevent="openTile(section, item.station, tile)"
+                            :class="'is--' + (item.tile.size || 'small')"
+                            :tile="item.tile"
+                            :data="tileData[item.tile.key] || null"
+                            :workspace-id="workspaceId"
+                        />
+                        <a
+                            v-for="card in cardsOf(item)"
+                            :key="card.id"
+                            href="#"
+                            class="ldd-workspace-home__tile ldd-workspace-home__card"
+                            :class="card.classes"
+                            :aria-busy="card.loading ? 'true' : null"
+                            @click.prevent="openCard(section, item, card)"
                         >
-                            <span class="ldd-workspace-home__tile-head">{{ tile.label }}</span>
-                            <b class="ldd-workspace-home__tile-value">{{ tile.value }}</b>
+                            <span class="ldd-workspace-home__tile-head">
+                                <mt-icon v-if="card.icon" :name="card.icon" size="14px" />
+                                {{ card.label }}
+                            </span>
+                            <b class="ldd-workspace-home__tile-value">
+                                {{ card.value }}<small v-if="card.unit" class="ldd-workspace-home__tile-unit">{{ card.unit }}</small>
+                            </b>
+                            <span v-if="card.compare" class="ldd-workspace-home__tile-text">{{ card.compare }}</span>
+                            <span v-if="card.hint" class="ldd-workspace-home__tile-text">{{ card.hint }}</span>
+                            <span v-if="card.series.length" class="ldd-workspace-home__series" aria-hidden="true">
+                                <i
+                                    v-for="(bar, barIndex) in card.series"
+                                    :key="barIndex"
+                                    :style="{ height: bar.height + '%' }"
+                                    :title="bar.title"
+                                ></i>
+                            </span>
+                            <ul v-if="card.rows.length" class="ldd-workspace-home__tile-list">
+                                <li v-for="(row, rowIndex) in card.rows" :key="rowIndex">
+                                    <a v-if="row.to" href="#" @click.prevent.stop="go(row.to)">{{ row.label }}</a>
+                                    <span v-else>{{ row.label }}</span>
+                                    <b v-if="row.value !== ''">{{ row.value }}</b>
+                                </li>
+                            </ul>
                         </a>
                     </template>
-
-                    <component
-                        v-else-if="item.tile.component"
-                        :is="item.tile.component"
-                        class="ldd-workspace-home__tile"
-                        :class="'is--' + (item.tile.size || 'small')"
-                        :tile="item.tile"
-                        :data="tileData[item.tile.key] || null"
-                        :workspace-id="workspaceId"
-                    />
-
-                    <a
-                        v-else
-                        href="#"
-                        class="ldd-workspace-home__tile ldd-workspace-home__plugin-tile"
-                        :class="pluginTileClass(item.tile)"
-                        :aria-busy="tileData[item.tile.key] ? null : 'true'"
-                        @click.prevent="openPluginTile(item.tile)"
-                    >
-                        <span class="ldd-workspace-home__tile-head">
-                            <mt-icon :name="item.tile.icon || 'regular-chart-bar'" size="14px" />
-                            {{ item.label }}
-                        </span>
-                        <b class="ldd-workspace-home__tile-value">
-                            {{ tileValue(item.tile) }}<small v-if="tileData[item.tile.key]?.unit" class="ldd-workspace-home__tile-unit">{{ tileData[item.tile.key].unit }}</small>
-                        </b>
-                        <span v-if="tileText(item.tile)" class="ldd-workspace-home__tile-text">{{ tileText(item.tile) }}</span>
-                        <ul v-if="(tileData[item.tile.key]?.items || []).length" class="ldd-workspace-home__tile-list">
-                            <li v-for="(row, rowIndex) in tileData[item.tile.key].items.slice(0, 5)" :key="rowIndex">
-                                <a v-if="row.to" href="#" @click.prevent.stop="go(row.to)">{{ row.label }}</a>
-                                <span v-else>{{ row.label }}</span>
-                                <b v-if="row.value !== undefined && row.value !== null">{{ row.value }}</b>
-                            </li>
-                        </ul>
-                    </a>
                 </template>
             </div>
         </section>
@@ -181,6 +179,10 @@ export default {
             tilesAt: 0,
             tileData: {},
             pluginTilesAt: 0,
+            /** Kennzahlen vom Server (Ordo homeEndpoint): { sections, stationTiles } oder null */
+            serverHome: null,
+            serverFor: null,
+            serverAt: 0,
             dragId: null,
         };
     },
@@ -233,9 +235,21 @@ export default {
         sections() {
             const list = this.nav?.workspaces || [];
             const tiles = this.pluginTiles.map((tile) => ({ id: TILE_PREFIX + tile.key, tile, label: this.text(tile.label) }));
+            // Kennzahlen der Rolle vom Server (Ordo, 4.2): je Abschnitt oben, Kachel-ID 'tile:<key>' wie bei registerHomeTile
+            const server = (this.serverHome?.sections || [])
+                .map((section) => ({
+                    id: `srv:${section.key}`,
+                    name: this.text(section.label),
+                    icon: section.icon || 'regular-chart-bar',
+                    overview: true,
+                    mode: 'edit',
+                    items: (section.tiles || []).filter((tile) => tile && tile.key)
+                        .map((tile) => ({ id: TILE_PREFIX + tile.key, server: tile, label: this.text(tile.label) })),
+                }))
+                .filter((section) => section.items.length);
             const stationItems = (stations) => stations.map((station) => ({ id: station.id, station, label: station.label }));
             if (this.workspaceId) {
-                return this.workspace ? [{ ...this.workspace, items: [...stationItems(this.workspace.stations), ...tiles] }] : [];
+                return this.workspace ? [...server, { ...this.workspace, items: [...stationItems(this.workspace.stations), ...tiles] }] : [];
             }
             const seen = new Set();
             const sorted = [...list.filter((item) => item.mode !== 'view'), ...list.filter((item) => item.mode === 'view')];
@@ -247,7 +261,7 @@ export default {
                 result.unshift({ id: 'ldd-overview', name: this.$tc('ldd-design.home.overview'), icon: 'regular-chart-bar', overview: true, mode: 'edit', items: tiles });
             }
 
-            return result;
+            return [...server, ...result];
         },
 
         visibleSections() {
@@ -263,7 +277,7 @@ export default {
                 }
                 const own = Array.isArray(section.homeTiles) && section.homeTiles.length ? section.homeTiles : null;
                 section.items.forEach((item) => {
-                    if (item.tile || !own || own.includes(item.id)) {
+                    if (item.tile || item.server || !own || own.includes(item.id)) {
                         ids.add(item.id);
                     }
                 });
@@ -278,6 +292,8 @@ export default {
             this.editing = false;
             this.tileData = {};
             this.pluginTilesAt = 0;
+            this.serverHome = null;
+            this.serverFor = null;
             this.loadConfig();
         },
     },
@@ -291,6 +307,7 @@ export default {
             this.nav = nav;
             this.loaded = true;
             this.loadExtraTiles();
+            this.loadServerHome();
             this.$nextTick(() => this.loadPluginTiles());
         },
 
@@ -307,7 +324,7 @@ export default {
                 return !config.hidden.includes(item.id);
             }
             // Stand 4.0: nur gewählte Stationen; Plugin-Kacheln gab es da noch nicht, sie erscheinen
-            return config.tiles.includes(item.id) || !!item.tile;
+            return config.tiles.includes(item.id) || !!item.tile || !!item.server;
         },
 
         /** Einträge eines Abschnitts in der Reihenfolge des Benutzers (unbekannte in Vorgabe-Reihenfolge dahinter). */
@@ -466,43 +483,137 @@ export default {
             });
         },
 
-        pluginTileClass(tile) {
-            const data = this.tileData[tile.key];
-
-            return [
-                `is--${tile.size || 'small'}`,
-                data?.state ? `is--${data.state}` : null,
-                data?.error ? 'is--err' : null,
-                !data?.to && !tile.to ? 'is--static' : null,
-            ];
+        // Kennzahlen vom Server (Ordo homeEndpoint, 4.2): eine Anfrage je Startseite, höchstens einmal je Minute
+        loadServerHome() {
+            if (!this.registry?.loadHome || !this.source?.homeEndpoint) {
+                return;
+            }
+            const key = this.configKey;
+            if (this.serverFor === key && Date.now() - this.serverAt < TILE_RELOAD_MS) {
+                return;
+            }
+            this.serverFor = key;
+            this.serverAt = Date.now();
+            this.registry.loadHome(this.workspaceId).then((data) => {
+                if (this.configKey === key) {
+                    this.serverHome = data && typeof data === 'object' ? data : null;
+                }
+            });
         },
 
-        tileValue(tile) {
-            const data = this.tileData[tile.key];
-            if (!data) {
-                return '…';
+        /** Kacheln eines Eintrags in einheitlicher Form (Plugin-Kachel, Server-Kachel, Zusatzkacheln einer Station). */
+        cardsOf(item) {
+            if (item.station) {
+                const extra = (this.extraTiles[item.station.id] || []).map((tile) => this.card(tile, { fallbackTo: item.station.to }));
+                const server = (this.serverHome?.stationTiles?.[item.station.id] || []).map((tile) => this.card(tile, { fallbackTo: item.station.to }));
+
+                return [...extra, ...server];
             }
-            if (data.error) {
-                return '!';
+            if (item.server) {
+                return [this.card(item.server, { size: item.server.size })];
+            }
+            if (item.tile && !item.tile.component) {
+                const data = this.tileData[item.tile.key];
+                if (!data) {
+                    return [this.card({ key: item.tile.key, label: item.tile.label, icon: item.tile.icon }, { size: item.tile.size, loading: true, fallbackTo: item.tile.to })];
+                }
+                if (data.error) {
+                    return [this.card({ key: item.tile.key, label: item.tile.label, icon: item.tile.icon, value: '!', format: 'text', state: 'err',
+                        hint: this.$tc('ldd-design.home.tileError') }, { size: item.tile.size })];
+                }
+
+                return [this.card({ key: item.tile.key, label: item.tile.label, icon: item.tile.icon, ...data }, { size: item.tile.size, fallbackTo: item.tile.to })];
             }
 
-            return data.value === undefined || data.value === null ? '' : data.value;
+            return [];
         },
 
-        tileText(tile) {
-            const data = this.tileData[tile.key];
-            if (data?.error) {
-                return this.$tc('ldd-design.home.tileError');
-            }
+        /**
+         * Kachel → Anzeige. Felder (Ordo-Vertrag 1.25 und registerHomeTile): key, label, icon, value, format (number|currency|percent|
+         * duration|text), unit, state (ok|warn|err|muted), hint (oder text), compare { value, label }, rows (oder items) bis 5, series, to.
+         */
+        card(tile, { size = null, loading = false, fallbackTo = null } = {}) {
+            const series = Array.isArray(tile.series) ? tile.series.slice(-14) : [];
+            const max = Math.max(0, ...series.map((bar) => Number(bar.value) || 0));
+            const rows = (tile.rows || tile.items || []).slice(0, 5).map((row) => ({
+                label: this.text(row.label),
+                value: row.value === undefined || row.value === null ? '' : this.formatValue(row.value, row.format || tile.format),
+                to: row.to || null,
+            }));
+            const compare = tile.compare && tile.compare.value !== undefined && tile.compare.value !== null
+                ? `${this.text(tile.compare.label) || this.$tc('ldd-design.home.compare')}: ${this.formatValue(tile.compare.value, tile.format)}${tile.unit ? ` ${tile.unit}` : ''}`
+                : '';
+            const to = tile.to || fallbackTo || null;
 
-            return data?.text ? this.text(data.text) : '';
+            return {
+                id: `${tile.plugin || ''}:${tile.key}`,
+                label: this.text(tile.label),
+                icon: tile.icon || null,
+                value: loading ? '…' : this.formatValue(tile.value, tile.format),
+                unit: loading || tile.format === 'currency' || tile.format === 'percent' || tile.format === 'duration' ? '' : (tile.unit || ''),
+                hint: this.text(tile.hint || tile.text || ''),
+                compare,
+                rows,
+                series: series.map((bar) => ({
+                    height: max ? Math.max(4, Math.round((Number(bar.value) || 0) / max * 100)) : 4,
+                    title: `${this.text(bar.label)}: ${this.formatValue(bar.value, tile.format)}`,
+                })),
+                to,
+                loading,
+                classes: [
+                    `is--${size || tile.size || 'small'}`,
+                    tile.state ? `is--${tile.state}` : null,
+                    to ? null : 'is--static',
+                ],
+            };
         },
 
-        openPluginTile(tile) {
-            const to = this.tileData[tile.key]?.to || tile.to;
-            if (to) {
-                this.go(to);
+        /** Wert nach `format`: number, currency (EUR oder unit), percent (12.5 → 12,5 %), duration (Minuten → 2 h 15 min, 3 T 4 h), text. */
+        formatValue(value, format = 'number') {
+            if (value === undefined || value === null || value === '') {
+                return '–';
             }
+            const locale = Shopware.Store.get('session')?.currentLocale || 'de-DE';
+            const number = Number(value);
+            if (format === 'text' || Number.isNaN(number)) {
+                return String(value);
+            }
+            try {
+                if (format === 'currency') {
+                    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(number);
+                }
+                if (format === 'percent') {
+                    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(number)} %`;
+                }
+                if (format === 'duration') {
+                    const minutes = Math.round(number);
+                    const days = Math.floor(minutes / 1440);
+                    const hours = Math.floor((minutes % 1440) / 60);
+                    const rest = minutes % 60;
+                    if (days) {
+                        return hours ? `${days} T ${hours} h` : `${days} T`;
+                    }
+                    if (hours) {
+                        return rest ? `${hours} h ${rest} min` : `${hours} h`;
+                    }
+
+                    return `${rest} min`;
+                }
+
+                return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(number);
+            } catch {
+                return String(value);
+            }
+        },
+
+        openCard(section, item, card) {
+            if (!card.to) {
+                return;
+            }
+            if (item.station) {
+                this.rememberWorkspace(section.id);
+            }
+            this.go(card.to);
         },
 
         go(to) {
@@ -516,11 +627,6 @@ export default {
         openStation(section, station) {
             this.rememberWorkspace(section.id);
             this.$router.push(station.to);
-        },
-
-        openTile(section, station, tile) {
-            this.rememberWorkspace(section.id);
-            this.$router.push(tile.to || station.to);
         },
 
         rememberWorkspace(id) {

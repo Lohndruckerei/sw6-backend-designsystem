@@ -41,6 +41,11 @@ const FILE_WINDOW = `${WINDOW_PREFIX}akte`;
 /** Merker im Tab: gerahmte Shopware-Seite aus einem Arbeitsplatz geöffnet ({ on, station, ws, workspace }). */
 const FRAME_KEY = 'ld-admin-frame';
 
+/** Akten-Fenster über die Adresse: `?ldd=window` (Vorlage) oder `?ldWindow=1` (Ordo-Vorschlag, gleichwertig). */
+export function isWindowQuery(query = {}) {
+    return query.ldd === 'window' || query.ldWindow === '1' || query.ldWindow === 1 || query.ldWindow === true;
+}
+
 function readFrameState() {
     try {
         return JSON.parse(window.sessionStorage.getItem(FRAME_KEY) || 'null') || { on: false };
@@ -329,6 +334,8 @@ function createRegistry() {
                 .catch(() => null)
                 .then((data) => {
                     stationCache = { at: Date.now(), user, data, promise: null };
+                    // fullBackend (4.2) kann den Rahmen ändern: gerahmte Seiten neu bewerten
+                    frameListeners.forEach((listener) => listener());
 
                     return data;
                 });
@@ -521,7 +528,7 @@ function createRegistry() {
             if (query.ldd === 'full' && registry.canFullView()) {
                 return null;
             }
-            if (registry.isWorkspaceOnly() || isFileWindow() || query.ldd === 'frame' || query.ldd === 'window') {
+            if (registry.isWorkspaceOnly() || isFileWindow() || query.ldd === 'frame' || isWindowQuery(query)) {
                 return page;
             }
 
@@ -594,6 +601,25 @@ function createRegistry() {
             return result;
         },
 
+        /**
+         * Startseiten-Kennzahlen vom Server (4.2, `homeEndpoint` aus registerStationNav): { sections, stationTiles } oder null.
+         * Kachel = { key, plugin, label, value, format?, unit?, state?, hint?, compare?, rows?, series?, to? } (DESIGN.md 7.23).
+         */
+        loadHome(workspaceId = null) {
+            if (!navSource?.homeEndpoint) {
+                return Promise.resolve(null);
+            }
+            const httpClient = Shopware.Application.getContainer('init').httpClient;
+            const token = Shopware.Service('loginService')?.getToken?.();
+
+            return httpClient.get(navSource.homeEndpoint, {
+                params: workspaceId ? { workspaceId } : {},
+                headers: { Authorization: `Bearer ${token}` },
+            })
+                .then((response) => response.data || null)
+                .catch(() => null);
+        },
+
         /** Die offenen Rahmen laden Leiste und Hinweise sofort neu (z. B. nach einer Aktion, die Zähler ändert). */
         refresh() {
             listeners.forEach((listener) => listener());
@@ -610,6 +636,17 @@ function createRegistry() {
             const keys = privilegeKeys();
             if (!keys) {
                 return false;
+            }
+            // Ordo entscheidet (4.2, Vertrag 1.25): stations/mine liefert fullBackend (Shop-Admin, Chef = true). Eingerichtet und false:
+            // nur Arbeitsplätze, auch wenn der Benutzer weitere Shopware-Rechte hat; true: volle Administration.
+            const data = stationCache.user === userId() ? stationCache.data : null;
+            if (data && typeof data.fullBackend === 'boolean') {
+                if (data.fullBackend) {
+                    return false;
+                }
+                if (data.configured) {
+                    return true;
+                }
             }
             // Chef-Recht (4.2): wer es hat, sieht die volle Shopware-Administration
             const backend = [...workspaces, ...frames].map((entry) => entry.backendPrivilege).filter(Boolean);
@@ -645,7 +682,7 @@ function createRegistry() {
                 if (frameState.on) {
                     registry.setFrameState({ on: false });
                 }
-            } else if (fromWorkspace || query.ldd === 'frame' || query.ldd === 'window' || query.station) {
+            } else if (fromWorkspace || query.ldd === 'frame' || isWindowQuery(query) || query.station) {
                 const source = query.station ? query : (fromWorkspace ? (from.query || {}) : {});
                 const next = { on: true, workspace: page.workspace };
                 if (source.station || fromWorkspace) {
@@ -788,6 +825,8 @@ export function registerStationType(type) {
  * @param {Function} [source.load]    statt `endpoint`: `() => Promise<dieselbe Antwort>`
  * @param {string} [source.homeRoute] Route der Startseiten (workspaceHomeRoutes); Startziel des Guards im Stationen-Modus
  * @param {string} [source.setupRoute] Route der Einrichtung (Stationen, Arbeitsplätze); steht unter „Einrichtung“
+ * @param {string} [source.homeEndpoint] 4.2: Admin-API-Pfad (GET, `?workspaceId=`) der Startseiten-Kennzahlen (Ordo-Vertrag 1.25):
+ *                                    { sections: [{ key, label, tiles: [Kachel] }], stationTiles: { [stationId]: [Kachel] } }
  */
 export function registerStationNav(source) {
     if (!source || (!source.endpoint && typeof source.load !== 'function')) {
@@ -926,15 +965,19 @@ export function workspaceRoutes({
  * @param {Function} [options.title]         `(route) => string | Promise<string>`
  * @param {string} [options.label]           Snippet-Schlüssel oder Text, solange der Titel lädt
  * @param {string} [options.icon]
+ * @param {boolean} [options.newWindow]       Knopf „Neues Fenster“ (Vorgabe true)
+ * @param {string[]} [options.keepTabs]       wie `tabs`
  */
 export function registerFramedPage(options) {
     if (!options || !options.route) {
         return;
     }
+    const { keepTabs, ...rest } = options;
     ensureRegistry().registerFrame({
         plugin: '__PLUGIN__',
         workspace: null,
-        tabs: null,
+        tabs: keepTabs || null,
+        newWindow: true,
         cards: null,
         hide: [],
         allowedForeign: [],
@@ -942,9 +985,12 @@ export function registerFramedPage(options) {
         title: null,
         label: null,
         icon: 'regular-file-text',
-        ...options,
+        ...rest,
     });
 }
+
+/** Gleichbedeutend mit registerFramedPage (Name aus dem Ordo-Vorschlag; `keepTabs` = `tabs`). */
+export const registerFramedRoute = registerFramedPage;
 
 /**
  * Kachel für die Startseiten anmelden (4.2, DESIGN.md 7.23). Kacheln stehen neben den Zählerkacheln der Stationen; der Benutzer wählt

@@ -106,7 +106,8 @@
             "overview": "Overview",
             "moveBack": "Move “{name}” forward",
             "moveForward": "Move “{name}” back",
-            "tileError": "Currently unavailable"
+            "tileError": "Currently unavailable",
+            "compare": "Comparison"
         },
         "stationActions": {
             "label": "Station actions",

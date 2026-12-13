@@ -840,8 +840,11 @@ registerFramedPage({
     backendPrivilege: null,                       // Chef-Recht: wer es hat, ist kein reiner Arbeitsplatz-Benutzer
     title: (route) => loadOrderNumber(route.params.id).then((no) => `Bestellung ${no}`),
     icon: 'regular-shopping-bag',
+    newWindow: true,                              // Knopf „Neues Fenster“ (Vorgabe)
 });
 ```
+Gleichbedeutend: `registerFramedRoute` mit `keepTabs` statt `tabs` (Name aus dem Ordo-Vorschlag vom 13.12.).
+
 **Wirkung.** `index.js` überschreibt `sw-desktop` einmal für alle Plugins. Gilt für die Route der Rahmen, entfällt das Shopware-Hauptmenü,
 und die Seite steht in `ldd-page-frame` (intern, Plugins binden ihn nicht selbst ein):
 - links die **Arbeitsplatz-Leiste** (3.0 oder Stationen-Modus), oben der **Pfad** „Arbeitsplatz › Station › Bestellung 10023“, Glocke, Nur ansehen;
@@ -856,8 +859,9 @@ und die Seite steht in `ldd-page-frame` (intern, Plugins binden ihn nicht selbst
 **Wann gerahmt.**
 | Benutzer | gerahmt |
 |---|---|
-| Arbeitsplatz-Benutzer (nur Arbeitsplatz-Rechte und `allowedForeign`, 7.12) | **immer**; jede andere Shopware-Seite leitet der Guard weiter um |
-| Chef (`backendPrivilege`), Admin, Benutzer mit weiteren Shopware-Rechten | wenn **aus einem Arbeitsplatz geöffnet** (Merker im Browser-Tab), sonst die normale Shopware-Seite |
+| Ordo eingerichtet und `fullBackend: false` (Ordo-Vertrag 1.25, `stations/mine`) | **immer**; jede andere Shopware-Seite leitet der Guard um, auch bei weiteren Shopware-Rechten |
+| ohne Ordo-Angabe: Arbeitsplatz-Benutzer (nur Arbeitsplatz-Rechte und `allowedForeign`, 7.12) | **immer**, wie oben |
+| `fullBackend: true` (Shop-Admin, `ld_ordo.chef`), sonst Admin, `backendPrivilege` oder weitere Shopware-Rechte | wenn **aus einem Arbeitsplatz geöffnet** (Merker im Browser-Tab), sonst die normale Shopware-Seite |
 | im Akten-Fenster | immer, schlank |
 
 Der Merker (sessionStorage `ld-admin-frame`) geht an beim Wechsel aus einer Arbeitsplatz-Route in eine gerahmte Seite oder mit `?ldd=frame` bzw.
@@ -865,7 +869,9 @@ Der Merker (sessionStorage `ld-admin-frame`) geht an beim Wechsel aus einer Arbe
 `?station=&ws=`, damit Leiste und Pfad auch nach einem Reiterwechsel stimmen (Ordo hängt sie beim Öffnen aus der Stationsliste an).
 Eigene Links aus einem Arbeitsplatz in die Akte brauchen sonst nichts.
 
-**Akten-Fenster (zweiter Bildschirm).** `openFileWindow(to)` (und „Neues Fenster“ im Rahmen bzw. im Benutzermenü einer offenen Akte) öffnet
+Wer die volle Ansicht bekommt, entscheidet vorrangig der Server (`fullBackend`); ohne die Angabe gelten die Rechte wie in 7.12.
+
+**Akten-Fenster (zweiter Bildschirm).** `openFileWindow(to)` (Adresse mit `?ldd=window`; `?ldWindow=1` gilt gleich) (und „Neues Fenster“ im Rahmen bzw. im Benutzermenü einer offenen Akte) öffnet
 die Akte im Fenster **`ld-workspace-akte`**: schlank, **ohne Leiste** und Benutzermenü, nur Pfad, Glocke und Inhalt. Alle Akten nutzen dasselbe
 Fenster (die nächste ersetzt die vorige). Auch eigene Akten der Plugins (coreRoute mit `file-title`) erscheinen dort schlank. Prop `slim` am
 Rahmen erzwingt das; `isFileWindow()` fragt es ab.
@@ -910,6 +916,18 @@ registerHomeTile({
   die Arbeitsplätze zum Ansehen.
 - Kacheln je Stationstyp (`registerStationType({ tiles })`, 7.20) bleiben und hängen an der Zählerkachel ihrer Station.
 
+**Kennzahlen vom Server (Ordo-Vertrag 1.25).** Ordo sammelt die Kennzahlen aller Plugins serverseitig (Ereignis `ordo.home_tiles.collect`) und
+liefert **eine** Anfrage je Startseite: `registerStationNav({ …, homeEndpoint: '/_action/ld-ordo/home' })` → `GET …?workspaceId=` →
+`{ sections: [{ key, label, tiles: [Kachel] }], stationTiles: { [stationId]: [Kachel] } }`. Die Abschnitte stehen oben (Kennzahlen der Rolle),
+darunter „Überblick“ (Browser-Kacheln) und die Zählerkacheln; `stationTiles` hängen an der Stationskachel. Server-Kacheln sind persönlich
+wählbar und verschiebbar wie alle (ID `tile:<key>`). Lädt beim Öffnen, höchstens einmal je Minute.
+
+**Kachel** (Server und `registerHomeTile` gleich): `{ key, plugin, label, icon?, value, format?: number|currency|percent|duration|text, unit?,
+state?: ok|warn|err|muted, hint? (oder text), compare?: { value, label }, rows? (oder items): [{ label, value?, to? }] bis 5, series?: [{ label,
+value }] (kleines Balkendiagramm, höchstens 14 Balken), to?, size?: small|wide }`. Formate: `currency` = Euro, `percent` = Zahl in Prozent
+(12.5 → „12,5 %“), `duration` = **Minuten** („2 h 15 min“, „3 T 4 h“), `number` mit Tausenderpunkt; `unit` nur bei number/text. `label`, `hint`,
+`compare.label` dürfen Snippet-Schlüssel sein.
+
 ### 7.24 Mail und Anrufen `ldd-contact` (ab 4.2, E17)
 Persönliche Kommunikation läuft über **Outlook** und **Starface**, geöffnet aus der Akte (Benutzer 13.12., Konzept §11.1). Routine-Mails
 (Status, Versand, Rechnungen, Freigaben …) verschickt Shopware über seine Mailvorlagen; einen Versand aus dem Backend gibt es dafür nicht.
@@ -927,7 +945,8 @@ Persönliche Kommunikation läuft über **Outlook** und **Starface**, geöffnet 
 - Fehlt Adresse oder Nummer, bleibt der Knopf sichtbar und gesperrt (gestrichelt, Tooltip „Keine Mail-Adresse hinterlegt“). So sieht jede Akte gleich aus.
 - `compact` = nur Icons (Listenzeilen), `show` = `both` | `mail` | `call`, `cc` für Kopie.
 - **Platz:** in der Akte in der Kopfkarte bzw. Seitenleiste beim Kunden (Ordo), in Listen kompakt in der Zeile. Immer dieser Baustein, keine eigenen
-  `mailto:`/`tel:`-Links; für Sonderfälle die Hilfen `mailtoHref`, `telHref`, `normalizePhone`, `fillTemplate` aus `ld-admin-design/contact`.
+  `mailto:`/`tel:`-Links. Fachliche Hüllen sind erlaubt und bauen darauf auf, z. B. Ordos `lo-contact-buttons` (Props `order-id`/`customer-id`,
+  `line-item-id`; lädt Kunde, Mail, Telefon und setzt den Betreff „Bestellung 10023 / Pos. 2“, zeigt dann `ldd-contact`); für Sonderfälle die Hilfen `mailtoHref`, `telHref`, `normalizePhone`, `fillTemplate` aus `ld-admin-design/contact`.
 - Voraussetzung am Arbeitsplatz: Outlook ist Standard-Mailprogramm, der Starface-Client ist für `tel:` registriert (Windows „Standard-Apps“).
 
 ## 8. CSS- und Code-Regeln
@@ -1002,7 +1021,8 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
 
 ## 9e. Umstellung eines Plugins auf 4.2.0
 1. Kommt mit dem nächsten Stichtag (`./sync.sh all --build` durch Umgebung LD-DEV). Rein ergänzend: ohne Anmeldungen ändert sich nichts.
-2. Ordo: `registerFramedPage({ route: 'sw.order.detail', workspace: 'ld.ordo.workspace', tabs, allowedForeign, title, backendPrivilege })`;
+2. Ordo: `registerFramedPage({ route: 'sw.order.detail', workspace: 'ld.ordo.workspace', tabs, allowedForeign, title })` (oder `registerFramedRoute`
+   mit `keepTabs`), `fullBackend` in `stations/mine`, `homeEndpoint` in `registerStationNav`, `lo-contact-buttons` auf `ldd-contact`;
    Links aus Stationslisten in die Bestellansicht mit `?station=&ws=` (wie bisher). Die Route `sw.order.detail` muss dann nicht mehr in
    `registerWorkspace({ routes })` stehen (die gerahmte Seite samt Kind-Routen bleibt für den Guard offen).
 3. Wer eine eigene Akte hat: Knopf „Neues Fenster“ über das Benutzermenü des Rahmens oder `openFileWindow(to)`.

@@ -1,4 +1,4 @@
-import { isFileWindow, openFileWindow, workspaces } from '../../workspace';
+import { isFileWindow, isWindowQuery, openFileWindow, workspaces } from '../../workspace';
 
 /**
  * Shopware-Seite im Arbeitsplatz-Rahmen (4.2, DESIGN.md 7.22). Setzt `index.js` über die Überschreibung von `sw-desktop` um die
@@ -27,7 +27,7 @@ export default {
 >
     <template #actions>
         <button
-            v-if="!slim"
+            v-if="!slim && page.newWindow !== false"
             type="button"
             class="ldd-page-frame__action"
             v-tooltip="$tc('ldd-design.frame.openWindowHelp')"
@@ -74,7 +74,7 @@ export default {
         },
 
         slim() {
-            return isFileWindow() || this.$route?.query?.ldd === 'window';
+            return isFileWindow() || isWindowQuery(this.$route?.query || {});
         },
 
         /** Arbeitsplatz, in dessen Rahmen die Seite steht: aus der Anmeldung, sonst der Startziel-Arbeitsplatz des Benutzers. */

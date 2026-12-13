@@ -106,7 +106,8 @@
             "overview": "Überblick",
             "moveBack": "„{name}“ nach vorn",
             "moveForward": "„{name}“ nach hinten",
-            "tileError": "Gerade nicht verfügbar"
+            "tileError": "Gerade nicht verfügbar",
+            "compare": "Vergleich"
         },
         "stationActions": {
             "label": "Aktionen der Station",
