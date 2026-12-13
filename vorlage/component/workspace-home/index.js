@@ -541,7 +541,7 @@ export default {
                 to: row.to || null,
             }));
             const compare = tile.compare && tile.compare.value !== undefined && tile.compare.value !== null
-                ? `${this.text(tile.compare.label) || this.$tc('ldd-design.home.compare')}: ${this.formatValue(tile.compare.value, tile.format)}${tile.unit ? ` ${tile.unit}` : ''}`
+                ? `${{ up: '↑ ', down: '↓ ', flat: '→ ' }[tile.compare.trend] || ''}${this.text(tile.compare.label) || this.$tc('ldd-design.home.compare')}: ${this.formatValue(tile.compare.value, tile.format)}${tile.unit ? ` ${tile.unit}` : ''}`
                 : '';
             const to = tile.to || fallbackTo || null;
 
@@ -568,7 +568,7 @@ export default {
             };
         },
 
-        /** Wert nach `format`: number, currency (EUR oder unit), percent (12.5 → 12,5 %), duration (Minuten → 2 h 15 min, 3 T 4 h), text. */
+        /** Wert nach `format`: number, currency (EUR oder unit), percent (12.5 → 12,5 %), duration (Sekunden → 2 h 15 min, 3 T 4 h), text. */
         formatValue(value, format = 'number') {
             if (value === undefined || value === null || value === '') {
                 return '–';
@@ -586,7 +586,11 @@ export default {
                     return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(number)} %`;
                 }
                 if (format === 'duration') {
-                    const minutes = Math.round(number);
+                    // Sekunden (Ordo-Vertrag 1.25, 5.16.4); unter einer Minute „< 1 min“
+                    if (number > 0 && number < 60) {
+                        return '< 1 min';
+                    }
+                    const minutes = Math.round(number / 60);
                     const days = Math.floor(minutes / 1440);
                     const hours = Math.floor((minutes % 1440) / 60);
                     const rest = minutes % 60;

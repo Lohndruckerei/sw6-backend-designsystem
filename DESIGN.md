@@ -923,9 +923,9 @@ darunter „Überblick“ (Browser-Kacheln) und die Zählerkacheln; `stationTile
 wählbar und verschiebbar wie alle (ID `tile:<key>`). Lädt beim Öffnen, höchstens einmal je Minute.
 
 **Kachel** (Server und `registerHomeTile` gleich): `{ key, plugin, label, icon?, value, format?: number|currency|percent|duration|text, unit?,
-state?: ok|warn|err|muted, hint? (oder text), compare?: { value, label }, rows? (oder items): [{ label, value?, to? }] bis 5, series?: [{ label,
-value }] (kleines Balkendiagramm, höchstens 14 Balken), to?, size?: small|wide }`. Formate: `currency` = Euro, `percent` = Zahl in Prozent
-(12.5 → „12,5 %“), `duration` = **Minuten** („2 h 15 min“, „3 T 4 h“), `number` mit Tausenderpunkt; `unit` nur bei number/text. `label`, `hint`,
+state?: ok|warn|err|muted, hint? (oder text), compare?: { value, label, trend?: up|down|flat } (Pfeil vor dem Vergleich), rows? (oder items): [{ label, value?, to? }] bis 5, series?: [{ label,
+value }] (kleines Balkendiagramm; Ordo liefert bis 31 Punkte, gezeigt werden die letzten 14), to?, size?: small|wide }`. Formate: `currency` = Euro, `percent` = Zahl in Prozent
+(12.5 → „12,5 %“), `duration` = **Sekunden** („2 h 15 min“, „3 T 4 h“, unter 60 s „< 1 min“), `number` mit Tausenderpunkt; `unit` nur bei number/text. `label`, `hint`,
 `compare.label` dürfen Snippet-Schlüssel sein.
 
 ### 7.24 Mail und Anrufen `ldd-contact` (ab 4.2, E17)
@@ -946,7 +946,9 @@ Persönliche Kommunikation läuft über **Outlook** und **Starface**, geöffnet 
 - `compact` = nur Icons (Listenzeilen), `show` = `both` | `mail` | `call`, `cc` für Kopie.
 - **Platz:** in der Akte in der Kopfkarte bzw. Seitenleiste beim Kunden (Ordo), in Listen kompakt in der Zeile. Immer dieser Baustein, keine eigenen
   `mailto:`/`tel:`-Links. Fachliche Hüllen sind erlaubt und bauen darauf auf, z. B. Ordos `lo-contact-buttons` (Props `order-id`/`customer-id`,
-  `line-item-id`; lädt Kunde, Mail, Telefon und setzt den Betreff „Bestellung 10023 / Pos. 2“, zeigt dann `ldd-contact`); für Sonderfälle die Hilfen `mailtoHref`, `telHref`, `normalizePhone`, `fillTemplate` aus `ld-admin-design/contact`.
+  `line-item-id`; lädt Kunde, Mail, Telefon und setzt den Betreff „Bestellung 10023 / Pos. 2“, zeigt dann `ldd-contact`). Ausnahme Listen:
+  Kompakte Knöpfe dürfen die Daten erst beim Klick laden (nicht eine Anfrage je Zeile) und öffnen dann selbst `mailto:`/`tel:`, aber mit
+  `mailtoHref`/`telHref` und demselben Aussehen (`ldd-contact__button`, Icons `regular-envelope`, `regular-phone`); für Sonderfälle die Hilfen `mailtoHref`, `telHref`, `normalizePhone`, `fillTemplate` aus `ld-admin-design/contact`.
 - Voraussetzung am Arbeitsplatz: Outlook ist Standard-Mailprogramm, der Starface-Client ist für `tel:` registriert (Windows „Standard-Apps“).
 
 ## 8. CSS- und Code-Regeln
