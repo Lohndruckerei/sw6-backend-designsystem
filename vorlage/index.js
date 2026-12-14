@@ -193,6 +193,7 @@ if (loaded && !replace) {
     // Vollbild-Arbeitsplatz (DESIGN.md 7.12); Routen und Guard: import { registerWorkspace, workspaceRoutes } from './ld-admin-design/workspace'
     Shopware.Component.register('ldd-workspace-frame', () => import('./component/workspace-frame'));
     // Stationen (4.0, DESIGN.md 7.20): Startseiten (Route über workspaceHomeRoutes, Ordo) und Aktionsleiste (Inhalt ab Stufe 2)
+    Shopware.Component.register('ldd-token-editor', () => import('./component/token-editor'));
     Shopware.Component.register('ldd-help-hint', () => import('./component/help-hint'));
     Shopware.Component.register('ldd-workspace-home', () => import('./component/workspace-home'));
     Shopware.Component.register('ldd-station-actions', () => import('./component/station-actions'));

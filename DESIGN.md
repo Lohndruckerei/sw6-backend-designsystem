@@ -33,6 +33,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.3.0:** Textbausteine im Mail-Knopf, Zwischenablage statt Kürzen, `ldd-token-editor`, Kacheltitel zweizeilig (Abschnitt **7.25**); rein ergänzend.
 > **Seit Vorlage 4.1.0:** Hilfemodus (Abschnitt **7.21**, `ldd-help-hint`, `helpMixin`, `user_config` `ld.design.help`); rein ergänzend.
 > **Seit Vorlage 4.0.0 (Stationen-Konzept Fassung 2, freigegeben 13.12.2026, Stufe 1):** Die Leiste kann aus den **Ordo-Arbeitsplätzen** gebaut
 > werden (Stationen aus allen Plugins in einem Arbeitsplatz), es gibt **Stationstypen** im Browser (`registerStationType`), **Startseiten**
@@ -950,6 +951,15 @@ Persönliche Kommunikation läuft über **Outlook** und **Starface**, geöffnet 
   Kompakte Knöpfe dürfen die Daten erst beim Klick laden (nicht eine Anfrage je Zeile) und öffnen dann selbst `mailto:`/`tel:`, aber mit
   `mailtoHref`/`telHref` und demselben Aussehen (`ldd-contact__button`, Icons `regular-envelope`, `regular-phone`); für Sonderfälle die Hilfen `mailtoHref`, `telHref`, `normalizePhone`, `fillTemplate` aus `ld-admin-design/contact`.
 - Voraussetzung am Arbeitsplatz: Outlook ist Standard-Mailprogramm, der Starface-Client ist für `tel:` registriert (Windows „Standard-Apps“).
+
+### 7.25 Textbausteine (ab 4.3)
+- **Versenden** (`ldd-contact`, 7.24): neuer Prop `templates` `[{ key, label, subject?, body }]` (vom Server fertig ersetzt). „Mail“ wird ein Knopf mit Menü
+  („Ohne Text“ zuerst, dann die Bausteine); `subject` des Bausteins überschreibt den Betreff; das Event `contact` trägt zusätzlich `template` (key).
+  Ist die mailto-Adresse mit Text länger als **1800 Zeichen**, öffnet Outlook ohne Text, der volle Text liegt in der Zwischenablage, dazu der Hinweis
+  „Text in der Zwischenablage, mit Strg+V einfügen“. Das ersetzt das stille Kürzen (Hilfe `mailtoPlan` in `contact.js`).
+- **Pflegen** (`ldd-token-editor`): Textfeld mit anklickbaren Platzhalter-Chips (`{salutation}`, `{orderNumber}` …), die an der Cursorposition einfügen, plus Vorschau
+  mit Beispielwerten. `v-model` und `:tokens="[{ key, label, example }]"`; speichern tut die Seite. Unbekannte Platzhalter bleiben in der Vorschau stehen.
+- **Kacheln** (7.22): Kacheltitel brechen auf bis zu zwei Zeilen um, der volle Titel steht zusätzlich als Tooltip.
 
 ## 8. CSS- und Code-Regeln
 

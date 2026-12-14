@@ -103,7 +103,7 @@ export default {
                             :class="{ 'is--warn': item.station.warn, 'is--empty': item.station.count === 0 }"
                             @click.prevent="openStation(section, item.station)"
                         >
-                            <span class="ldd-workspace-home__tile-head">
+                            <span class="ldd-workspace-home__tile-head" :title="item.label">
                                 <mt-icon :name="item.station.icon || 'regular-circle'" size="14px" />
                                 {{ item.label }}
                             </span>
@@ -127,7 +127,7 @@ export default {
                             :aria-busy="card.loading ? 'true' : null"
                             @click.prevent="openCard(section, item, card)"
                         >
-                            <span class="ldd-workspace-home__tile-head">
+                            <span class="ldd-workspace-home__tile-head" :title="card.label">
                                 <mt-icon v-if="card.icon" :name="card.icon" size="14px" />
                                 {{ card.label }}
                             </span>

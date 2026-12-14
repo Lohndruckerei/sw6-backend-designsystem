@@ -90,3 +90,25 @@ export function telHref(phone, country = '49') {
 export function fillTemplate(text, values = {}) {
     return String(text || '').replace(/\{(\w+)\}/g, (match, key) => (values[key] ?? ''));
 }
+
+/** Ab dieser Länge der vollständigen mailto-Adresse öffnet Outlook ohne Text, der Text liegt in der Zwischenablage (4.3). */
+export const MAILTO_CLIPBOARD_LIMIT = 1800;
+
+/**
+ * Plan für eine Mail mit Text (4.3): passt die vollständige Adresse unter die Grenze, ist `href` mit Text und `clipboard` null.
+ * Sonst ist `href` ohne Text und `clipboard` der volle Text (der Knopf kopiert ihn und weist darauf hin). Kein stilles Kürzen.
+ * @returns {{ href: string|null, clipboard: string|null }}
+ */
+export function mailtoPlan({ to, cc = null, bcc = null, subject = '', body = '' } = {}) {
+    const full = mailtoHref({ to, cc, bcc, subject, body });
+    if (!full || !body) {
+        return { href: full, clipboard: null };
+    }
+    const bare = mailtoHref({ to, cc, bcc, subject, body: '' });
+    const withText = bare + (bare.includes('?') ? '&' : '?') + `body=${enc(String(body).replace(/\r?\n/g, '\r\n'))}`;
+    if (withText.length <= MAILTO_CLIPBOARD_LIMIT) {
+        return { href: withText, clipboard: null };
+    }
+
+    return { href: bare, clipboard: String(body) };
+}
