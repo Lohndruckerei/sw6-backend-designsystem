@@ -67,7 +67,7 @@ export default {
                 {{ $tc('ldd-design.widget.error') }}
             </p>
             <template v-else>
-                <b class="ldd-widget__value">
+                <b v-if="loading || !isEmpty" class="ldd-widget__value">
                     {{ loading ? '…' : value }}<small v-if="unit" class="ldd-widget__unit">{{ unit }}</small>
                 </b>
                 <span v-if="compare" class="ldd-widget__text">{{ compare }}</span>
