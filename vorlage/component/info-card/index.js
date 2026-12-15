@@ -3,6 +3,7 @@ import { helpMixin } from '../../help';
 /**
  * Erklärkarte (DESIGN.md 7.9): Info-Banner oben in einem Bereich, schließbar. Seit 3.0: beim ersten Besuch offen,
  * danach eingeklappt als „? Erklärung“; „open“ im localStorage (`__KEY__.info.<name>`) hält sie offen, bis man sie schließt.
+ * Ab 4.4 `start-closed`: von Anfang an eingeklappt (Stationen im Arbeitsplatz-Rahmen, §11.10 „Hilfe immer eingeklappt“).
  *
  *   <ldd-info-card name="workspace-eingang" :title="…">Ein Satz, was hier passiert, mit Beispiel.</ldd-info-card>
  */
@@ -28,6 +29,8 @@ export default {
     props: {
         name: { type: String, required: true },
         title: { type: String, required: true },
+        /** 4.4 (§11.10): auch beim ersten Besuch eingeklappt („Erklärung anzeigen“); der Arbeitsplatz-Rahmen setzt das */
+        startClosed: { type: Boolean, default: false },
     },
 
     mixins: [helpMixin],
@@ -51,8 +54,8 @@ export default {
         try {
             // Erster Besuch: offen und sofort als gesehen merken, danach eingeklappt („? Erklärung“); „Erklärung anzeigen“ öffnet sie wieder.
             const stored = window.localStorage.getItem(this.storageKey);
-            this.open = stored === null || stored === 'open';
-            if (stored === null) {
+            this.open = stored === null ? !this.startClosed : stored === 'open';
+            if (stored === null && !this.startClosed) {
                 window.localStorage.setItem(this.storageKey, 'closed');
             }
         } catch {

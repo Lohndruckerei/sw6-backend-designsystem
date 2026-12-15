@@ -362,11 +362,15 @@ export default {
                     <h1 class="ldd-workspace-frame__heading">{{ heading }}</h1>
                     <slot name="heading-actions" />
                 </div>
+                <!-- 4.4 (§11.10): Stationsleiste direkt unter dem Kopf, links Filter/Suche, rechts Sonderfunktionen (ldd-station-bar) -->
+                <slot name="station-bar" />
+                <!-- 4.4: Erklärung eingeklappt („Erklärung anzeigen“), auch beim ersten Besuch; im Hilfemodus offen -->
                 <ldd-info-card
                     v-if="info"
                     :key="route + '.' + active"
                     :name="'workspace-' + active"
                     :title="heading || title"
+                    start-closed
                 >
                     {{ info }}
                 </ldd-info-card>
@@ -875,7 +879,7 @@ export default {
                 return {
                     key: `setup:${workspace.route}`,
                     stateKey: `setup.${workspace.route}`,
-                    title: this.$tc(workspace.title),
+                    title: this.$tc(workspace.setupTitle || workspace.title),
                     icon: workspace.icon,
                     count: null,
                     warn: false,
@@ -887,7 +891,7 @@ export default {
                 };
             });
             const source = this.registry?.navSource?.();
-            if (source?.setupRoute) {
+            if (source?.setupRoute && (this.registry?.stationSetupAllowed?.() ?? true)) {
                 setupItems.unshift({
                     key: 'setup:stations',
                     stateKey: 'setup.stations',

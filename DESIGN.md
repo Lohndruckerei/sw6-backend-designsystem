@@ -33,6 +33,10 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.4.0 (Korrekturen vor dem Neuaufbau, AD1–AD3, Konzept §11.10, Benutzer 14.12.2026):** gemeinsame Helfer `format.js` und `api.js`
+> (**7.26**, eine Erfolgsmeldung je Aktion), Bausteine `ldd-reason-modal` (**7.27**), `ldd-timeline` (**7.28**), `ldd-page`/`ldd-detail-page`/`ldd-entity-list`
+> (**7.29**) und das Muster **„Station“**: Stationsleiste `ldd-station-bar`, Aktionsleiste in fester Reihenfolge, Zusatzinfos eingeklappt `ldd-section`
+> (**7.30**, **7.31**). Dazu: Leiste ohne Einrichtung für Nicht-Einrichter (7.18), „Öffnen in …“ als ein Menü (7.15). Rein ergänzend; Umstellung **9f**.
 > **Seit Vorlage 4.3.0:** Textbausteine im Mail-Knopf, Zwischenablage statt Kürzen, `ldd-token-editor`, Kacheltitel zweizeilig (Abschnitt **7.25**); rein ergänzend.
 > **Seit Vorlage 4.1.0:** Hilfemodus (Abschnitt **7.21**, `ldd-help-hint`, `helpMixin`, `user_config` `ld.design.help`); rein ergänzend.
 > **Seit Vorlage 4.0.0 (Stationen-Konzept Fassung 2, freigegeben 13.12.2026, Stufe 1):** Die Leiste kann aus den **Ordo-Arbeitsplätzen** gebaut
@@ -57,7 +61,9 @@ ld-admin-design/
 └── vorlage/         index.js (Store, Mixins, Registrierung), marker.js (+ marker-ui.js, marker.scss,
                      nachgeladen), workspace.js, constants.js, design.scss, component/{design-switch,
                      status,chip,transport-chip,tabs,info-card,tile-board,picker,workplace-jump,workspace-frame,
-                     workspace-home,station-actions,order-path,help-hint,page-frame,contact}, help.js, contact.js, snippet/
+                     workspace-home,station-actions,order-path,help-hint,page-frame,contact,token-editor,
+                     reason-modal,timeline,page,detail-page,entity-list,station-bar,section,sections},
+                     help.js, contact.js, format.js, api.js, snippet/
 ```
 
 - **Ziel im Plugin:** `src/Resources/app/administration/src/ld-admin-design/` – generiert, jede
@@ -600,15 +606,17 @@ Umleiten-Dialog. Anders als `overview-label` legt er keinen wählbaren Eintrag a
 
 ### 7.15 Sprung in andere Arbeitsplätze `p-workplace-jump`
 Seit Vorlage 1.8.0 (Ü1, Absprache in `fragenkatalog/KOORDINATION-BEDIENUNG.md`). In der Kopfkarte einer Akte rechts
-(`p-header`, Bereich actions) Links „In Ordo öffnen“, „In Proba öffnen“, „In Opus öffnen“, „In Versand öffnen“ für
-denselben Auftrag:
+(`p-header`, Bereich actions, bzw. Slot `heading-actions` des Rahmens) **ein Knopf „Öffnen in …“ mit Menü** (seit 4.4, Korrektur AD3; vorher
+vier Knöpfe nebeneinander) mit „Ordo“, „Proba“, „Opus“, „Versand“ für denselben Auftrag. Gibt es nur ein Ziel, steht direkt der Link „In … öffnen“;
+`inline` zeigt die alte Reihe (nur wo Platz und Anlass ist). Der Knopf steht immer an derselben Stelle: rechts neben der Überschrift der Akte.
 
 ```html
 <p-workplace-jump :order-id="order.id" :order-number="order.orderNumber"
     :line-item-id="lineItem?.id" :position-number="lineItem?.position" />
 ```
 - Es erscheinen nur Arbeitsplätze, deren Modul registriert ist (Plugin installiert und aktiv) und deren Einsprung
-  in `WORKPLACES` (`constants.js`) eingetragen ist, nie der eigene. Fehlen die Angaben für ein Ziel (z. B. Opus ohne
+  in `WORKPLACES` (`constants.js`) eingetragen ist, nie der eigene (seit 4.4 erkannt am Modul der offenen Seite; `exclude="ordo"` erzwingt es,
+  z. B. in einer gerahmten Shopware-Seite). Fehlen die Angaben für ein Ziel (z. B. Opus ohne
   Bestellnummer), entfällt dessen Knopf; ohne Ziel zeigt der Baustein nichts.
 - Lose Kopplung: nur Admin-Adressen, je Arbeitsplatz ein eigenes Ziel (Tabelle). Ist der Treffer eindeutig, öffnet das
   Ziel die Akte, bei mehreren die gefilterte Liste, ohne Treffer einen leeren Zustand mit „Zur Liste“. Wertet ein Ziel
@@ -633,6 +641,11 @@ der Benutzer. Das Wort allein „Freigegeben“ nicht mehr verwenden, weil unkla
 | Kunde hat die Druckdaten freigegeben | „Vom Kunden freigegeben“ | “Approved by customer” | Proba „Kunde hat freigegeben“ |
 | Auftrag darf in die Produktion | „Für Produktion frei“ | “Released for production” | Ordo „Freigegeben“ |
 | Kunde muss neue Daten liefern | „Neue Daten nötig“ | “New files needed” | Ordo „Daten fehlerhaft“ |
+| Akte desselben Auftrags in einem anderen Arbeitsplatz (4.4) | „Öffnen in …“ (Menü), Eintrag „Ordo“, „Proba“, „Opus“, „Versand“ | “Open in …” | vier Knöpfe „In … öffnen“ |
+| Termin, an dem ein Eintrag wiederkommt (4.4) | „Wiedervorlage“ | “Follow-up” | – |
+| Etwas stimmt nicht, melden und anhalten mit Grund (4.4) | „Problem melden“ | “Report problem” | Opus „Abweichung melden“ („Anhalten“ bleibt die Seltenaktion ohne Meldung) |
+| Eintrag an eine frühere Station (4.4) | „Zurück“ | “Back” | – |
+| Ziel ändern (andere Station) (4.4) | „Umleiten“ | “Reroute” | „Weiterleiten…“ (Leitstand), „Ändern“ (Akte) |
 
 ### 7.17 Einschub eines anderen Plugins in die Akte (Slot `side`)
 Ein Plugin kann in der Akte eines anderen Plugins eine Seitenleiste zeigen, ohne es zu kennen. Beispiel: Ordo liefert die
@@ -667,6 +680,10 @@ Entwurf des Benutzers vom 12.12.2026. Der Rahmen `ldd-workspace-frame` teilt den
   (Proba Eingang/Prüfung/Ausgang/Freigabe/Archiv, Ordo Chef/Kundenservice, Versand Zu versenden/Abholung/Heute versendet) und die
   Opus-Stationen sind solche Einträge. Hinter dem Arbeitsplatznamen steht die Summe (oder `count`).
 - **Einrichtung und Kennzahlen** (`setup: true`) stehen als eingeklappter letzter Eintrag „Einrichtung“ des Arbeitsplatzes.
+  **Seit 4.4 (Korrektur AD3) nur für Einrichter:** sichtbar mit `setupPrivilege` des Arbeitsplatzes (sonst `editPrivilege`; einzelne Einträge mit
+  `privilege`). Wer einen Arbeitsplatz nur ansieht oder nur bearbeitet, aber nicht einrichtet, sieht keine Einrichtung mehr; die Arbeitsleiste zeigt
+  dann nur Arbeitsplätze und Stationen. Unter „Einrichtung“ steht der Plugin-Name aus `setupTitle` („Opus“), nicht der Name des früheren
+  Plugin-Arbeitsplatzes („Opus · Produktion“). Für Ordos Stationen-Einrichtung gilt `registerStationNav({ setupPrivilege })`. Administratoren sehen alles.
 - **Schmales Fenster (Entscheidung B a):** unter 1000 px (oder per Knopf unten) klappt die Leiste auf Symbole mit Zahlen zusammen,
   die Zähler bleiben sichtbar; offen zeigt nur der aktive Arbeitsplatz seine Einträge. Unter 700 px ist sie ein Menü hinter dem Knopf links in der Kopfleiste.
 - **Benutzermenü unten:** Avatar und Name öffnen: Darstellung (Hell/Dunkel/System, wirkt sofort in der ganzen Administration, 7.19), „In eigenem Fenster öffnen“, „Zurück zur
@@ -807,6 +824,22 @@ Stationstyp (`actions(station, context)`).
         <!-- oder: <ldd-station-actions :station="lddWorkspace.station" :context="{ positionId }" /> -->
     </template>
 </ldd-workspace-frame>
+```
+
+**Ab 4.4 (Korrektur AD3, §11.10): feste Reihenfolge und gemeinsame Knöpfe.** Die Leiste ordnet selbst, die Reihenfolge im Array zählt nicht mehr:
+**Hauptschritt** (primär; `main: true`, sonst `forward`, sonst `specific`) · **Zurück** · **Problem melden** · **Wiedervorlage** (`followup`, Dialog mit
+tippbarem Datum und Text, Ereignis `{ key: 'followup', reason, date }`) · **Kontakt** (`contact`, Mail/Anrufen über `ldd-contact`, Props in
+`action.contact`; bleibt auch bei „Nur ansehen“) · Fachaktionen · Seltenes (Anhalten/Fortsetzen, Umleiten, Verschieben, Überspringen). Nur der
+Hauptschritt ist primär. `compact` ist die Form für **Listenzeilen und Karten**: Hauptschritt mit Text, die anderen als Icon mit Tooltip, Seltenes im
+Menü „Mehr“ (⋯), Grund im Dialog (`ldd-reason-modal`). Fehlt ein Knopf (Server erlaubt ihn nicht), rücken die anderen auf; die Reihenfolge bleibt.
+Jede Station und jede Akte nutzt **diese** Leiste: in der Akte im Slot `station-actions`, in Listen kompakt rechts in der Zeile. Eigene Knopfreihen für
+Weiterleiten, Zurück, Problem melden, Wiedervorlage oder Mail/Anrufen baut kein Plugin mehr.
+```html
+<ldd-station-actions compact :actions="[
+    { key: 'specific', label: 'Melden', main: true, icon: 'regular-truck' },
+    { key: 'back' }, { key: 'problem' }, { key: 'followup' },
+    { key: 'contact', contact: { email, phone, name, subject: 'Bestellung ' + number } },
+]" @action="run" />
 ```
 
 **Auftragsweg `ldd-order-path` (ab 4.0, Inhalt ab Stufe 2).** Leiste der Stationen einer Position: erledigt ✓ (`done`), aktuell ● (`current`,
@@ -961,6 +994,141 @@ Persönliche Kommunikation läuft über **Outlook** und **Starface**, geöffnet 
   mit Beispielwerten. `v-model` und `:tokens="[{ key, label, example }]"`; speichern tut die Seite. Unbekannte Platzhalter bleiben in der Vorschau stehen.
 - **Kacheln** (7.22): Kacheltitel brechen auf bis zu zwei Zeilen um, der volle Titel steht zusätzlich als Tooltip.
 
+### 7.26 Helfer `format.js` und `api.js`, Meldungen (ab 4.4, Korrektur AD1)
+Geld-, Datums- und API-Helfer gab es 6–10-mal in den Plugins, teils mit festem `'de-DE'` und ohne Zeitzone (Code-Prüfung 14.12., 1.3/1.6). Jetzt gilt:
+**nur die Helfer der Vorlage**, keine eigenen Kopien.
+```js
+import { formatMoney, formatNumber, formatPercent, formatSize, formatDuration, formatDate, formatTime, formatDateTime,
+    formatSince, localDay, isToday, daysFromToday, timeZone } from '../../ld-admin-design/format';
+import { apiClient, authHeaders, apiError, apiErrorText, notifyApiError, notifySuccess, notifyError } from '../../ld-admin-design/api';
+```
+| Helfer | Ergebnis | Regel |
+|---|---|---|
+| `formatMoney(1234.5)` | „1.234,50 €“ | Sprache des Benutzers, Systemwährung (`{ currency }` überschreibt) |
+| `formatNumber(12345.6)`, `formatPercent(12.5)`, `formatSize(1536000)`, `formatDuration(8100)` | „12.345,6“, „12,5 %“, „1,5 MB“, „2 h 15 min“ | Dauer in **Sekunden** wie die Kacheln (7.23) |
+| `formatDate(v)`, `formatDate(v, { weekday: true })`, `formatTime(v)`, `formatDateTime(v)`, `formatDateTime(v, { short: true })` | „15.12.2026“, „Di., 15.12.2026“, „14:05“, „15.12.2026, 14:05“, heute „14:05“ sonst „15.12. 14:05“ | Zeitzone des Benutzers |
+| `localDay(v)`, `isToday(v)`, `daysFromToday(v)` | „2026-12-15“, true, -3 | Kalendertag in der Zeitzone des Benutzers |
+| `formatSince(v, this.$tc)` | „vor 5 min“ | Snippets der Vorlage |
+
+- **Zeitzone:** die des Benutzers (`currentUser.timeZone`); leer oder **UTC gilt als Europe/Berlin** (Testbenutzer standen auf UTC, Anzeige eine Stunde
+  zu früh). Zeitpunkte vom Server sind UTC und werden umgerechnet. **Kalendertage** (`'2026-12-15'`: Liefertermin, Fälligkeit) werden nie umgerechnet.
+  Am Server speichert jedes Plugin UTC und rechnet Fristen in Europe/Berlin (je Plugin ein Zeit-Helfer, Code-Prüfung 1.6/4.1).
+- **Sprache:** immer `session.currentLocale`, nie fest `'de-DE'`. Leere Werte ergeben „–“.
+- **API:** `apiClient('/_action/ld-proba').get|post|patch|put|delete(path, body?, options?)` liefert `data`; Header aus `authHeaders()` (Token, JSON,
+  `sw-language-id` = **Sprache der Oberfläche**, damit Server-Texte in der Sprache des Benutzers kommen). Für Shopware-Repositories weiter
+  `repositoryFactory`. `apiError(error)` → `{ status, code, detail, meta }` (auch Netzfehler: status 0). `apiErrorText(error, fallback)` → Text für den
+  Benutzer (403: „Keine Berechtigung …“, offline: „Keine Verbindung …“). `notifyApiError(error, fallback)` meldet ihn und gibt `apiError` zurück.
+- **Meldungen (Korrektur AD3, „Erfolgsmeldung dreifach“):** **Eine Erfolgsmeldung je Aktion**, und zwar von der Komponente, die die Aktion auslöst
+  (Knopf, Dialog-Aufrufer). Dienste (`*-api.js`), Dialoge (`ldd-reason-modal` schließt nicht selbst) und Listen nach dem Neuladen melden **keinen** Erfolg.
+  Fehler meldet, wer den Fehler fängt, einmal. Zusätzlich verwirft die Vorlage (`installNotifyOnce`, einmal für alle Plugins) eine Einblendung, wenn
+  dieselbe Art mit demselben Titel und Text innerhalb von 4 s schon erschien. Das ist ein Sicherheitsnetz, kein Ersatz für die Regel.
+
+### 7.27 Dialog mit Grund `ldd-reason-modal` (ab 4.4, Korrektur AD2)
+Für jede Aktion, die einen **Grund** braucht (Zurück, Problem melden, Anhalten, Umleiten, Stornieren, Notiz; Konzept §11.4 „Weg verlassen mit Grund“).
+Ersetzt die gleich gebauten Dialoge in Ordo, Opus und Proba.
+```html
+<ldd-reason-modal v-if="ask" :title="$tc('…backTitle')" :text="$tc('…backText')" :confirm-label="$tc('ldd-design.stationActions.back')"
+    :presets="[{ value: 'bleed', label: 'Beschnitt fehlt' }]" :busy="saving" :error="error"
+    @confirm="({ reason, preset }) => back(reason)" @close="ask = false">
+    <mt-select v-model="target" … />   <!-- Zusatzfelder im Slot -->
+</ldd-reason-modal>
+```
+- Feld „Grund (Pflicht)“ mit Hilfetext; ohne Text (Leerzeichen zählen nicht) bleibt der Knopf gesperrt. `required: false` für Notizen, `min-length`,
+  `maxlength` (1000), `variant: 'critical'` für Stornieren. `presets` = Schnellauswahl als Filterchips, füllt das Feld (Text änderbar).
+- Strg+Enter bestätigt. Der Dialog schließt **nicht** selbst: Das Plugin schließt ihn nach Erfolg (eine Meldung, 7.26) und zeigt Server-Fehler in
+  `error` (bleibt im Dialog). `can-confirm` sperrt zusätzlich, z. B. solange im Slot kein Ziel gewählt ist.
+
+### 7.28 Protokoll `ldd-timeline` (ab 4.4, Korrektur AD2)
+Zeitleiste für Protokolle (Akte, Änderungen an Stationen und Regeln). Laden und Übersetzen bleiben im Plugin.
+```html
+<ldd-timeline :entries="[{ at, who, text, reason?, detail?, icon?, state?, to? }]" :loading="loading" :error="error" :limit="5" group-by-day />
+```
+- Neueste zuerst, Zeit in der Zeitzone des Benutzers (heute nur Uhrzeit). `text` = was geschah, `reason` als Zitat, `detail` klein (z. B. „Priorität: 0 → 10“),
+  `state` färbt den Punkt (immer mit Text), `to` verlinkt. `limit` zeigt die ersten n und „Alle n Einträge anzeigen“.
+- In der Akte steht das Protokoll im eingeklappten Abschnitt „Protokoll“ (7.31), nicht offen.
+
+### 7.29 Seiten- und Listenrahmen `ldd-page`, `ldd-detail-page`, `ldd-entity-list` (ab 4.4, Korrektur AD2)
+Für **Einrichtungs- und Verwaltungsseiten** in der Shopware-Administration (nicht für Arbeitsplätze, dort `ldd-workspace-frame`). Aus Mensuras
+`lm-page`/`lm-detail-page`/`lm-entity-list`, die Vectura fast gleich nachgebaut hat.
+- **`ldd-page`**: Smart-Bar mit Titel und Anzahl, „Markieren“, Slot `actions`, `search-bar`, Reiter aus `tabs` (`[{ name, label, icon, route?|to? }]`,
+  mit Ziel springt der Reiter, sonst `@select`). Inhalt mit 24 px Rand für Kopfkarte und Reiter.
+- **`ldd-detail-page`**: Smart-Bar mit Abbrechen/Speichern (`v-model:save-success`), Sprachwechsler (`language-switch` false für Entitäten ohne
+  Übersetzung), Kopfkarte (7.5) mit Slots `header-meta`, `header-chips`, `header-stats`, `header-actions` (z. B. `ldd-workplace-jump`), Reiter, Slot mit
+  `active`. Neue Datensätze in der Systemsprache. Tastenkürzel Strg+S legt die Seite selbst fest.
+- **`ldd-entity-list`**: Erklärkarte, Filterchips mit Zahlen (`filters: [{ name, label, filters: () => [Criteria…] }]`, der erste ist „Alle“), Liste mit
+  Namensspalte (Icon-Kachel, Link, `subline-of`), Status (`status-of`), Aktionsmenü (Bearbeiten bzw. „Ansehen“ ohne Recht, `item-actions`, Kopieren mit
+  `cloneable`, Löschen mit Nachfrage), leere Zustände (Suche, Filter, noch keine; Slot `empty-actions` z. B. für Einrichtungsschritte). Rechte über
+  `privilege-prefix` (`.creator`/`.editor`/`.deleter`) oder `privileges`. Texte des Plugins unter `snippet` (placeholderSearch, buttonAdd, emptyTitle,
+  emptySubline, confirmDelete, deleteError, info.title, info.text); fehlende kommen allgemein aus der Vorlage.
+
+### 7.30 Aufbau einer Station: Kopf, Stationsleiste, Arbeitsfeld, Zusatzinfos (ab 4.4, Korrektur AD3, Konzept §11.10)
+Benutzer 14.12.2026: Jeder Arbeitsplatz sieht **nur das Nötige**, der Rest ist eingeklappt; **dieselbe Linie und dieselben Begriffe** an jeder Station;
+**stationsspezifische Funktionen immer an derselben Stelle**. Jede Station und jede Akte ist deshalb gleich aufgebaut:
+```
+┌ Kopf (Rahmen): Pfad Arbeitsplatz › Station · Glocke · später Datum/Uhrzeit/Datenschluss (§11.12) ───────────────┐
+│ Überschrift = Name der Station aus der Leiste (keine doppelte Überschrift)            [Öffnen in … ▾] (nur Akte) │
+├ Stationsleiste ldd-station-bar (eine Zeile, direkt unter der Überschrift) ─────────────────────────────────────────┤
+│  links: [Filter (2 aktiv) ▾] Zurücksetzen [Suchen oder scannen …]      rechts: [Sonderfunktion] [Sonderfunktion] [Werkzeuge ▾] │
+├ „? Erklärung anzeigen“ (eingeklappt) ──────────────────────────────────────────────────────────────────────────────┤
+├ Arbeitsfeld: Liste bzw. Akte, nur die Felder, die die Station braucht ────────────────────────────────────────────┤
+│  Eintrag: Nummer · Kunde · Termin · Stand          Aktionsleiste ldd-station-actions (kompakt bzw. in der Akte):    │
+│                                                    [Hauptschritt ●] [Zurück] [Problem] [Wiedervorlage] [Mail][Anrufen] [⋯] │
+├ Weitere Angaben (ldd-sections, eingeklappt, feste Reihenfolge) ────────────────────────────────────────────────────┤
+│  ▸ Auftrag & Positionen  ▸ Zahlung  ▸ Versand  ▸ Rechnung  ▸ Notizen  ▸ (eigene)  ▸ Protokoll  ▸ Hilfe              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+**Stationsleiste `ldd-station-bar`** im Slot `station-bar` des Rahmens (steht unter der Überschrift, vor der Erklärung):
+```html
+<template #station-bar>
+    <ldd-station-bar name="proba-eingang" :active-filters="2" filter-summary="Datencheck: Fehler · Zahlung: offen"
+        :tools="[{ key: 'check', label: 'Datencheck', icon: 'regular-search' }, { key: 'tools', label: 'Prüfwerkzeuge', icon: 'regular-tools' }]"
+        @tool="onTool" @reset-filters="resetFilters">
+        <template #search>…ein Suchfeld…</template>
+        <template #filters>…Filterchips, Auswahlfelder (eingeklappt)…</template>
+    </ldd-station-bar>
+</template>
+```
+- **Links Filter und Suche.** Filter stehen **eingeklappt** hinter „Filter“; die Zahl zeigt, wie viele aktiv sind, „Zurücksetzen“ steht daneben, und
+  `filter-summary` nennt sie zugeklappt. So wirkt kein Filter verdeckt (Befund 6). Offen/zu merkt sich der Browser je `name`. Vorfilter wie „Heute fällig“
+  sind Filter wie alle anderen (zählen in `active-filters`), keine eigene Knopfzeile. Reiter mit Zahl (Pecunia) bleiben Leisteneinträge, nicht Filter.
+- **Rechts die Sonderfunktionen der Station** (`tools`, erste zwei als Knöpfe, weitere im Menü „Werkzeuge“; Slot `tools` z. B. für die Maschinenwahl
+  mit `ldd-picker`). `edit: true` blendet ein Werkzeug bei „Nur ansehen“ aus. Belegung (Vorschlag d, Bedienungsprüfung 14.12.):
+
+  | Plugin | Sonderfunktionen rechts |
+  |---|---|
+  | Proba | Prüfwerkzeuge, Datencheck |
+  | Opus | Maschine (ldd-picker im Slot), Sammelform/Charge |
+  | Vectura | Paketdienst, Etikett drucken, Teillieferung |
+  | Pecunia | DATEV-Export, OP-Liste, Mahnlauf |
+  | Ordo | Lieferantenbestellung, Kacheln anpassen (Startseite) |
+- Was nur für **einen** Eintrag gilt (Prüfliste, Teilmenge), steht nicht in der Stationsleiste, sondern im Dialog des Hauptschritts.
+- **Gemeinsame Knöpfe** stehen getrennt davon an ihrem festen Platz am Eintrag (Aktionsleiste, 7.20): nie in der Stationsleiste.
+- **Überschrift** = Name der Station aus der Leiste (Prop `heading` des Rahmens), einmal. Kein eigener Kopf im Plugin (z. B. „Maschine wählen“ als
+  Titel): die Maschine ist ein Werkzeug der Stationsleiste.
+- **Erklärung:** der Rahmen zeigt `info` seit 4.4 eingeklappt („Erklärung anzeigen“), auch beim ersten Besuch; im Hilfemodus offen (7.21). Lange
+  Erklärtexte in der Seite (z. B. „Sammelversand“, „Wie das Mahnwesen arbeitet“) gehören in `ldd-section kind="help"` oder `ldd-help-hint`.
+- **Begriffe:** Knöpfe und Überschriften nach 7.16; die gemeinsamen Knöpfe heißen überall gleich (Texte aus der Vorlage).
+
+### 7.31 Zusatzinfos eingeklappt `ldd-section` (ab 4.4, Korrektur AD3)
+Was die Station nicht braucht, steht **unten**, **eingeklappt**, in **fester Reihenfolge**: Auftrag & Positionen · Zahlung · Versand · Rechnung · Notizen ·
+eigene Abschnitte · Protokoll · Hilfe (`SECTION_KINDS` in `constants.js`; Titel und Icon kommen über `kind` aus der Vorlage).
+```html
+<ldd-sections>
+    <ldd-section kind="order" name="vectura-korb" :summary="itemsShort">…</ldd-section>
+    <ldd-section kind="payment" name="vectura-korb" summary="Bezahlt · 1 Nachberechnung">…</ldd-section>
+    <ldd-section kind="shipping" name="vectura-korb" default-open>…</ldd-section>      <!-- die Station darf EINEN Abschnitt offen vorgeben -->
+    <ldd-section kind="log" name="vectura-korb" :count="log.length"><ldd-timeline :entries="log" :limit="5" /></ldd-section>
+</ldd-sections>
+```
+- Zugeklappt zeigt der Kopf Titel, Zahl (`count`) und eine Zeile `summary`, damit man ohne Öffnen sieht, ob sich ein Blick lohnt. `state` warn/err
+  setzt einen farbigen Rand links (immer mit Wort in `summary`).
+- **Offen vorgeben** darf die Station genau einen Abschnitt (`default-open`; Logistik: Versand, Buchhaltung: Zahlung). Danach gilt die Wahl des
+  Benutzers (Browser, je `name` und `kind`). Inhalt wird erst beim ersten Öffnen gebaut (`lazy`): Ladeaufrufe laufen dann erst.
+- Fremdbereiche (z. B. Ordo-Seitenpanel in Vectura/Opus, 7.17) folgen derselben Regel: Kopf mit Mail/Anrufen und Aktionsleiste offen, „Zahlung“,
+  „Nachberechnungen“, „Rechnung“, „Notizen“, „Letzte Einträge“ als `ldd-section` eingeklappt; die Wegleiste (`ldd-order-path`) nur zur offenen Position.
+- `ldd-sections` setzt die Überschrift „Weitere Angaben“ (`plain` ohne). Kein Abschnitt ohne Inhalt: leere Bereiche (keine Reklamationen, keine
+  Lieferantenpositionen) entfallen ganz, statt offen „Keine …“ zu zeigen.
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
@@ -1040,6 +1208,22 @@ keine Nutzung von `p-toolbar`, `p-tiles`, `p-tile` (für Übersichten `p-tile-bo
 3. Wer eine eigene Akte hat: Knopf „Neues Fenster“ über das Benutzermenü des Rahmens oder `openFileWindow(to)`.
 4. Plugins mit Kennzahlen für Startseiten: `registerHomeTile(…)` (7.23). Mail- und Telefon-Links durch `ldd-contact` ersetzen (7.24).
 5. Im Shop prüfen: Prüfliste aus 7.22, Kacheln anpassen (an/ab, verschieben, Vorgabe), Mail/Anrufen mit und ohne Angaben, Dunkelmodus.
+
+## 9f. Umstellung eines Plugins auf 4.4.0 (Korrekturen vor dem Neuaufbau)
+Rein ergänzend: Nach dem Sync (Umgebung LD-DEV, `./sync.sh all --build`) läuft jedes Plugin unverändert. Sofort wirksam ohne Plugin-Änderung sind:
+„Öffnen in …“ als Menü (7.15), Einrichtung nur für Einrichter in der Leiste (7.18; **wer Einrichtung zeigen will, setzt `setupPrivilege`**), Erklärung
+im Rahmen eingeklappt, gleiche Meldungen nur einmal (7.26), feste Reihenfolge der Aktionsleiste (7.20). Danach stellt jede Plugin-Sitzung um
+(Übergabeliste je Plugin: `fragenkatalog/UEBERGABE-ADMIN-DESIGN-4.4.md`):
+1. **Helfer (7.26):** eigene Geld-, Datums-, Header- und Fehlertext-Funktionen löschen und `format.js`/`api.js` importieren; kein festes `'de-DE'`.
+   Eigene Erfolgsmeldungen in Diensten und nach dem Neuladen entfernen (eine Meldung je Aktion).
+2. **Bausteine (7.27–7.29):** eigene Grund-Dialoge auf `ldd-reason-modal`, Protokolle auf `ldd-timeline`, Seiten- und Listenrahmen auf `ldd-page`,
+   `ldd-detail-page`, `ldd-entity-list` (Mensura, Vectura).
+3. **Station (7.30):** Filter, Suche und Sonderfunktionen in `ldd-station-bar` (Slot `station-bar`); eigene Köpfe und Knopfzeilen entfernen;
+   Überschrift = Stationsname; gemeinsame Knöpfe nur über `ldd-station-actions` (Akte: Slot `station-actions`, Liste: `compact`).
+4. **Zusatzinfos (7.31):** alles, was die Station nicht braucht, in `ldd-section` unten, eingeklappt, feste Reihenfolge; leere Bereiche weglassen.
+5. **Leiste (7.18):** `setupPrivilege` und `setupTitle` in `registerWorkspace` setzen; Ordo `setupPrivilege` in `registerStationNav`.
+6. Im Shop prüfen (je Rolle mit `docker/browser -u test-…`): keine Einrichtung in der Arbeitsleiste ohne Recht, Stationsleiste an jeder Station an
+   derselben Stelle, Aktionsleiste in gleicher Reihenfolge, Zusatzinfos zu, eine Erfolgsmeldung je Aktion, Zeiten in Europe/Berlin, Dunkelmodus.
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 
