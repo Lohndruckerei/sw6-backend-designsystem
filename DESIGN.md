@@ -1183,14 +1183,17 @@ Benutzer 14.12.2026 (W1 b): Jeder baut seine Startseite aus Widgets einer Biblio
 um Größe und Einstellungen), **Admin-Design** nur diese Bausteine (reine Anzeige, speichern nichts).
 
 **Datenformen** (abgestimmt mit Ordo `contract/widgets`, 15.12.2026)
-- **Widget** (Ordo `GET /_action/ld-ordo/widgets?workspaceId=` → `{ workspaceId, custom, editable, items: [Widget] }`): `{ id, key, plugin, area,
+- **Widget** (Ordo `GET /_action/ld-ordo/widgets?workspaceId=` → `{ workspaceId, custom, template, mayTemplate, generatedAt, items: [Widget] }`): `{ id, key, plugin, area,
   label, description?, icon?, size: 'S'|'M'|'L', sizes: [], required? (nur `ordo.now` „Jetzt zu tun“), kind? ('tile'|'clock'|'countdown'|'holidays'|
   'note'|'weather'|'station'), settings: { period?, stationId?, mine?, text? }, settingsSchema?: [{ name, type: 'period'|'station'|'mine'|'select'|
   'bool'|'text', label?, options?: [{ value, label }], default? }], to?, data: Kachel (7.23) oder null }`. Größen groß oder klein geschrieben.
-- **Katalog** (Ordo `GET /widgets/catalog`): `{ areas: [{ key, label }], widgets: [Widget ohne id, settings, data] }`. Bereiche ohne `areas` aus der
-  Vorlage (feste Reihenfolge): `all` Für alle · `service` Kundenservice · `prepress` Datenprüfung · `production` Produktion · `logistics` Logistik ·
-  `accounting` Buchhaltung · `chef` Chef · `general` Allgemein. Texte dürfen Snippet-Schlüssel sein.
-- **Speichern** macht Ordo (`PUT/DELETE /widgets/layout` je Benutzer, `/widgets/template` je Arbeitsplatz); die Seite baut Ordo selbst
+- **Katalog** (Ordo `GET /widgets/catalog`): `{ areas: [{ key, label }], widgets: [Widget ohne id, settings, data] }`. Ordo liefert die Bereiche
+  mit Namen und Reihenfolge (`general`, `service`, `artwork`, `production`, `logistics`, `accounting`, `chef`). Ohne `areas` nimmt die Vorlage
+  dieselben Schlüssel (dazu `all` Für alle) mit eigenen Texten. Texte (auch `label` im `settingsSchema`) dürfen Snippet-Schlüssel sein.
+- **Einstellung `station`:** Ordo gibt die `options` fertig mit (genau eine Station je Stations-Widget, kein „Alle Stationen“); nur ohne `options`
+  baut der Baustein die Auswahl aus der Leiste, dann mit „Alle Stationen“.
+- **Speichern** macht Ordo (`POST /widgets/layout` je Benutzer bzw. `POST /widgets/template` je Arbeitsplatz, Zurücksetzen mit `DELETE`; Vertrag
+  Ordo admin-api.md 5.20); die Seite baut Ordo selbst
   (`lo-widget-home` über `workspaceHomeRoutes({ component })`) im `ldd-workspace-frame`.
 
 **Größen**

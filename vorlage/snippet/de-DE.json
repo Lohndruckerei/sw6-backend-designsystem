@@ -271,13 +271,13 @@
             "allStations": "Alle Stationen",
             "area": {
                 "all": "Für alle",
+                "general": "Allgemein",
                 "service": "Kundenservice",
-                "prepress": "Datenprüfung",
+                "artwork": "Datenprüfung",
                 "production": "Produktion",
                 "logistics": "Logistik",
                 "accounting": "Buchhaltung",
-                "chef": "Chef",
-                "general": "Allgemein"
+                "chef": "Chef"
             },
             "period": {
                 "today": "Heute",

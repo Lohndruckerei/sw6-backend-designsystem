@@ -271,13 +271,13 @@
             "allStations": "All stations",
             "area": {
                 "all": "For everyone",
+                "general": "General",
                 "service": "Customer service",
-                "prepress": "Prepress",
+                "artwork": "Prepress",
                 "production": "Production",
                 "logistics": "Logistics",
                 "accounting": "Accounting",
-                "chef": "Management",
-                "general": "General"
+                "chef": "Management"
             },
             "period": {
                 "today": "Today",

@@ -11,7 +11,7 @@ import { EMPTY, formatDuration, formatMoney, formatNumber, formatPercent } from 
 export const WIDGET_SIZES = ['s', 'm', 'l'];
 
 /** Bereiche in fester Reihenfolge (Konzept §11.11); Texte unter ldd-design.widget.area.<key>. */
-export const WIDGET_AREAS = ['all', 'service', 'prepress', 'production', 'logistics', 'accounting', 'chef', 'general'];
+export const WIDGET_AREAS = ['all', 'general', 'service', 'artwork', 'production', 'logistics', 'accounting', 'chef'];
 
 /** Zeiträume der Einstellung `period`. */
 export const WIDGET_PERIODS = ['today', 'week', 'month'];
