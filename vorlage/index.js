@@ -1,5 +1,5 @@
 /**
- * Lohndruckerei Admin-Design 4.5 (Richtung B · Druckbogen) für __PLUGIN__.
+ * Lohndruckerei Admin-Design 4.6 (Richtung B · Druckbogen) für __PLUGIN__.
  *
  * Gemeinsames Präfix `ldd-` für alle Plugins: Der erste geladene Stand richtet Stile, Snippets, Mixins und Bausteine
  * einmal für alle ein (window.ldAdminDesign, Versionsprüfung); jedes Plugin bringt trotzdem seine Kopie mit und
@@ -11,6 +11,8 @@
  * ldd-station-actions, ldd-order-path (Stationen: registerStationType, registerStationNav, workspaceHomeRoutes); ab 4.2 ldd-page-frame
  * (Shopware-Seite im Rahmen, registerFramedPage), ldd-contact (Mail/Anrufen) und Kacheln (registerHomeTile); ab 4.3 ldd-token-editor; ab 4.4
  * ldd-reason-modal, ldd-timeline, ldd-page, ldd-detail-page, ldd-entity-list, ldd-station-bar, ldd-section(s) und die Helfer format.js und api.js; ab 4.5 sandbox-band.js (registerSandboxBand: ein gelbes Band je Seite);
+ * ab 4.6 ldd-workspace-clock (Kopf: Datum, KW, Uhrzeit, Datenschluss, Kalender; clock.js) und die Widget-Bausteine ldd-widget,
+ * ldd-widget-grid, ldd-widget-catalog, ldd-widget-settings (widget.js);
  * Klassen siehe design.scss und DESIGN.md.
  */
 import designCss from './design.scss?inline';
@@ -144,7 +146,8 @@ if (loaded && !replace) {
         ['ldd-design-switch', 'ldd-status', 'ldd-chip', 'ldd-transport-chip', 'ldd-tabs', 'ldd-info-card', 'ldd-tile-board',
             'ldd-picker', 'ldd-workplace-jump', 'ldd-workspace-frame', 'ldd-workspace-home', 'ldd-station-actions', 'ldd-order-path', 'ldd-help-hint',
             'ldd-page-frame', 'ldd-contact', 'ldd-token-editor', 'ldd-reason-modal', 'ldd-timeline', 'ldd-page', 'ldd-detail-page',
-            'ldd-entity-list', 'ldd-station-bar', 'ldd-section', 'ldd-sections'].forEach((name) => registry?.delete(name));
+            'ldd-entity-list', 'ldd-station-bar', 'ldd-section', 'ldd-sections', 'ldd-workspace-clock', 'ldd-widget', 'ldd-widget-grid',
+            'ldd-widget-catalog', 'ldd-widget-settings'].forEach((name) => registry?.delete(name));
         document.getElementById('ld-admin-design-styles')?.remove();
         console.info(`ld-admin-design: ${loaded.version} (${loaded.plugin}) ersetzt durch ${VERSION} (__PLUGIN__).`);
     }
@@ -217,4 +220,10 @@ if (loaded && !replace) {
     Shopware.Component.register('ldd-station-bar', () => import('./component/station-bar'));
     Shopware.Component.register('ldd-section', () => import('./component/section'));
     Shopware.Component.register('ldd-sections', () => import('./component/sections'));
+    // 4.6 (DESIGN.md 7.33, 7.34): Kopf mit Uhrzeit, Datenschluss und Kalender; Widget-Bausteine der Startseite
+    Shopware.Component.register('ldd-workspace-clock', () => import('./component/workspace-clock'));
+    Shopware.Component.register('ldd-widget', () => import('./component/widget'));
+    Shopware.Component.register('ldd-widget-grid', () => import('./component/widget-grid'));
+    Shopware.Component.register('ldd-widget-catalog', () => import('./component/widget-catalog'));
+    Shopware.Component.register('ldd-widget-settings', () => import('./component/widget-settings'));
 }

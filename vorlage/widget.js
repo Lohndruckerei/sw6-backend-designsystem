@@ -1,0 +1,54 @@
+import { EMPTY, formatDuration, formatMoney, formatNumber, formatPercent } from './format';
+
+/**
+ * Gemeinsames der Widget-Bausteine (ab 4.6, DESIGN.md 7.34, KONZEPT-STATIONEN §11.11).
+ *
+ * Katalog-Eintrag (Bibliothek, liefert Ordo): { key, plugin?, label, description?, area, areaLabel?, icon?, sizes: ['s','m','l'],
+ *   size (Vorgabe), required?, settings?: [{ name, type: 'period'|'station'|'mine'|'select'|'bool', label, options?, default? }] }
+ * Widget auf der Seite: { id, key, size, settings: {}, required? }
+ * Daten: Kachel-Form aus 7.23 { value, format?, unit?, state?, hint?, compare?, rows?, series?, to? }.
+ */
+export const WIDGET_SIZES = ['s', 'm', 'l'];
+
+/** Bereiche in fester Reihenfolge (Konzept §11.11); Texte unter ldd-design.widget.area.<key>. */
+export const WIDGET_AREAS = ['all', 'service', 'prepress', 'production', 'logistics', 'accounting', 'chef', 'general'];
+
+/** Zeiträume der Einstellung `period`. */
+export const WIDGET_PERIODS = ['today', 'week', 'month'];
+
+/** Größe normalisieren: auch 'small' → s, 'wide' → m (Kacheln 7.23). */
+export function widgetSize(size) {
+    const map = { small: 's', wide: 'm', large: 'l' };
+    const value = map[size] || size;
+
+    return WIDGET_SIZES.includes(value) ? value : 's';
+}
+
+/** Wert nach `format` wie die Startseiten-Kacheln (7.23): number, currency, percent, duration (Sekunden), text. */
+export function formatWidgetValue(value, format = 'number') {
+    if (value === undefined || value === null || value === '') {
+        return EMPTY;
+    }
+    if (format === 'text' || Number.isNaN(Number(value))) {
+        return String(value);
+    }
+    switch (format) {
+        case 'currency':
+            return formatMoney(value);
+        case 'percent':
+            return formatPercent(value);
+        case 'duration':
+            return formatDuration(value);
+        default:
+            return formatNumber(value);
+    }
+}
+
+/** Snippet-Schlüssel übersetzen, fertigen Text lassen. */
+export function widgetText(vm, value) {
+    if (!value || typeof value !== 'string') {
+        return value || '';
+    }
+
+    return /^[a-z0-9-]+(\.[A-Za-z0-9_-]+)+$/.test(value) && vm.$te?.(value) !== false ? vm.$tc(value) : value;
+}

@@ -33,6 +33,10 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.6.0 (Konzept §11.11, §11.12, Benutzer 14./15.12.2026):** fester **Kopf des Arbeitsplatzes** im Rahmen mit Datum, KW, Uhrzeit,
+> Countdown bis Datenschluss (Mensura) und Monatskalender (Ordo) (**7.33**); **Widget-Bausteine** für die Startseite `ldd-widget-grid`, `ldd-widget`,
+> `ldd-widget-catalog`, `ldd-widget-settings` (**7.34**, Daten und Speichern in Ordo). Dazu: `ldd-entity-list` blendet Anlegen/Kopieren ohne Recht aus
+> (7.29), im Stationen-Modus ist die Überschrift der Stationsname (7.30). Rein ergänzend; Umstellung **9g**.
 > **Seit Vorlage 4.5.0 (Welle 5):** gemeinsames Sandbox-Band `registerSandboxBand` (**7.32**), ein gelbes Band je Seite; der Rahmentitel (z. B. „Versand-Arbeitsplatz“) steht nicht mehr vor dem Eintrag in der Kopfleiste. Rein ergänzend.
 > **Seit Vorlage 4.4.0 (Korrekturen vor dem Neuaufbau, AD1–AD3, Konzept §11.10, Benutzer 14.12.2026):** gemeinsame Helfer `format.js` und `api.js`
 > (**7.26**, eine Erfolgsmeldung je Aktion), Bausteine `ldd-reason-modal` (**7.27**), `ldd-timeline` (**7.28**), `ldd-page`/`ldd-detail-page`/`ldd-entity-list`
@@ -63,8 +67,9 @@ ld-admin-design/
                      nachgeladen), workspace.js, constants.js, design.scss, component/{design-switch,
                      status,chip,transport-chip,tabs,info-card,tile-board,picker,workplace-jump,workspace-frame,
                      workspace-home,station-actions,order-path,help-hint,page-frame,contact,token-editor,
-                     reason-modal,timeline,page,detail-page,entity-list,station-bar,section,sections},
-                     help.js, contact.js, format.js, api.js, snippet/
+                     reason-modal,timeline,page,detail-page,entity-list,station-bar,section,sections,
+                     workspace-clock,widget,widget-grid,widget-catalog,widget-settings},
+                     help.js, contact.js, format.js, api.js, sandbox-band.js, clock.js, widget.js, snippet/
 ```
 
 - **Ziel im Plugin:** `src/Resources/app/administration/src/ld-admin-design/` – generiert, jede
@@ -1059,14 +1064,15 @@ Für **Einrichtungs- und Verwaltungsseiten** in der Shopware-Administration (nic
 - **`ldd-entity-list`**: Erklärkarte, Filterchips mit Zahlen (`filters: [{ name, label, filters: () => [Criteria…] }]`, der erste ist „Alle“), Liste mit
   Namensspalte (Icon-Kachel, Link, `subline-of`), Status (`status-of`), Aktionsmenü (Bearbeiten bzw. „Ansehen“ ohne Recht, `item-actions`, Kopieren mit
   `cloneable`, Löschen mit Nachfrage), leere Zustände (Suche, Filter, noch keine; Slot `empty-actions` z. B. für Einrichtungsschritte). Rechte über
-  `privilege-prefix` (`.creator`/`.editor`/`.deleter`) oder `privileges`. Texte des Plugins unter `snippet` (placeholderSearch, buttonAdd, emptyTitle,
+  `privilege-prefix` (`.creator`/`.editor`/`.deleter`) oder `privileges`. Seit 4.6 (§11.10) fehlen „Anlegen“ (Smart-Bar und Leerzustand) und
+  „Kopieren“ ohne Recht ganz, statt grau gesperrt zu sein; „Löschen“ bleibt im Menü gesperrt sichtbar. Texte des Plugins unter `snippet` (placeholderSearch, buttonAdd, emptyTitle,
   emptySubline, confirmDelete, deleteError, info.title, info.text); fehlende kommen allgemein aus der Vorlage.
 
 ### 7.30 Aufbau einer Station: Kopf, Stationsleiste, Arbeitsfeld, Zusatzinfos (ab 4.4, Korrektur AD3, Konzept §11.10)
 Benutzer 14.12.2026: Jeder Arbeitsplatz sieht **nur das Nötige**, der Rest ist eingeklappt; **dieselbe Linie und dieselben Begriffe** an jeder Station;
 **stationsspezifische Funktionen immer an derselben Stelle**. Jede Station und jede Akte ist deshalb gleich aufgebaut:
 ```
-┌ Kopf (Rahmen): Pfad Arbeitsplatz › Station · Glocke · später Datum/Uhrzeit/Datenschluss (§11.12) ───────────────┐
+┌ Kopf (Rahmen): Pfad Arbeitsplatz › Station · Datum/KW/Uhrzeit/Datenschluss (7.33) · Glocke ─────────────────────┐
 │ Überschrift = Name der Station aus der Leiste (keine doppelte Überschrift)            [Öffnen in … ▾] (nur Akte) │
 ├ Stationsleiste ldd-station-bar (eine Zeile, direkt unter der Überschrift) ─────────────────────────────────────────┤
 │  links: [Filter (2 aktiv) ▾] Zurücksetzen [Suchen oder scannen …]      rechts: [Sonderfunktion] [Sonderfunktion] [Werkzeuge ▾] │
@@ -1104,7 +1110,8 @@ Benutzer 14.12.2026: Jeder Arbeitsplatz sieht **nur das Nötige**, der Rest ist 
   | Ordo | Lieferantenbestellung, Kacheln anpassen (Startseite) |
 - Was nur für **einen** Eintrag gilt (Prüfliste, Teilmenge), steht nicht in der Stationsleiste, sondern im Dialog des Hauptschritts.
 - **Gemeinsame Knöpfe** stehen getrennt davon an ihrem festen Platz am Eintrag (Aktionsleiste, 7.20): nie in der Stationsleiste.
-- **Überschrift** = Name der Station aus der Leiste (Prop `heading` des Rahmens), einmal. Kein eigener Kopf im Plugin (z. B. „Maschine wählen“ als
+- **Überschrift** = Name der Station aus der Leiste, einmal. Seit 4.6 setzt der Rahmen ihn selbst, wenn die Seite über eine Ordo-Station
+  geöffnet ist (sonst gilt Prop `heading`); ein Plugin muss den Stationsnamen nicht mehr durchreichen. Kein eigener Kopf im Plugin (z. B. „Maschine wählen“ als
   Titel): die Maschine ist ein Werkzeug der Stationsleiste.
 - **Erklärung:** der Rahmen zeigt `info` seit 4.4 eingeklappt („Erklärung anzeigen“), auch beim ersten Besuch; im Hilfemodus offen (7.21). Lange
   Erklärtexte in der Seite (z. B. „Sammelversand“, „Wie das Mahnwesen arbeitet“) gehören in `ldd-section kind="help"` oder `ldd-help-hint`.
@@ -1139,6 +1146,87 @@ registerSandboxBand({ key: 'vectura', isActive: async () => (await api.get('/san
 - Jedes Plugin meldet sich mit eigenem `key` und eigenem Schalter (`isActive`, Ja/Nein); das Band steht, sobald eine Quelle „ja“ meldet, der Tooltip zeigt die `help`-Texte aller aktiven Quellen.
 - Geprüft wird kurz nach dem Start, nach der Anmeldung und bei Seitenwechseln (höchstens einmal je Minute); ohne Antwort oder Anmeldung kein Band. Zustand teilen alle Plugin-Kopien über `window.ldAdminSandbox`.
 - Umstellung: eigenes Band (`sandbox-band.js` des Plugins) löschen, `registerSandboxBand` mit dem bisherigen Abruf aufrufen.
+
+### 7.33 Kopf des Arbeitsplatzes: Datum, Uhrzeit, Datenschluss, Kalender `ldd-workspace-clock` (ab 4.6, §11.12)
+Benutzer 14.12.2026: „Datum und Uhrzeit, sowie ggf. der Countdown bis zum Datenschluss […] im Head des Arbeitsplatzes“, Datum zum Klicken mit
+Kalender-Overlay. Fester Teil der Kopfleiste von `ldd-workspace-frame` (also auch in gerahmten Shopware-Seiten, 7.22), rechts vor „Nur ansehen“
+und Glocke, auf jeder Seite gleich. **Plugins tun nichts**; der Baustein steht nicht in ihren Vorlagen.
+```
+… Pfad …   [Suche]   📅 Di., 15.12. KW 51   10:12   ⏳ Datenschluss in 1 h 18 min   🔔
+```
+- **Uhrzeit** immer Europe/Berlin, springt genau zur vollen Minute weiter; abgeglichen mit der Serverzeit aus Mensuras Antwort (`now`).
+- **Datenschluss** aus Mensura `GET /api/_action/ld-mensura/data-cutoff` (Mensura INTEGRATION.md 10). Der Kopf rechnet nichts selbst:
+  `day = today` → „Datenschluss in 2 h 05 min“ (unter 60 min „45 min“), in der **letzten Stunde Hinweisfarbe** (`--ldd-warn`, Rand `--ldd-warn-dot`);
+  `tomorrow` → „Datenschluss morgen 11:30“; `later` → „Datenschluss Mo 11:30“ (Wochentag des `deadline`). Tooltip erklärt den Datenschluss.
+  Zwischengespeichert bis `deadline` (für alle Plugin-Kopien in `window.ldAdminClock`), danach und beim Zurückkehren in den Tab neu gefragt; Fehler
+  werden 10 min gemerkt. **Ohne Mensura** (Bundle `LdMensura` nicht aktiv: es wird gar nicht gefragt, also keine 404) oder bei Fehler entfällt der
+  Countdown, Datum und Uhrzeit bleiben.
+- **Kalender:** Klick aufs Datum öffnet einen Monatskalender (Klappfenster unter dem Datum): Wochen mit KW, Mo–So, **heute** mit Rahmen
+  `--ldd-accent`, Blättern ‹ ›, „Heute“, Schließen mit **Esc** oder **Klick daneben**. Quelle Ordo `GET /api/_action/ld-ordo/calendar/days?from=&to=`
+  (Ordo-Vertrag 1.29, 5.19.3; je Monat einmal gefragt). Unter dem Raster die besonderen Tage des Monats mit Wort (`label`) und eine Legende;
+  darunter die Quelle („aus Ordo → Einrichtung → Kalender (Bayern)“). **Ohne Ordo** nur Wochenenden („Ohne Ordo: nur Wochenenden“).
+- **Schmal:** unter 1200 px ohne KW, unter 700 px nur Uhrzeit und Datenschluss (das Datum entfällt, der Kalender damit auch).
+
+**Muster „Kalender“** (gleich in der Ordo-Einrichtung, Reiter „Kalender“, und in Widgets):
+| Tag | Darstellung |
+|---|---|
+| Feiertag (`holiday`) oder arbeitsfrei (`off.work`, kein Wochenende: Betriebsurlaub, Brückentag) | Markenfarbe getönt 28 %, fett |
+| teilweise frei (eine andere Art in `off`, z. B. nur produktions- oder versandfrei) | Markenfarbe getönt 10 %, Rand gestrichelt |
+| Wochenende | `--color-background-tertiary-default`, Text sekundär |
+| heute | Rahmen 2 px `--ldd-accent` |
+| Tage anderer Monate | blass |
+Farbe nie allein: Titel am Tag (`label`), Liste der besonderen Tage und Legende nennen das Wort.
+
+### 7.34 Startseite aus Widgets: `ldd-widget-grid`, `ldd-widget`, `ldd-widget-catalog`, `ldd-widget-settings` (ab 4.6, §11.11)
+Benutzer 14.12.2026 (W1 b): Jeder baut seine Startseite aus Widgets einer Bibliothek selbst; nur **„Jetzt zu tun“ bleibt fest oben**. Aufgabenteilung:
+**Ordo** liefert Bibliothek, Vorlagen je Arbeitsplatz, Daten und Speichern (`user_config`), die **Plugins** liefern Widgets (wie die Kacheln 7.23, ergänzt
+um Größe und Einstellungen), **Admin-Design** nur diese Bausteine (reine Anzeige, speichern nichts).
+
+**Datenformen**
+- **Katalog-Eintrag** (Bibliothek): `{ key, plugin?, label, description?, area, areaLabel?, icon?, sizes: ['s','m','l'], size, required?, multiple?,
+  settings?: [{ name, type: 'period'|'station'|'mine'|'select'|'bool', label?, options?: [{ value, label }], default? }], to? }`. Texte dürfen
+  Snippet-Schlüssel sein. Bereiche (feste Reihenfolge, Texte in der Vorlage): `all` Für alle · `service` Kundenservice · `prepress` Datenprüfung ·
+  `production` Produktion · `logistics` Logistik · `accounting` Buchhaltung · `chef` Chef · `general` Allgemein; andere mit `areaLabel`.
+- **Widget auf der Seite:** `{ id, key, size, settings: {}, required? }`.
+- **Daten:** Kachel-Form aus 7.23 (`value`, `format`, `unit`, `state`, `hint`, `compare`, `rows`, `series`, `to`).
+
+**Größen**
+| Größe | Raster | zeigt |
+|---|---|---|
+| **S** Zahl | 1 Spalte | Wert mit Einheit, Kurztext, Vergleich |
+| **M** Liste | 2 Spalten | dazu bis 8 Zeilen `rows` (Zeile mit `to` klickbar, wenn das Widget selbst kein Ziel hat) |
+| **L** Diagramm | 2 Spalten, doppelt hoch | dazu Balken aus `series` (bis 31 Punkte) und bis 5 Zeilen |
+Spalten ab 200 px, so viele, wie passen; Lücken füllt das Raster (dichtes Packen). Unter 600 px eine Spalte.
+
+```html
+<div class="ldd-workspace-frame__head">
+    <h1 class="ldd-workspace-frame__heading">Mein Tag</h1>
+    <mt-button variant="secondary" size="small" @click="editing = !editing">{{ editing ? 'Fertig' : 'Startseite bearbeiten' }}</mt-button>
+    <mt-button v-if="editing" variant="secondary" size="small" @click="catalogOpen = true">Widget hinzufügen</mt-button>
+</div>
+<ldd-widget-grid :items="page" :editing="editing" @update:items="page = $event; save()">
+    <template #item="{ item }">
+        <ldd-widget :widget="library[item.key]" :item="item" :data="data[item.id]" :loading="!data[item.id]" :error="failed[item.id]"
+            :editing="editing" @open="go" @settings="settingsItem = $event" @remove="remove" @resize="(it, size) => resize(it, size)" />
+    </template>
+</ldd-widget-grid>
+<ldd-widget-catalog v-model:open="catalogOpen" :widgets="Object.values(library)" :added="page.map((w) => w.key)" @add="add" />
+<ldd-widget-settings v-if="settingsItem" :widget="library[settingsItem.key]" :item="settingsItem" @save="saveSettings" @close="settingsItem = null" />
+```
+- **`ldd-widget`**: Kopf mit Icon, Titel, Zahnrad (nur mit `settings`) und ✕ Entfernen (nur im Bearbeiten-Modus, nie bei `required`; dort ein
+  Schloss mit Tooltip „Pflicht-Widget“). Im Bearbeiten-Modus Größenwahl S/M/L (nur die `sizes` des Widgets), gestrichelter Rand, kein Sprung ins Ziel.
+  `state` färbt wie die Kacheln (warn/err Rand und Wert, ok grüner Rand links). Fehler: „Gerade nicht verfügbar“ nur in diesem Widget; ohne Daten „Keine Daten“.
+  Slot default für eigene Inhalte (Wetter, Notizzettel) mit `{ size, data, loading, error }`. Ereignisse `open(to)`, `settings(item)`, `remove(item)`, `resize(item, size)`.
+- **`ldd-widget-grid`**: Ziehen mit der Maus; Tastatur: Griff (links oben) fokussieren, Pfeiltasten verschieben (Ansage für Screenreader).
+  **Pflicht-Widgets stehen immer vorn** (Reihenfolge erzwingt das Raster), lassen sich nicht ziehen, und nichts lässt sich davor schieben.
+  Meldet nur `update:items` (neue Liste) und `move({ id, from, to })`; speichern tut Ordo. Slot `after` z. B. für eine Kachel „+ Widget hinzufügen“.
+- **`ldd-widget-catalog`**: Dialog „Widget hinzufügen“ mit Suche (Name, Kurztext, Bereich), Bereich-Chips mit Zahl und Gruppen je Bereich; Größe wählbar,
+  wenn das Widget mehrere kennt. Schon vorhandene sind markiert („Schon auf der Startseite“, außer `multiple`), Pflicht-Widgets erscheinen nicht.
+  `@add({ key, size })` lässt den Dialog offen, „Fertig“ schließt. Die Rechte prüft der Server: die Bibliothek enthält nur Erlaubtes.
+- **`ldd-widget-settings`**: Formular aus `settings`: `period` Heute/Diese Woche/Dieser Monat, `station` Auswahl aus den Ordo-Stationen der Leiste
+  (oder `options`, „Alle Stationen“ = null), `mine`/`bool` Schalter („Nur meine“), `select` mit `options`. `@save({ id, settings })`.
+- **Startseite bearbeiten** bleibt ein Knopf in der Kopfzeile der Startseite (wie „Kacheln anpassen“ 7.23); „Zurücksetzen“ holt die Vorlage des Arbeitsplatzes.
+  Klick auf ein Widget führt immer in die passende, vorgefilterte Liste oder Station (`to`).
 
 ## 8. CSS- und Code-Regeln
 
@@ -1235,6 +1323,12 @@ im Rahmen eingeklappt, gleiche Meldungen nur einmal (7.26), feste Reihenfolge de
 5. **Leiste (7.18):** `setupPrivilege` und `setupTitle` in `registerWorkspace` setzen; Ordo `setupPrivilege` in `registerStationNav`.
 6. Im Shop prüfen (je Rolle mit `docker/browser -u test-…`): keine Einrichtung in der Arbeitsleiste ohne Recht, Stationsleiste an jeder Station an
    derselben Stelle, Aktionsleiste in gleicher Reihenfolge, Zusatzinfos zu, eine Erfolgsmeldung je Aktion, Zeiten in Europe/Berlin, Dunkelmodus.
+
+## 9g. Umstellung eines Plugins auf 4.6.0
+- **Alle:** nichts zu tun. Der Kopf (7.33) kommt mit dem Rahmen; Datenschluss und Kalender erscheinen, sobald Mensura bzw. Ordo aktiv sind.
+- Wer im Stationen-Modus `heading` selbst auf den Stationsnamen setzt (z. B. `station ? station.name : …`), kann das lassen oder vereinfachen (7.30).
+- Eigene Anlegen-/Kopieren-Knöpfe außerhalb von `ldd-entity-list` folgen derselben Regel: ohne Recht ausblenden (§11.10).
+- **Ordo:** Startseite aus Widgets mit den Bausteinen aus 7.34 (Sitzung „Ordo Kern: Widget-Bibliothek“, `kern/widgets`).
 
 ## 10. Frontend (Storefront) – nicht Teil dieses Systems
 
