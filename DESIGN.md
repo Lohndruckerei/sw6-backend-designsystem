@@ -33,6 +33,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.5.0 (Welle 5):** gemeinsames Sandbox-Band `registerSandboxBand` (**7.32**), ein gelbes Band je Seite; der Rahmentitel (z. B. „Versand-Arbeitsplatz“) steht nicht mehr vor dem Eintrag in der Kopfleiste. Rein ergänzend.
 > **Seit Vorlage 4.4.0 (Korrekturen vor dem Neuaufbau, AD1–AD3, Konzept §11.10, Benutzer 14.12.2026):** gemeinsame Helfer `format.js` und `api.js`
 > (**7.26**, eine Erfolgsmeldung je Aktion), Bausteine `ldd-reason-modal` (**7.27**), `ldd-timeline` (**7.28**), `ldd-page`/`ldd-detail-page`/`ldd-entity-list`
 > (**7.29**) und das Muster **„Station“**: Stationsleiste `ldd-station-bar`, Aktionsleiste in fester Reihenfolge, Zusatzinfos eingeklappt `ldd-section`
@@ -1128,6 +1129,16 @@ eigene Abschnitte · Protokoll · Hilfe (`SECTION_KINDS` in `constants.js`; Tite
   „Nachberechnungen“, „Rechnung“, „Notizen“, „Letzte Einträge“ als `ldd-section` eingeklappt; die Wegleiste (`ldd-order-path`) nur zur offenen Position.
 - `ldd-sections` setzt die Überschrift „Weitere Angaben“ (`plain` ohne). Kein Abschnitt ohne Inhalt: leere Bereiche (keine Reklamationen, keine
   Lieferantenpositionen) entfallen ganz, statt offen „Keine …“ zu zeigen.
+
+### 7.32 Sandbox-Band `registerSandboxBand` (ab 4.5)
+Ein gelbes Band „SANDBOX – nur Test“ fest oben in der Mitte über jeder Seite der Administration (nicht klickbar). Es erscheint **je Seite nur einmal**, auch wenn mehrere Plugins es melden; die Plugins bauen kein eigenes Band mehr.
+```js
+import { registerSandboxBand } from './ld-admin-design/sandbox-band';
+registerSandboxBand({ key: 'vectura', isActive: async () => (await api.get('/sandbox')).data?.data?.active === true, help: 'Text für den Tooltip' });
+```
+- Jedes Plugin meldet sich mit eigenem `key` und eigenem Schalter (`isActive`, Ja/Nein); das Band steht, sobald eine Quelle „ja“ meldet, der Tooltip zeigt die `help`-Texte aller aktiven Quellen.
+- Geprüft wird kurz nach dem Start, nach der Anmeldung und bei Seitenwechseln (höchstens einmal je Minute); ohne Antwort oder Anmeldung kein Band. Zustand teilen alle Plugin-Kopien über `window.ldAdminSandbox`.
+- Umstellung: eigenes Band (`sandbox-band.js` des Plugins) löschen, `registerSandboxBand` mit dem bisherigen Abruf aufrufen.
 
 ## 8. CSS- und Code-Regeln
 

@@ -643,8 +643,13 @@ export default {
             }
             const entryText = this.activeEntry?.label || this.areas.find((area) => area.name === this.active)?.label || null;
             const hasFile = this.fileTitle !== null;
-            parts.push({ text: this.title, back: this.active || hasFile || this.embedded ? () => this.$router.push({ name: this.route }) : null });
-            if (this.active && entryText) {
+            // 4.5: der Rahmentitel (z. B. „Versand-Arbeitsplatz“) steht nicht mehr vor dem Eintrag; er bleibt nur,
+            // wenn sonst nichts zu zeigen ist (Startseite des Arbeitsplatzes ohne Eintrag und ohne Akte).
+            const showEntry = this.active && entryText;
+            if (!showEntry && !hasFile) {
+                parts.push({ text: this.title, back: null });
+            }
+            if (showEntry) {
                 parts.push({ text: entryText, back: hasFile ? () => this.$emit('close-file') : null });
             }
             if (hasFile) {
