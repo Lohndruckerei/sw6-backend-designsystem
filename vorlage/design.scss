@@ -3212,3 +3212,21 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     .ldd-urgency-chip.is--pulse,
     .ldd-clock__light.is--red { animation: none; }
 }
+
+// ---------- Bestellung in Shopware öffnen (DESIGN.md 7.36, ab 4.8) ----------
+.ldd-shopware-order-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid $p-border;
+    border-radius: 6px;
+    background: $p-surface;
+    color: $p-text;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible { background: $p-sunken; }
+}

@@ -1,3 +1,5 @@
+import { orderTarget } from './orders';
+
 export const STATES = ['ok', 'warn', 'err', 'off'];
 
 export const STATUS_ICONS = {
@@ -87,7 +89,7 @@ export const WORKPLACES = [
         prefix: 'lv',
         module: 'ld-vectura',
         icon: 'regular-truck',
-        target: ({ orderId }) => (orderId ? { name: 'sw.order.detail.general', params: { id: orderId } } : null),
+        target: ({ orderId }) => orderTarget({ orderId }),
     },
 ];
 

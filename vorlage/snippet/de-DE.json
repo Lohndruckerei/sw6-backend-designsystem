@@ -308,6 +308,10 @@
             "lightRed": "{count} dringend (rot)",
             "lightYellow": "{count} bald fällig (gelb)",
             "lightHelp": "Dringende Positionen Ihres Arbeitsplatzes. Klick öffnet die Liste."
+        },
+        "order": {
+            "shopware": "Bestellung in Shopware",
+            "shopwareHelp": "Öffnet die Shopware-Bestellansicht in einem eigenen Tab (nur Chef und Buchhaltung). Der Arbeitsplatz bleibt offen."
         }
     }
 }

@@ -308,6 +308,10 @@
             "lightRed": "{count} urgent (red)",
             "lightYellow": "{count} due soon (yellow)",
             "lightHelp": "Urgent items of your workplace. Click opens the list."
+        },
+        "order": {
+            "shopware": "Order in Shopware",
+            "shopwareHelp": "Opens the Shopware order view in its own tab (managers and accounting only). The workplace stays open."
         }
     }
 }

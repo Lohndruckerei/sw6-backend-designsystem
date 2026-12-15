@@ -33,6 +33,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.8.0 (Testtag A5, mit Ordo):** `orderTarget`/`registerOrderOpener` (Bestellung immer als Akte) und Knopf `ldd-shopware-order-button` (**7.36**). Rein ergänzend.
 > **Seit Vorlage 4.7.0 (Testtag 15.12., A7):** Dringlichkeit je Position `ldd-urgency-chip` und `urgency.js` sowie Ampel im Kopf (**7.35**). Rein ergänzend.
 > **Seit Vorlage 4.6.0 (Konzept §11.11, §11.12, Benutzer 14./15.12.2026):** fester **Kopf des Arbeitsplatzes** im Rahmen mit Datum, KW, Uhrzeit,
 > Countdown bis Datenschluss (Mensura) und Monatskalender (Ordo) (**7.33**); **Widget-Bausteine** für die Startseite `ldd-widget-grid`, `ldd-widget`,
@@ -1256,6 +1257,17 @@ import { registerUrgencySource } from './ld-admin-design/urgency';
 registerUrgencySource({ key: 'ordo', load: async () => ({ red: 2, yellow: 5 }), open: (level) => router.push({ name: 'ld.ordo.station', query: { urgency: level } }) });
 ```
   Ein Klick öffnet über `open(level)` die gefilterte Liste der dringendsten Stufe; `load` wird alle 2 Minuten, bei Seitenwechsel und bei neuen Quellen abgefragt. Mehrere Quellen werden addiert.
+
+### 7.36 Bestellung immer als Akte: `orderTarget`, `registerOrderOpener`, `ldd-shopware-order-button` (ab 4.8, Testtag A5)
+Im Arbeitsplatz wird eine Bestellung als **Akte** (Ordo) gezeigt, nicht als Shopware-Bestellansicht. Ein gemeinsames Link-Ziel sorgt dafür, dass alle Stellen dasselbe öffnen.
+```js
+import { registerOrderOpener, orderTarget } from './ld-admin-design/orders';
+registerOrderOpener(({ orderId, lineItemId }) => ({ name: 'ld.ordo.file', params: { id: orderId } }));   // nur Ordo, einmal
+this.$router.push(orderTarget({ orderId, lineItemId }));                                                  // Widgets, Suche, Plugins
+```
+- `orderTarget({ orderId, lineItemId })` liefert die Akte, wenn ein Öffner angemeldet ist (und eine Route zurückgibt), sonst wie bisher `sw.order.detail.general`; ohne `orderId` null. Das Vectura-Ziel in `constants.js` (Sprungmenü) nutzt es bereits.
+- `<ldd-shopware-order-button :order-id>`: sichtbar **nur für Admin und Benutzer mit `ld_ordo.chef` oder `ld_pecunia.payment`** (`privileges` überschreibbar); öffnet `#/sw/order/detail/<id>/general` per `window.open(url, 'ld-shopware-backend')`. Ein fester Fenstername heißt: ein weiterer Klick wechselt nur die Bestellung im vorhandenen Backend-Tab und holt ihn nach vorn; der Arbeitsplatz bleibt offen.
+- Das ersetzt nicht `registerFramedPage` (7.22): das zeigt eine Shopware-Seite im Rahmen ohne Shopware-Menü (Fallback/Chef-Vollansicht), `orderTarget` wählt dagegen das Ziel (Akte statt Shopware). Der Knopf ist kein Sicherheitsmerkmal; Mitarbeiter ohne Recht sperrt Ordo serverseitig (Umleitung sw.order.detail → Akte).
 
 ## 8. CSS- und Code-Regeln
 
