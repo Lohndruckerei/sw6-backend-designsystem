@@ -33,6 +33,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.7.0 (Testtag 15.12., A7):** Dringlichkeit je Position `ldd-urgency-chip` und `urgency.js` sowie Ampel im Kopf (**7.35**). Rein ergänzend.
 > **Seit Vorlage 4.6.0 (Konzept §11.11, §11.12, Benutzer 14./15.12.2026):** fester **Kopf des Arbeitsplatzes** im Rahmen mit Datum, KW, Uhrzeit,
 > Countdown bis Datenschluss (Mensura) und Monatskalender (Ordo) (**7.33**); **Widget-Bausteine** für die Startseite `ldd-widget-grid`, `ldd-widget`,
 > `ldd-widget-catalog`, `ldd-widget-settings` (**7.34**, Daten und Speichern in Ordo). Dazu: `ldd-entity-list` blendet Anlegen/Kopieren ohne Recht aus
@@ -1239,6 +1240,22 @@ Spalten ab 200 px, so viele, wie passen; Lücken füllt das Raster (dichtes Pack
   (oder `options`, „Alle Stationen“ = null), `mine`/`bool` Schalter („Nur meine“), `select` mit `options`. `@save({ id, settings })`.
 - **Startseite bearbeiten** bleibt ein Knopf in der Kopfzeile der Startseite (wie „Kacheln anpassen“ 7.23); „Zurücksetzen“ holt die Vorlage des Arbeitsplatzes.
   Klick auf ein Widget führt immer in die passende, vorgefilterte Liste oder Station (`to`).
+
+### 7.35 Dringlichkeit je Position: `ldd-urgency-chip`, Ampel im Kopf (ab 4.7, Testtag 15.12. Punkt 7)
+Gemeinsames Muster für Ordo, Opus, Vectura, Proba: an **jeder Position** (Listen, Stationen, Akten) steht die gebuchte Produktionszeit sichtbar, die **Farbe** folgt der Restzeit.
+```html
+<ldd-urgency-chip :days="item.productionDays" :due="item.dueDate" />   <!-- „Express 0,5 AT“ rot · „1 AT“ gelb · „2 AT“ neutral -->
+```
+- **Stufe** (`urgencyLevel` in `urgency.js`): **rot** = heute fällig, überfällig oder höchstens 0,5 AT gebucht; **gelb** = morgen fällig oder höchstens 1 AT; sonst neutral. Maßgeblich ist die Restzeit bis Versandtermin bzw. Datenschluss (Kalendertage, Europe/Berlin): auch ein 5-AT-Auftrag wird rot, wenn er liegen geblieben ist. Farben nur aus den Warn-/Fehler-Tokens (`--ldd-warn*`, `--ldd-err*`), nie frei gewählt.
+- Chip immer mit **Text** (nie nur Farbe); Tooltip nennt Stufe und Termin. **Pulsieren nur bei rot**, sehr dezent (Deckkraft 1 → .72), **aus bei „Bewegung reduzieren“** (`prefers-reduced-motion`). `quiet` zeigt nur dringende Positionen. Ohne `days` und `due` erscheint nichts.
+- **Sortierung „dringend zuerst“** als Vorgabe in Stationslisten: `byUrgency` bzw. `urgencyRank` ({ days, due }) aus `urgency.js`.
+- Die **Produktionszeit** (AT) kommt aus Mensura, der Termin aus dem Auftrag; die Vorlage bleibt datenfrei.
+- **Ampel im Kopf** (`ldd-workspace-clock`, neben dem Datenschluss): „● 2 ● 5“ = dringende (rot) und bald fällige (gelb) Positionen des **eigenen Arbeitsplatzes**; ohne Treffer nicht sichtbar. Die Zahlen liefern Quellen, die Plugins anmelden:
+```js
+import { registerUrgencySource } from './ld-admin-design/urgency';
+registerUrgencySource({ key: 'ordo', load: async () => ({ red: 2, yellow: 5 }), open: (level) => router.push({ name: 'ld.ordo.station', query: { urgency: level } }) });
+```
+  Ein Klick öffnet über `open(level)` die gefilterte Liste der dringendsten Stufe; `load` wird alle 2 Minuten, bei Seitenwechsel und bei neuen Quellen abgefragt. Mehrere Quellen werden addiert.
 
 ## 8. CSS- und Code-Regeln
 
