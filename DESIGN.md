@@ -1182,13 +1182,16 @@ Benutzer 14.12.2026 (W1 b): Jeder baut seine Startseite aus Widgets einer Biblio
 **Ordo** liefert Bibliothek, Vorlagen je Arbeitsplatz, Daten und Speichern (`user_config`), die **Plugins** liefern Widgets (wie die Kacheln 7.23, ergänzt
 um Größe und Einstellungen), **Admin-Design** nur diese Bausteine (reine Anzeige, speichern nichts).
 
-**Datenformen**
-- **Katalog-Eintrag** (Bibliothek): `{ key, plugin?, label, description?, area, areaLabel?, icon?, sizes: ['s','m','l'], size, required?, multiple?,
-  settings?: [{ name, type: 'period'|'station'|'mine'|'select'|'bool', label?, options?: [{ value, label }], default? }], to? }`. Texte dürfen
-  Snippet-Schlüssel sein. Bereiche (feste Reihenfolge, Texte in der Vorlage): `all` Für alle · `service` Kundenservice · `prepress` Datenprüfung ·
-  `production` Produktion · `logistics` Logistik · `accounting` Buchhaltung · `chef` Chef · `general` Allgemein; andere mit `areaLabel`.
-- **Widget auf der Seite:** `{ id, key, size, settings: {}, required? }`.
-- **Daten:** Kachel-Form aus 7.23 (`value`, `format`, `unit`, `state`, `hint`, `compare`, `rows`, `series`, `to`).
+**Datenformen** (abgestimmt mit Ordo `contract/widgets`, 15.12.2026)
+- **Widget** (Ordo `GET /_action/ld-ordo/widgets?workspaceId=` → `{ workspaceId, custom, editable, items: [Widget] }`): `{ id, key, plugin, area,
+  label, description?, icon?, size: 'S'|'M'|'L', sizes: [], required? (nur `ordo.now` „Jetzt zu tun“), kind? ('tile'|'clock'|'countdown'|'holidays'|
+  'note'|'weather'|'station'), settings: { period?, stationId?, mine?, text? }, settingsSchema?: [{ name, type: 'period'|'station'|'mine'|'select'|
+  'bool'|'text', label?, options?: [{ value, label }], default? }], to?, data: Kachel (7.23) oder null }`. Größen groß oder klein geschrieben.
+- **Katalog** (Ordo `GET /widgets/catalog`): `{ areas: [{ key, label }], widgets: [Widget ohne id, settings, data] }`. Bereiche ohne `areas` aus der
+  Vorlage (feste Reihenfolge): `all` Für alle · `service` Kundenservice · `prepress` Datenprüfung · `production` Produktion · `logistics` Logistik ·
+  `accounting` Buchhaltung · `chef` Chef · `general` Allgemein. Texte dürfen Snippet-Schlüssel sein.
+- **Speichern** macht Ordo (`PUT/DELETE /widgets/layout` je Benutzer, `/widgets/template` je Arbeitsplatz); die Seite baut Ordo selbst
+  (`lo-widget-home` über `workspaceHomeRoutes({ component })`) im `ldd-workspace-frame`.
 
 **Größen**
 | Größe | Raster | zeigt |
@@ -1204,26 +1207,32 @@ Spalten ab 200 px, so viele, wie passen; Lücken füllt das Raster (dichtes Pack
     <mt-button variant="secondary" size="small" @click="editing = !editing">{{ editing ? 'Fertig' : 'Startseite bearbeiten' }}</mt-button>
     <mt-button v-if="editing" variant="secondary" size="small" @click="catalogOpen = true">Widget hinzufügen</mt-button>
 </div>
-<ldd-widget-grid :items="page" :editing="editing" @update:items="page = $event; save()">
+<ldd-widget-grid :items="items" :editing="editing" @update:items="items = $event; saveLayout()">
     <template #item="{ item }">
-        <ldd-widget :widget="library[item.key]" :item="item" :data="data[item.id]" :loading="!data[item.id]" :error="failed[item.id]"
-            :editing="editing" @open="go" @settings="settingsItem = $event" @remove="remove" @resize="(it, size) => resize(it, size)" />
+        <ldd-widget :widget="item" :loading="loading" :editing="editing"
+            @open="go" @settings="settingsItem = $event" @remove="remove" @resize="(size, widget) => resize(widget, size)">
+            <!-- eigene Inhalte je kind (clock, note, weather …) im Slot; ohne Slot zeigt der Rahmen die Kachel aus `data` -->
+        </ldd-widget>
     </template>
 </ldd-widget-grid>
-<ldd-widget-catalog v-model:open="catalogOpen" :widgets="Object.values(library)" :added="page.map((w) => w.key)" @add="add" />
-<ldd-widget-settings v-if="settingsItem" :widget="library[settingsItem.key]" :item="settingsItem" @save="saveSettings" @close="settingsItem = null" />
+<ldd-widget-catalog v-model:open="catalogOpen" :widgets="catalog.widgets" :areas="catalog.areas" :active="items.map((w) => w.key)" @add="add" />
+<ldd-widget-settings v-if="settingsItem" :widget="settingsItem" @save="saveSettings" @close="settingsItem = null" />
 ```
-- **`ldd-widget`**: Kopf mit Icon, Titel, Zahnrad (nur mit `settings`) und ✕ Entfernen (nur im Bearbeiten-Modus, nie bei `required`; dort ein
+- **`ldd-widget`**: nimmt das Ordo-Widget als Ganzes (`widget`, Daten aus `widget.data`) oder einzelne Props `title`, `size`, `sizes`, `required`, `state`,
+  `to` (ganze Fläche klickbar außer im Bearbeiten-Modus), `data`/`tile`, `empty` (Text für den ruhigen leeren Zustand); einzelne Props gehen vor.
+  Kopf mit Icon, Titel, Zahnrad (nur mit `settings`) und ✕ Entfernen (nur im Bearbeiten-Modus, nie bei `required`; dort ein
   Schloss mit Tooltip „Pflicht-Widget“). Im Bearbeiten-Modus Größenwahl S/M/L (nur die `sizes` des Widgets), gestrichelter Rand, kein Sprung ins Ziel.
   `state` färbt wie die Kacheln (warn/err Rand und Wert, ok grüner Rand links). Fehler: „Gerade nicht verfügbar“ nur in diesem Widget; ohne Daten „Keine Daten“.
-  Slot default für eigene Inhalte (Wetter, Notizzettel) mit `{ size, data, loading, error }`. Ereignisse `open(to)`, `settings(item)`, `remove(item)`, `resize(item, size)`.
+  Slot default für eigene Inhalte (Wetter, Notizzettel) mit `{ size, data, loading, error }`. Ereignisse `open(to)`, `settings(widget)`, `remove(widget)`, `resize(size, widget)`.
 - **`ldd-widget-grid`**: Ziehen mit der Maus; Tastatur: Griff (links oben) fokussieren, Pfeiltasten verschieben (Ansage für Screenreader).
   **Pflicht-Widgets stehen immer vorn** (Reihenfolge erzwingt das Raster), lassen sich nicht ziehen, und nichts lässt sich davor schieben.
-  Meldet nur `update:items` (neue Liste) und `move({ id, from, to })`; speichern tut Ordo. Slot `after` z. B. für eine Kachel „+ Widget hinzufügen“.
+  `items`: `[{ id, size, required }]` (gern die Ordo-Widgets selbst). Meldet nur `update:items` (neue Liste) und `move({ id, from, to })`;
+  Entfernen und Größe meldet `ldd-widget`; speichern tut Ordo. Slot `after` z. B. für eine Kachel „+ Widget hinzufügen“.
 - **`ldd-widget-catalog`**: Dialog „Widget hinzufügen“ mit Suche (Name, Kurztext, Bereich), Bereich-Chips mit Zahl und Gruppen je Bereich; Größe wählbar,
   wenn das Widget mehrere kennt. Schon vorhandene sind markiert („Schon auf der Startseite“, außer `multiple`), Pflicht-Widgets erscheinen nicht.
-  `@add({ key, size })` lässt den Dialog offen, „Fertig“ schließt. Die Rechte prüft der Server: die Bibliothek enthält nur Erlaubtes.
-- **`ldd-widget-settings`**: Formular aus `settings`: `period` Heute/Diese Woche/Dieser Monat, `station` Auswahl aus den Ordo-Stationen der Leiste
+  Props `widgets`, `areas`, `active` (Schlüssel auf der Seite; `added` geht auch). `@add(key, size)` lässt den Dialog offen, „Fertig“ schließt
+  (`update:open` false und `close`). Die Rechte prüft der Server: die Bibliothek enthält nur Erlaubtes.
+- **`ldd-widget-settings`**: Formular aus `settingsSchema` (Werte aus `settings`): `text` Textfeld (Notiz), `period` Heute/Diese Woche/Dieser Monat, `station` Auswahl aus den Ordo-Stationen der Leiste
   (oder `options`, „Alle Stationen“ = null), `mine`/`bool` Schalter („Nur meine“), `select` mit `options`. `@save({ id, settings })`.
 - **Startseite bearbeiten** bleibt ein Knopf in der Kopfzeile der Startseite (wie „Kacheln anpassen“ 7.23); „Zurücksetzen“ holt die Vorlage des Arbeitsplatzes.
   Klick auf ein Widget führt immer in die passende, vorgefilterte Liste oder Station (`to`).

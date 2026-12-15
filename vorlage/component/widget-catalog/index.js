@@ -3,7 +3,9 @@ import { widgetSize, widgetText, WIDGET_AREAS, WIDGET_SIZES } from '../../widget
 /**
  * Katalog-Dialog (ab 4.6, DESIGN.md 7.34, KONZEPT-STATIONEN §11.11): Widgets der Bibliothek suchen und hinzufügen.
  *
- *   <ldd-widget-catalog v-model:open="catalogOpen" :widgets="library" :added="page.map(w => w.key)" @add="({ key, size }) => …" />
+ *   <ldd-widget-catalog v-model:open="catalogOpen" :widgets="catalog.widgets" :areas="catalog.areas" :active="page.map(w => w.key)"
+ *       @add="(key, size) => …" @close="catalogOpen = false" />
+ *   (Ordo GET /widgets/catalog: `areas` [{ key, label }] und `widgets`; `active` = `added`, beide Namen gehen.)
  *
  * - `widgets`: Katalog-Einträge { key, label, description?, area, areaLabel?, icon?, sizes?, size?, required?, multiple? }; die Rechte
  *   prüft der Server (die Bibliothek enthält nur Erlaubtes).
@@ -80,13 +82,16 @@ export default {
     // sw-modal hängt am body: Design-Tokens über lddDesignClass am Dialog (DESIGN.md 1)
     mixins: [Shopware.Mixin.getByName('ldd-design')],
 
-    emits: ['update:open', 'add'],
+    emits: ['update:open', 'add', 'close'],
 
     props: {
         open: { type: Boolean, required: false, default: false },
         widgets: { type: Array, required: true },
-        /** Schlüssel der Widgets, die schon auf der Seite stehen */
+        /** Schlüssel der Widgets, die schon auf der Seite stehen (`active` ist derselbe Wert) */
         added: { type: Array, required: false, default: () => [] },
+        active: { type: Array, required: false, default: null },
+        /** Bereiche mit Namen und Reihenfolge, z. B. von Ordo: [{ key, label }]; sonst die Bereiche der Vorlage */
+        areas: { type: Array, required: false, default: null },
     },
 
     data() {
@@ -161,6 +166,12 @@ export default {
         },
 
         areaRank(key) {
+            if (this.areas?.length) {
+                const own = this.areas.findIndex((area) => area.key === key);
+                if (own !== -1) {
+                    return own;
+                }
+            }
             const index = WIDGET_AREAS.indexOf(key);
 
             return index === -1 ? WIDGET_AREAS.length : index;
@@ -174,6 +185,10 @@ export default {
                 return this.text(widget.areaLabel);
             }
             const key = this.areaKey(widget);
+            const given = this.areas?.find((area) => area.key === key);
+            if (given?.label) {
+                return this.text(given.label);
+            }
 
             return WIDGET_AREAS.includes(key) ? this.$tc(`ldd-design.widget.area.${key}`) : key;
         },
@@ -189,15 +204,17 @@ export default {
         },
 
         isAdded(widget) {
-            return !widget.multiple && this.added.includes(widget.key);
+            return !widget.multiple && (this.active || this.added).includes(widget.key);
         },
 
         add(widget) {
-            this.$emit('add', { key: widget.key, size: this.chosenSize(widget) });
+            // Ereignis mit Schlüssel und Größe ('s'|'m'|'l'); wer nur den Schlüssel braucht, nimmt das erste Argument
+            this.$emit('add', widget.key, this.chosenSize(widget));
         },
 
         close() {
             this.$emit('update:open', false);
+            this.$emit('close');
         },
     },
 };

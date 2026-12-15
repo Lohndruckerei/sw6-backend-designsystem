@@ -1,10 +1,11 @@
-import { formatWidgetValue, widgetSize, widgetText, WIDGET_SIZES } from '../../widget';
+import { formatWidgetValue, widgetSchema, widgetSize, widgetText, WIDGET_SIZES } from '../../widget';
 
 /**
  * Widget-Rahmen (ab 4.6, DESIGN.md 7.34, KONZEPT-STATIONEN §11.11). Reine Anzeige; Daten und Speichern liefert Ordo.
  *
- *   <ldd-widget :widget="katalogEintrag" :item="{ id, key, size, settings }" :data="kachel" :loading :error :editing
- *       @open="to => …" @settings="item => …" @remove="item => …" @resize="(item, size) => …" />
+ *   <ldd-widget :widget="w" :loading :error :editing                       // w = Widget aus Ordo GET /widgets (mit data)
+ *       @open="to => …" @settings="w => …" @remove="w => …" @resize="(size, w) => …" />
+ *   oder einzeln: :title :size :sizes :required :to :data (bzw. :tile) :empty="Text" — einzelne Props gehen dem Widget-Objekt vor.
  *
  * Größen: **S** = Zahl (Wert, Einheit, Kurztext, Vergleich), **M** = Liste (zusätzlich bis 8 Zeilen `rows`), **L** = Diagramm
  * (zusätzlich Balken aus `series`, bis 31 Punkte). Kopf: Icon, Titel, Zahnrad (nur mit `settings`), ✕ Entfernen (nie bei `required`).
@@ -20,37 +21,37 @@ export default {
 >
     <header class="ldd-widget__head">
         <mt-icon v-if="widget.icon" :name="widget.icon" size="14px" class="ldd-widget__icon" />
-        <h3 class="ldd-widget__title" :title="title">{{ title }}</h3>
-        <mt-icon v-if="required" name="regular-lock" size="12px" class="ldd-widget__lock" v-tooltip="$tc('ldd-design.widget.required')" />
+        <h3 class="ldd-widget__title" :title="heading">{{ heading }}</h3>
+        <mt-icon v-if="isRequired" name="regular-lock" size="12px" class="ldd-widget__lock" v-tooltip="$tc('ldd-design.widget.required')" />
         <span class="ldd-widget__tools">
             <button
                 v-if="hasSettings"
                 type="button"
                 class="ldd-widget__tool"
-                :aria-label="$t('ldd-design.widget.settingsOf', { name: title })"
+                :aria-label="$t('ldd-design.widget.settingsOf', { name: heading })"
                 v-tooltip="$tc('ldd-design.widget.settings')"
-                @click.stop="$emit('settings', item)"
+                @click.stop="$emit('settings', current)"
             ><mt-icon name="regular-cog-s" size="14px" /></button>
             <button
-                v-if="editing && !required"
+                v-if="editing && !isRequired"
                 type="button"
                 class="ldd-widget__tool is--remove"
-                :aria-label="$t('ldd-design.widget.removeOf', { name: title })"
+                :aria-label="$t('ldd-design.widget.removeOf', { name: heading })"
                 v-tooltip="$tc('ldd-design.widget.remove')"
-                @click.stop="$emit('remove', item)"
+                @click.stop="$emit('remove', current)"
             ><mt-icon name="regular-times-s" size="14px" /></button>
         </span>
     </header>
 
-    <div v-if="editing && sizes.length > 1" class="ldd-widget__sizes" role="group" :aria-label="$tc('ldd-design.widget.size')">
+    <div v-if="editing && sizeOptions.length > 1" class="ldd-widget__sizes" role="group" :aria-label="$tc('ldd-design.widget.size')">
         <button
-            v-for="option in sizes"
+            v-for="option in sizeOptions"
             :key="option"
             type="button"
-            :aria-pressed="option === size ? 'true' : 'false'"
-            :class="{ 'is--active': option === size }"
+            :aria-pressed="option === currentSize ? 'true' : 'false'"
+            :class="{ 'is--active': option === currentSize }"
             v-tooltip="$tc('ldd-design.widget.sizes.' + option)"
-            @click.stop="$emit('resize', item, option)"
+            @click.stop="$emit('resize', option, current)"
         >{{ option.toUpperCase() }}</button>
     </div>
 
@@ -60,7 +61,7 @@ export default {
         :href="target ? '#' : null"
         @click="onOpen"
     >
-        <slot :size="size" :data="data" :loading="loading" :error="error">
+        <slot :size="currentSize" :data="tileData" :widget="widget" :loading="loading" :error="error">
             <p v-if="error" class="ldd-widget__error">
                 <mt-icon name="regular-exclamation-triangle" size="14px" />
                 {{ $tc('ldd-design.widget.error') }}
@@ -72,7 +73,7 @@ export default {
                 <span v-if="compare" class="ldd-widget__text">{{ compare }}</span>
                 <span v-if="hint" class="ldd-widget__text">{{ hint }}</span>
 
-                <ul v-if="size !== 's' && rows.length" class="ldd-widget__rows">
+                <ul v-if="currentSize !== 's' && rows.length" class="ldd-widget__rows">
                     <li v-for="(row, index) in rows" :key="index">
                         <a v-if="row.to && !editing && !target" href="#" @click.prevent.stop="$emit('open', row.to)">{{ row.label }}</a>
                         <span v-else>{{ row.label }}</span>
@@ -80,7 +81,7 @@ export default {
                     </li>
                 </ul>
 
-                <div v-if="size === 'l' && bars.length" class="ldd-widget__chart" role="img" :aria-label="chartLabel">
+                <div v-if="currentSize === 'l' && bars.length" class="ldd-widget__chart" role="img" :aria-label="chartLabel">
                     <i
                         v-for="(bar, index) in bars"
                         :key="index"
@@ -88,7 +89,7 @@ export default {
                         :title="bar.title"
                     />
                 </div>
-                <p v-if="!loading && empty" class="ldd-widget__empty">{{ $tc('ldd-design.widget.empty') }}</p>
+                <p v-if="!loading && isEmpty" class="ldd-widget__empty">{{ empty || $tc('ldd-design.widget.empty') }}</p>
             </template>
         </slot>
     </component>
@@ -97,12 +98,22 @@ export default {
     emits: ['open', 'settings', 'remove', 'resize'],
 
     props: {
-        /** Katalog-Eintrag: { key, label, icon?, sizes?, settings?, required? } */
-        widget: { type: Object, required: true },
-        /** Widget auf der Seite: { id, key, size, settings, required? } (fehlt es, gilt der Katalog-Eintrag) */
+        /** Widget aus Ordo (mit `data`) oder Katalog-Eintrag: { id?, key, label, icon?, size, sizes?, required?, settingsSchema?, to?, data? } */
+        widget: { type: Object, required: false, default: () => ({}) },
+        /** Widget auf der Seite, wenn getrennt vom Katalog-Eintrag geführt: { id, key, size, settings, required? } */
         item: { type: Object, required: false, default: null },
-        /** Kachel-Daten (7.23) oder null */
+        /** Kachel-Daten (7.23); Vorgabe `widget.data`. `tile` ist derselbe Wert unter anderem Namen. */
         data: { type: Object, required: false, default: null },
+        tile: { type: Object, required: false, default: null },
+        title: { type: String, required: false, default: null },
+        size: { type: String, required: false, default: null },
+        sizes: { type: Array, required: false, default: null },
+        required: { type: Boolean, required: false, default: undefined },
+        /** Ziel der ganzen Fläche; Vorgabe `data.to`, sonst `widget.to` */
+        to: { type: Object, required: false, default: null },
+        state: { type: String, required: false, default: null },
+        /** Text für den ruhigen leeren Zustand; Vorgabe „Keine Daten“ */
+        empty: { type: String, required: false, default: null },
         loading: { type: Boolean, required: false, default: false },
         error: { type: Boolean, required: false, default: false },
         /** Startseite wird bearbeitet: Größe, Entfernen, Ziehen; kein Sprung ins Ziel */
@@ -110,50 +121,60 @@ export default {
     },
 
     computed: {
-        size() {
-            return widgetSize(this.item?.size || this.widget.size);
+        /** Das Widget, das die Ereignisse tragen: `item`, sonst `widget`. */
+        current() {
+            return this.item || this.widget;
         },
 
-        sizes() {
-            const list = Array.isArray(this.widget.sizes) && this.widget.sizes.length ? this.widget.sizes.map(widgetSize) : [this.size];
+        tileData() {
+            return this.data || this.tile || this.widget.data || null;
+        },
+
+        currentSize() {
+            return widgetSize(this.size || this.item?.size || this.widget.size);
+        },
+
+        sizeOptions() {
+            const source = this.sizes || this.widget.sizes;
+            const list = Array.isArray(source) && source.length ? source.map(widgetSize) : [this.currentSize];
 
             return WIDGET_SIZES.filter((size) => list.includes(size));
         },
 
-        required() {
-            return !!(this.widget.required || this.item?.required);
+        isRequired() {
+            return this.required !== undefined ? this.required : !!(this.widget.required || this.item?.required);
         },
 
         hasSettings() {
-            return Array.isArray(this.widget.settings) && this.widget.settings.length > 0;
+            return widgetSchema(this.widget).length > 0;
         },
 
-        title() {
-            return widgetText(this, this.data?.label || this.widget.label) || this.widget.key;
+        heading() {
+            return this.title || widgetText(this, this.widget.label || this.tileData?.label) || this.widget.key || '';
         },
 
         target() {
-            return this.editing ? null : (this.data?.to || this.widget.to || null);
+            return this.editing ? null : (this.to || this.tileData?.to || this.widget.to || null);
         },
 
         format() {
-            return this.data?.format || 'number';
+            return this.tileData?.format || 'number';
         },
 
         value() {
-            return formatWidgetValue(this.data?.value, this.format);
+            return formatWidgetValue(this.tileData?.value, this.format);
         },
 
         unit() {
-            return ['number', 'text'].includes(this.format) && !this.loading ? (this.data?.unit || '') : '';
+            return ['number', 'text'].includes(this.format) && !this.loading ? (this.tileData?.unit || '') : '';
         },
 
         hint() {
-            return widgetText(this, this.data?.hint || this.data?.text || '');
+            return widgetText(this, this.tileData?.hint || this.tileData?.text || '');
         },
 
         compare() {
-            const compare = this.data?.compare;
+            const compare = this.tileData?.compare;
             if (!compare || compare.value === undefined || compare.value === null) {
                 return '';
             }
@@ -164,9 +185,9 @@ export default {
         },
 
         rows() {
-            const limit = this.size === 'l' ? 5 : 8;
+            const limit = this.currentSize === 'l' ? 5 : 8;
 
-            return (this.data?.rows || this.data?.items || []).slice(0, limit).map((row) => ({
+            return (this.tileData?.rows || this.tileData?.items || []).slice(0, limit).map((row) => ({
                 label: widgetText(this, row.label),
                 value: row.value === undefined || row.value === null ? '' : formatWidgetValue(row.value, row.format || this.format),
                 to: row.to || null,
@@ -174,7 +195,7 @@ export default {
         },
 
         bars() {
-            const series = Array.isArray(this.data?.series) ? this.data.series.slice(-31) : [];
+            const series = Array.isArray(this.tileData?.series) ? this.tileData.series.slice(-31) : [];
             const max = Math.max(0, ...series.map((bar) => Number(bar.value) || 0));
 
             return series.map((bar) => ({
@@ -187,17 +208,17 @@ export default {
             return this.bars.map((bar) => bar.title).join(', ');
         },
 
-        empty() {
-            return !this.data || (this.data.value === undefined && !this.rows.length && !this.bars.length);
+        isEmpty() {
+            return !this.tileData || (this.tileData.value === undefined && !this.rows.length && !this.bars.length);
         },
 
         classes() {
             return [
-                `is--${this.size}`,
-                this.data?.state ? `is--${this.data.state}` : null,
+                `is--${this.currentSize}`,
+                (this.state || this.tileData?.state) ? `is--${this.state || this.tileData.state}` : null,
                 {
                     'is--editing': this.editing,
-                    'is--required': this.required,
+                    'is--required': this.isRequired,
                     'is--link': !!this.target,
                     'is--error': this.error,
                 },

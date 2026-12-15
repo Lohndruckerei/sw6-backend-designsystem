@@ -1,13 +1,14 @@
-import { widgetText, WIDGET_PERIODS } from '../../widget';
+import { widgetSchema, widgetText, widgetValues, WIDGET_PERIODS } from '../../widget';
 import { workspaces } from '../../workspace';
 
 /**
  * Einstellungen eines Widgets (ab 4.6, DESIGN.md 7.34): Formular aus den `settings` des Katalog-Eintrags.
  *
- *   <ldd-widget-settings v-if="settingsItem" :widget="catalog[settingsItem.key]" :item="settingsItem"
+ *   <ldd-widget-settings v-if="settingsItem" :widget="settingsItem"
  *       @save="({ id, settings }) => …" @close="settingsItem = null" />
  *
- * Arten: `period` (Heute/Woche/Monat), `station` (Auswahl aus den Ordo-Stationen des Benutzers, oder `options`), `mine` und `bool`
+ * Schema aus `settingsSchema` (Ordo) oder einem Array `settings`; Werte aus `item.settings` bzw. `widget.settings`.
+ * Arten: `text` (Textfeld, z. B. Notiz), `period` (Heute/Woche/Monat), `station` (Auswahl aus den Ordo-Stationen des Benutzers, oder `options`), `mine` und `bool`
  * (Schalter, z. B. „nur meine“), `select` (mit `options: [{ value, label }]`). Werte ohne Eingabe: `default`.
  */
 export default {
@@ -22,6 +23,11 @@ export default {
     <template v-for="field in fields" :key="field.name">
         <mt-switch
             v-if="field.type === 'bool' || field.type === 'mine'"
+            v-model="values[field.name]"
+            :label="field.label"
+        />
+        <mt-textarea
+            v-else-if="field.type === 'text'"
             v-model="values[field.name]"
             :label="field.label"
         />
@@ -44,16 +50,18 @@ export default {
 
     props: {
         widget: { type: Object, required: true },
-        item: { type: Object, required: true },
+        /** Widget auf der Seite, wenn getrennt vom Katalog-Eintrag; sonst trägt `widget` die Werte */
+        item: { type: Object, required: false, default: null },
         /** Auswahl für `station`, sonst die Stationen aus der Leiste (Ordo) */
         stations: { type: Array, required: false, default: null },
     },
 
     data() {
         const values = {};
-        (this.widget.settings || []).forEach((field) => {
-            const stored = this.item.settings?.[field.name];
-            const fallback = ['bool', 'mine'].includes(field.type) ? false : (field.type === 'station' ? '' : null);
+        const stored0 = widgetValues(this.widget, this.item);
+        widgetSchema(this.widget).forEach((field) => {
+            const stored = stored0[field.name];
+            const fallback = ['bool', 'mine'].includes(field.type) ? false : (['station', 'text'].includes(field.type) ? '' : null);
             const value = stored !== undefined ? stored : (field.default ?? fallback);
             values[field.name] = field.type === 'station' && value === null ? '' : value;
         });
@@ -83,7 +91,7 @@ export default {
         },
 
         fields() {
-            return (this.widget.settings || []).map((field) => {
+            return widgetSchema(this.widget).map((field) => {
                 const label = widgetText(this, field.label) || this.$tc(`ldd-design.widget.setting.${field.type}`);
                 let options = (field.options || []).map((option) => ({ value: option.value, label: widgetText(this, option.label) }));
                 if (field.type === 'period' && !options.length) {
@@ -104,7 +112,7 @@ export default {
             Object.entries(this.values).forEach(([name, value]) => {
                 settings[name] = value === '' ? null : value;
             });
-            this.$emit('save', { id: this.item.id, settings });
+            this.$emit('save', { id: (this.item || this.widget).id, settings });
         },
     },
 };
