@@ -1294,6 +1294,39 @@ führt `handler` bzw. `@action` mit `{ key, reason, target, checks }` aus.
 - **Letzte Station:** „Abschließen“ (Haken), sonst gleich. **Verzweigung** (Ordo `back`/`move` targets, Reklamation „Entscheiden“ mit eigenen Zuständen): derselbe Knopf, die Ziele stehen im Dialog. **Zwei Schritte (Proba):** ein Knopf „Weiter an Produktion“, die Freigabe ist ein Pflichtpunkt im Dialog; das Plugin ruft dahinter beide Schritte nacheinander auf.
 - **Daten:** Ordo Vertrag 5.13: `forward.next { label, stationIds[], final }` (Ergänzung in 1.39), `targets` an `back`/`move`; Schreiben `POST …/position/{id}/action/{key}` mit `{ reason?, target? }`. Die Komponente ruft selbst nichts auf.
 
+### 7.40 Begriffsverzeichnis, Teil 2: Sachen, Übergänge, Dialogknöpfe (Entwurf ab 4.12, Testtag 20.12.)
+Benutzer 20.12.2026: Begriffe, die Stationen oder Arbeitsplätze übergreifen, heißen **überall gleich** (ergänzt 7.16 und die Regel vom 14.12.). Gilt für alle sichtbaren Texte (Snippets,
+Tooltips, Hilfen, Meldungen), nicht für technische Schlüssel. Die Plugins gleichen ihre Snippets beim Einbau von `ldd-next-step` (7.38) an. Neue Paare melden die Sitzungen an Admin-Design.
+**Status: Entwurf, offene Punkte mit (?) warten auf Entscheidung des Benutzers.**
+
+**Sachen** (ein Wort je Sache)
+| Sache | Begriff (de-DE) | en-GB | nicht mehr |
+|---|---|---|---|
+| Was der Kunde im Shop bestellt hat (Bestellnummer) | „Bestellung“ | “Order” | „Auftrag“ für dieselbe Sache |
+| Eine Zeile der Bestellung (Produkt, Menge); das, was durch die Stationen läuft | „Position“ | “Line item” | „Artikel“, „Auftrag“ |
+| Ein Arbeitsgang einer Position an einer Maschine (Opus) (?) | „Arbeitsgang“ | “Operation” | „Job“ |
+| Der Weg einer Position durch die Stationen | „Weg“ | “Route” | „Auftragsweg“, „Workflow“ |
+| Eingerichteter Ort mit Aufgabe (RIP, Verpackung, Versand) | „Station“ | “Station” | „Sammelstation“ in Texten (?) |
+| Zusammenstellung der Stationen eines Benutzers | „Arbeitsplatz“ | “Workspace” | „Bereich“, „Modul“ |
+| Dasselbe Päckchen/Karton mit mehreren Positionen | „Sendung“ | “Shipment” | „Paket“ (nur das Paket des Paketdienstes) |
+| Einzelnes Dokument/Eintrag zu einer Position oder Bestellung | „Akte“ | “File” | „Detail“, „Karte“ |
+
+**Übergänge** (der Knopf ist immer derselbe, 7.38; der Zustand danach steht als Status)
+| Handlung | Knopf (de-DE) | en-GB | statt bisher |
+|---|---|---|---|
+| Position an die nächste Station geben | „Weiter an {Station}“ | “Continue to {station}” | Opus „Fertig“, „Versand fertig“, „Verpackung fertig“; Proba „Übergeben“, „Für Produktion freigeben“; Ordo „Status ändern“ |
+| Letzte Station beenden | „Abschließen“ | “Complete” | Vectura „Als versendet melden“; Ordo „Versandbereit“ (als Knopf) |
+| Eine Arbeit beginnen (Nebenschritt) | „Start“ | “Start” | „Prüfung beginnen“, „Verpacken beginnen“ |
+| An eine frühere Station geben | „Zurück“ | “Back” | (7.16) |
+| Andere Station als im Weg | „Umleiten“ | “Reroute” | (7.16) |
+| Etwas stimmt nicht | „Problem melden“ | “Report problem” | (7.16) |
+
+**Status** (Zustand der Position, nie als Knopf): „Wartet“ · „In Arbeit“ · „Angehalten“ · „Für Produktion frei“ (7.16) · „Versandbereit“ · „Teilweise versendet“ · „Versendet“ · „Abgeschlossen“.
+Der Status „Versandbereit“ ist das Ergebnis von „Weiter an Versand“, nie die Beschriftung eines Knopfes.
+
+**Dialogknöpfe** (überall gleich, rechts unten): links „Abbrechen“ (sekundär), rechts die **Handlung als Name**, primär: „Weiter an {Station}“, „Abschließen“, „Zurück“, „Problem melden“, „Umleiten“, „Speichern“, „Löschen“ (kritisch).
+Nie „Weiter“, „OK“, „Ja“ oder „Bestätigen“ als Dialogknopf, außer im Grund-Dialog ohne eigene Handlung (`ldd-reason-modal`, Vorgabe „Bestätigen“).
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
