@@ -20,6 +20,9 @@ import { ACTION_ORDER, ACTION_RARE } from '../../constants';
  *   <!-- in einer Listenzeile: -->
  *   <ldd-station-actions compact :actions="…" @action="run" />
  *
+ * **Weiter-Knopf (ab 4.10, 7.38):** hat die Hauptaktion `next: { label, final }` (Ordo `forward.next`), erscheint statt des Knopfes `ldd-next-step`
+ * (Name „Weiter an <Station>“ bzw. „Abschließen“; optional `targets`, `checks`, `substeps`, `requiresSubsteps`, `reasonRequired`).
+ *
  * Je Eintrag: `key` (forward, back, move, skip, reroute, hold, resume, problem, followup, contact; Beschriftung und Icon aus der Vorlage;
  * jeder andere Schlüssel oder `specific` = Fachaktion mit `label`/`icon` vom Plugin), `main`, `disabled`, `tooltip`, `variant`,
  * `reason: true|false` (Vorgabe siehe STANDARD) und optional `handler(context)` (context = `context`-Prop plus `reason`, bei
@@ -61,6 +64,23 @@ export default {
                 v-bind="action.contact || {}"
                 :compact="compact"
                 @contact="onContact(action, $event)"
+            />
+            <ldd-next-step
+                v-else-if="action.isMain && action.next"
+                ref="nextStep"
+                :next="action.next"
+                :targets="action.targets || []"
+                :checks="action.checks || []"
+                :substeps="action.substeps || []"
+                :requires-substeps="!!action.requiresSubsteps"
+                :reason-required="!!action.reasonRequired"
+                :text="action.text || ''"
+                :compact="compact"
+                :busy="isBusy"
+                :disabled="!!action.disabled"
+                :error="nextError"
+                @substep="onSubstep(action, $event)"
+                @next="onNext(action, $event)"
             />
             <mt-button
                 v-else
@@ -185,6 +205,7 @@ export default {
             followup: null,
             followupDate: '',
             followupNote: '',
+            nextError: null,
         };
     },
 
@@ -346,6 +367,38 @@ export default {
             this.$emit('action', { key: 'contact', reason: null, contact: event });
             if (typeof action.handler === 'function') {
                 Promise.resolve().then(() => action.handler({ ...this.context, contact: event })).catch(() => null);
+            }
+        },
+
+        /** ab 4.10 (7.38): Hauptknopf mit `next` ist der Weiter-Knopf; Dialog bleibt bei Fehler offen */
+        onNext(action, { target, reason, checks }) {
+            this.nextError = null;
+            const close = () => this.$refs.nextStep?.[0]?.closeDialog?.() ?? this.$refs.nextStep?.closeDialog?.();
+            this.$emit('action', { key: action.key, reason: reason || null, target, checks });
+            if (typeof action.handler !== 'function') {
+                close();
+
+                return;
+            }
+            this.running = true;
+            Promise.resolve()
+                .then(() => action.handler({ ...this.context, reason: reason || null, target, checks }))
+                .then(close)
+                .catch((error) => {
+                    this.nextError = error?.response?.data?.errors?.[0]?.detail || error?.message || this.$tc('ldd-design.nextStep.failed');
+                })
+                .finally(() => {
+                    this.running = false;
+                    workspaces()?.refresh?.();
+                    this.load();
+                });
+        },
+
+        onSubstep(action, key) {
+            const step = (action.substeps || []).find((item) => item.key === key);
+            this.$emit('action', { key: `substep:${key}`, reason: null });
+            if (typeof step?.handler === 'function') {
+                Promise.resolve().then(() => step.handler({ ...this.context })).catch(() => null).finally(() => this.load());
             }
         },
 

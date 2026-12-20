@@ -3275,3 +3275,39 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         font-size: 13px;
     }
 }
+
+// Weiter-Knopf (4.10, DESIGN.md 7.38)
+.ldd-next-step {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+
+    &__checks,
+    &__targets {
+        margin: 0 0 12px;
+        padding: 8px 12px;
+        border: 1px solid var(--ldd-border, #d1d9e0);
+        border-radius: 6px;
+
+        legend {
+            padding: 0 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+
+    &__check,
+    &__target {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 0;
+        cursor: pointer;
+
+        em {
+            color: var(--ldd-text-muted, #52667a);
+            font-style: normal;
+        }
+    }
+}

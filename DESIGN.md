@@ -33,6 +33,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.10.0 (Testtag 20.12., Weiter-Knopf):** `ldd-next-step`, ein Hauptknopf „Weiter an <Station>“ an jeder Station und Akte (**7.38**), auch als Hauptaktion von `ldd-station-actions` (`next`). Rein ergänzend.
 > **Seit Vorlage 4.9.0 (Testtag A3, Leiste aufräumen):** Zähler `info` (grau, zählt nicht als Arbeit), rohe Zähler `counts` auch für ausgeblendete Einträge, ruhige Stationen eingeklappt, „Startseite“ nur bei mehreren Arbeitsplätzen, `ldd-station-head` (**7.37**). Rein ergänzend.
 > **Seit Vorlage 4.8.0 (Testtag A5, mit Ordo):** `orderTarget`/`registerOrderOpener` (Bestellung immer als Akte) und Knopf `ldd-shopware-order-button` (**7.36**). Rein ergänzend.
 > **Seit Vorlage 4.7.0 (Testtag 15.12., A7):** Dringlichkeit je Position `ldd-urgency-chip` und `urgency.js` sowie Ampel im Kopf (**7.35**). Rein ergänzend.
@@ -1276,6 +1277,22 @@ this.$router.push(orderTarget({ orderId, lineItemId }));                        
 - **Lange Gruppen einklappen (L4):** Hat ein Arbeitsplatz ab **6 Stationen**, stehen die ohne Arbeit (Zahl 0, keine Zahl oder graue Info-Zahl, nie die aktive) unter „+N ohne Arbeit“ (mindestens 2); ein Klick zeigt sie, „Nur Stationen mit Arbeit“ klappt zurück. Der Zustand wird je Benutzer im Browser gemerkt. Bei mehreren Arbeitsplätzen ist nur der Arbeitsplatz der aktuellen Seite aufgeklappt (Vorgabe, wie bisher).
 - **Eine Startseite (L5):** Hat der Benutzer genau **einen** Arbeitsplatz, entfällt „Startseite“ oben; der Arbeitsplatzkopf führt auf dieselbe Seite.
 - **Stationskopf `ldd-station-head` (L3):** ein Seitenkopf für Stationsseiten, die der Rahmenkopf nicht liefert: Titel mit Zahl (`count`, `count-info` grau), optional `subtitle`, darunter `ldd-station-bar` (Slots `search`, `filters`, `tools`, Prop `tools`, Ereignisse `tool`, `reset-filters`), zuunterst die eingeklappte Erklärkarte (`info`). Im `ldd-workspace-frame` steht der Titel schon im Rahmenkopf: dort nur `ldd-station-bar` im Slot `station-bar` (7.30).
+
+### 7.38 Ein Weiter-Knopf an jeder Station: `ldd-next-step` (ab 4.10, Testtag 20.12.)
+Benutzer 20.12.2026: Der Knopf zur Weiterleitung oder Freigabe an die nächste Station soll in allen Stationen und Arbeitsplätzen **gleich aussehen, am gleichen Platz stehen und gleich heißen**.
+```html
+<ldd-next-step :next="{ label: 'Verpackung', final: false }" :targets="[{ key: 'back', label: 'Datenprüfung', reasonRequired: true }]"
+    :checks="[{ key: 'ok', label: 'Alles geprüft' }]" :substeps="[{ key: 'start', label: 'Start', icon: 'regular-play', done: started }]"
+    requires-substeps @substep="onSubstep" @next="({ target, reason, checks }) => weiter(target, reason)" />
+```
+In der Aktionsleiste (7.20) genügt `{ key: 'forward', main: true, next: { label, final }, targets, checks, substeps }`: Die Leiste setzt dann `ldd-next-step` an die feste erste Stelle und
+führt `handler` bzw. `@action` mit `{ key, reason, target, checks }` aus.
+- **Name:** immer „Weiter an <Station>“; an der letzten Station (Versand) „Abschließen“ (`next.final`); kompakt in Listenzeilen „Weiter“ mit vollem Namen im Tooltip. Namen wie „Für Produktion freigeben“, „Fertig“, „Übergeben“, „Status ändern“ als Hauptknopf entfallen.
+- **Platz und Aussehen:** genau **ein** Hauptknopf (primär, Pfeil bzw. Haken) je Station/Akte, in der Aktionsleiste an erster Stelle. Fachaktionen (Paketschein erstellen, Datencheck) sind sekundär daneben.
+- **Nebenschritte** (Start, Prüfung beginnen): `substeps`, sekundär links vom Hauptknopf, nur bis `done`; `requires-substeps` sperrt den Hauptknopf (Tooltip „Erst „Start“ ausführen“).
+- **Dialog** nur wenn nötig (Prüfpunkte, mehrere Ziele, Pflichtnotiz), sonst führt der Klick direkt aus. Aufbau immer gleich (auf `ldd-reason-modal`): Titel · Kurzinfo · Prüfpunkte (Pflichtpunkte sperren) · Ziel (nur bei Verzweigung, Vorgabe „Regelweg“) · Notiz · Abbrechen / Bestätigen. Weicht das Ziel vom Regelweg ab oder verlangt es `reasonRequired`, ist die Notiz Pflicht. Der Dialog bleibt bei Fehlern offen (`error`).
+- **Letzte Station:** „Abschließen“ (Haken), sonst gleich. **Verzweigung** (Ordo `back`/`move` targets, Reklamation „Entscheiden“ mit eigenen Zuständen): derselbe Knopf, die Ziele stehen im Dialog. **Zwei Schritte (Proba):** ein Knopf „Weiter an Produktion“, die Freigabe ist ein Pflichtpunkt im Dialog; das Plugin ruft dahinter beide Schritte nacheinander auf.
+- **Daten:** Ordo Vertrag 5.13: `forward.next { label, stationIds[], final }` (Ergänzung in 1.39), `targets` an `back`/`move`; Schreiben `POST …/position/{id}/action/{key}` mit `{ reason?, target? }`. Die Komponente ruft selbst nichts auf.
 
 ## 8. CSS- und Code-Regeln
 
