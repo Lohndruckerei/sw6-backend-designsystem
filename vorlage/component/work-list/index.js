@@ -11,7 +11,7 @@
  *   </ldd-work-list>
  *
  * - **Auswahl** (`v-model:selected`, Array von Schlüsseln): „Alle auswählen“ wählt die gezeigten Einträge; Slot `card` bekommt `selected` und `toggle(on)`.
- *   Bei gruppierten Karten wählt das Plugin je Position (`ldd-work-card positions`); die Liste zählt `selected.length`.
+ *   Bei gruppierten Karten (`ldd-work-card positions`) mit `:selection-keys="(item) => item.positions.map((p) => p.id)"` zählen Auswahl, „Alle auswählen“ und Zähler je Position (4.14); `toggle(on)` setzt alle Positionen der Karte.
  * - **Sammelleiste** erscheint bei Auswahl: „{n} gewählt“, `Auswahl aufheben` und der Hauptknopf `bulk` (Props von `ldd-next-step`, mit `next-label`
  *   „Weiter an {Station} ({n})“) → Ereignis `next-all`. Slot `bulk` für weitere Sammelaktionen.
  * - **Blättern und Mehr laden:** `total`, `page`, `limit` → Seitenschalter unten (Ereignis `page`) und „Mehr laden“, solange nicht alles gezeigt wird (`more`).
@@ -72,6 +72,11 @@ export default {
         loading: { type: Boolean, default: false },
         /** Name der nächsten Station für die Sammelleiste: „Weiter an {Station} ({n})“ */
         nextLabel: { type: String, default: '' },
+        /**
+         * Auswahl je Position (4.14): `(item) => [positionId, …]` für gruppierte Karten. „Alle auswählen“ und der Zähler
+         * arbeiten dann mit diesen Schlüsseln statt mit dem `item-key` der Karte; ohne Angabe wie bisher ein Schlüssel je Karte.
+         */
+        selectionKeys: { type: Function, default: null },
     },
 
     computed: {
@@ -80,7 +85,7 @@ export default {
         },
 
         keys() {
-            return this.items.map((item) => item[this.itemKey]);
+            return this.items.flatMap((item) => this.keysOf(item));
         },
 
         allSelected() {
@@ -93,12 +98,21 @@ export default {
     },
 
     methods: {
+        keysOf(item) {
+            return this.selectionKeys ? this.selectionKeys(item) : [item[this.itemKey]];
+        },
+
+        /** Karte gilt als gewählt, wenn alle ihre Schlüssel gewählt sind (mindestens einer vorhanden) */
         isSelected(item) {
-            return this.selected.includes(item[this.itemKey]);
+            const keys = this.keysOf(item);
+
+            return keys.length > 0 && keys.every((key) => this.selected.includes(key));
         },
 
         toggle(item, on) {
-            this.select(item[this.itemKey], on);
+            const keys = this.keysOf(item);
+            const rest = this.selected.filter((value) => !keys.includes(value));
+            this.$emit('update:selected', on ? [...rest, ...keys] : rest);
         },
 
         /** auch für Scanner: `select(key)` wählt, `select(key, false)` löst */

@@ -34,6 +34,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
 > **4.13.1:** Korrektur einer fehlenden Klammer in `design.scss` (Merge-Rest aus 4.11/4.12, brach den Sass-Build). Sonst wie 4.13.0.
+> **4.14.0:** Hauptpunkt „Lohndruckerei“ im Shopware-Menü (`mainmenu.js`, `mainMenuEntry`, Abschnitt 7.44) und `ldd-work-list` mit `selection-keys` (Auswahl und Zähler je Position bei gruppierten Karten, 7.41). Nichts fällt weg.
 > **Seit Vorlage 4.13.0 (Plan Bedienung/Ablauf, 20.12.):** Regeln für Dialoge **7.42** (A2 Folge nennen, A3 sicher nach außen, A4 nichts doppelt eintippen); `ldd-next-step` mit `outbound`/`consequence`; Station „Verpacken und Versenden“, „Mein Tag“ und „Rückgängig“ in 7.41/7.43. Rein ergänzend.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
 > **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
@@ -1396,6 +1397,23 @@ Nach einer Aktion steht einige Sekunden **„Rückgängig“** zur Wahl; **Mails
 - Meldung als Toast unten (7.26) mit Handlung und Knopf „Rückgängig“ (Standard 8 s, sichtbar mit Restzeit, per Tastatur erreichbar, `prefers-reduced-motion` ohne Animation). Baustein `undoable({ label, seconds, undo, commit })`: das Plugin ruft ihn nach dem Aktionsaufruf; `undo()` nimmt die Aktion zurück, `commit()` läuft nach Ablauf.
 - **Regel für verzögerten Versand:** Schritte, die jemanden außerhalb erreichen (A3), schreiben die Mail zuerst in eine Warteschlange mit Sperrzeit (Server, z. B. 30–60 s); „Rückgängig“ löscht den Eintrag, danach wird gesendet. Was sich nicht zurücknehmen lässt (Paketschein beim Dienst erstellt), bekommt kein „Rückgängig“, sondern den A3-Dialog vorher.
 - Fachlich zuständig sind die Plugins und Ordo (Weg zurückstellen); die Vorlage liefert nur den Toast. Wird gebaut, wenn Stufe 2 steht.
+
+### 7.44 Ein Hauptpunkt „Lohndruckerei“ im Shopware-Menü (ab 4.14, Entscheidung des Benutzers 20.12.)
+Alle Lohndruckerei-Plugins teilen sich **einen** Hauptpunkt im Shopware-Hauptmenü. Eigene Hauptpunkte je Plugin (Ordo, Opus, Vectura,
+Mensura) und Einträge unter Bestellungen (Proba) oder Kataloge (LieferLotse) entfallen.
+- Aufbau: `Lohndruckerei` → oben **Arbeitsplatz** (öffnet das Startziel des Benutzers, `ld.main.workspace` leitet auf
+  `ldAdminWorkspaces.home()` weiter), darunter die **Einrichtung je Plugin** in Stationsreihenfolge: Ordo, Proba, Opus, Vectura,
+  LieferLotse, danach Mensura und Pecunia.
+- Die Vorlage registriert Elternpunkt und „Arbeitsplatz“ **einmal** (`window.ldAdminMainMenu`), egal wie viele Plugins geladen sind;
+  ist nur ein Plugin installiert, erscheint der Punkt trotzdem. Jedes Plugin bleibt allein lauffähig.
+- Das Plugin trägt nur seinen Eintrag ein: `navigation: [mainMenuEntry({ path, privilege, icon, color })]`
+  (`import { mainMenuEntry } from './ld-admin-design/mainmenu'`). Das Recht gilt je Eintrag wie bisher; ohne Recht für alle
+  Einträge blendet Shopware den Hauptpunkt aus. Label Vorgabe `ld-<plugin>.general.mainMenuItem`, Reihenfolge Vorgabe nach
+  `MAIN_MENU_ORDER`.
+- Ein Eintrag je Plugin, keine zweite Menüebene (Shopware kennt nur zwei); Unterbereiche gehören in die Seitenleiste des
+  Arbeitsplatzes bzw. in die Einrichtung selbst (Mensura: bisherige Unterpunkte werden Reiter/Bereiche seiner Einrichtungsseite).
+- Eigener Elternpunkt `parent: 'sw-order'`, `'sw-catalogue'` oder ein eigenes `id` mit Unterpunkten ist in Lohndruckerei-Plugins nicht
+  mehr erlaubt.
 
 ## 8. CSS- und Code-Regeln
 

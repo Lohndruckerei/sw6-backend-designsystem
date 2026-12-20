@@ -1,0 +1,47 @@
+/**
+ * Gemeinsamer Hauptpunkt „Lohndruckerei“ im Shopware-Hauptmenü (4.14, DESIGN.md 7.44).
+ *
+ * Der Elternpunkt `ld-main` und der erste Unterpunkt „Arbeitsplatz“ (Route `ld.main.workspace`, leitet zum Startziel des Benutzers
+ * weiter) werden von der Vorlage selbst genau einmal registriert, egal wie viele Plugins geladen sind (index.js). Jedes Plugin hängt
+ * nur seinen Einrichtungs-Eintrag ein:
+ *
+ *   import { mainMenuEntry } from './ld-admin-design/mainmenu';
+ *   navigation: [mainMenuEntry({ path: 'ld.ordo.station.setup', privilege: 'ld_ordo.setup', icon: 'regular-clipboard', color: COLOR })],
+ *
+ * Label vorgegeben: `ld-<plugin>.general.mainMenuItem` des Plugins (kann mit `label` überschrieben werden).
+ */
+export const MAIN_MENU_ID = 'ld-main';
+
+/** Reihenfolge der Unterpunkte nach Stationsreihenfolge (Schlüssel = Plugin-Schlüssel `__KEY__`). */
+export const MAIN_MENU_ORDER = {
+    'ld-ordo': 10,
+    'ld-proba': 20,
+    'ld-opus': 30,
+    'ld-vectura': 40,
+    'ld-lieferlotse': 50,
+    'ld-mensura': 60,
+    'ld-pecunia': 70,
+};
+
+/**
+ * Navigationseintrag des Plugins unter „Lohndruckerei“.
+ * @param {object} options
+ * @param {string} options.path        Routenname der Einrichtung des Plugins
+ * @param {string} [options.privilege] Recht je Eintrag, wie bisher
+ * @param {string} [options.label]     Snippet-Schlüssel; Vorgabe `__KEY__.general.mainMenuItem`
+ * @param {string} [options.icon]
+ * @param {string} [options.color]
+ * @param {string} [options.id]        Vorgabe `__KEY__-setup`
+ * @param {number} [options.position]  Vorgabe nach Stationsreihenfolge (MAIN_MENU_ORDER), sonst 100
+ */
+export function mainMenuEntry(options) {
+    const key = '__KEY__';
+
+    return {
+        id: `${key}-setup`,
+        parent: MAIN_MENU_ID,
+        label: `${key}.general.mainMenuItem`,
+        position: MAIN_MENU_ORDER[key] ?? 100,
+        ...options,
+    };
+}

@@ -1,5 +1,5 @@
 /**
- * Lohndruckerei Admin-Design 4.13.1 (Richtung B · Druckbogen) für __PLUGIN__.
+ * Lohndruckerei Admin-Design 4.14.0 (Richtung B · Druckbogen) für __PLUGIN__.
  *
  * Gemeinsames Präfix `ldd-` für alle Plugins: Der erste geladene Stand richtet Stile, Snippets, Mixins und Bausteine
  * einmal für alle ein (window.ldAdminDesign, Versionsprüfung); jedes Plugin bringt trotzdem seine Kopie mit und
@@ -11,7 +11,7 @@
  * ldd-station-actions, ldd-order-path (Stationen: registerStationType, registerStationNav, workspaceHomeRoutes); ab 4.2 ldd-page-frame
  * (Shopware-Seite im Rahmen, registerFramedPage), ldd-contact (Mail/Anrufen) und Kacheln (registerHomeTile); ab 4.3 ldd-token-editor; ab 4.4
  * ldd-reason-modal, ldd-timeline, ldd-page, ldd-detail-page, ldd-entity-list, ldd-station-bar, ldd-section(s) und die Helfer format.js und api.js; ab 4.5 sandbox-band.js (registerSandboxBand: ein gelbes Band je Seite);
- * ab 4.12 ldd-work-card/ldd-work-list (Karten je Eintrag, Kartenliste); ab 4.11 ldd-date-field (Datumsfeld mit deutschem Kalender); ab 4.10 ldd-next-step (ein Weiter-Knopf je Station); ab 4.9 ldd-station-head und die Leiste ohne Rauschen (info-Zahlen, ruhige Stationen eingeklappt); ab 4.8 orders.js (registerOrderOpener, orderTarget) und ldd-shopware-order-button; ab 4.7 ldd-urgency-chip und urgency.js (Dringlichkeit, Ampel im Kopf); ab 4.6 ldd-workspace-clock (Kopf: Datum, KW, Uhrzeit, Datenschluss, Kalender; clock.js) und die Widget-Bausteine ldd-widget,
+ * ab 4.14 mainmenu.js (mainMenuEntry: ein Hauptpunkt „Lohndruckerei“, einmal von der Vorlage registriert); ab 4.12 ldd-work-card/ldd-work-list (Karten je Eintrag, Kartenliste); ab 4.11 ldd-date-field (Datumsfeld mit deutschem Kalender); ab 4.10 ldd-next-step (ein Weiter-Knopf je Station); ab 4.9 ldd-station-head und die Leiste ohne Rauschen (info-Zahlen, ruhige Stationen eingeklappt); ab 4.8 orders.js (registerOrderOpener, orderTarget) und ldd-shopware-order-button; ab 4.7 ldd-urgency-chip und urgency.js (Dringlichkeit, Ampel im Kopf); ab 4.6 ldd-workspace-clock (Kopf: Datum, KW, Uhrzeit, Datenschluss, Kalender; clock.js) und die Widget-Bausteine ldd-widget,
  * ldd-widget-grid, ldd-widget-catalog, ldd-widget-settings (widget.js);
  * Klassen siehe design.scss und DESIGN.md.
  */
@@ -161,6 +161,44 @@ if (loaded && !replace) {
 
     Shopware.Locale.extend('de-DE', deDE);
     Shopware.Locale.extend('en-GB', enGB);
+
+    // Hauptpunkt „Lohndruckerei“ (4.14, DESIGN.md 7.44): Elternpunkt `ld-main` und „Arbeitsplatz“ genau einmal für alle Plugins;
+    // Plugins hängen sich mit mainMenuEntry() ein. Bleibt ein Plugin allein, erscheint der Punkt trotzdem.
+    if (!window.ldAdminMainMenu) {
+        window.ldAdminMainMenu = true;
+        Shopware.Component.register('ldd-main-redirect', {
+            template: '<div class="ldd-main-redirect"></div>',
+            created() {
+                const home = window.ldAdminWorkspaces?.home?.();
+                this.$router.replace(home?.route ? { name: home.route } : { name: 'sw.dashboard.index' });
+            },
+        });
+        Shopware.Module.register('ld-main', {
+            type: 'plugin',
+            name: 'ld-main',
+            title: 'ldd-design.mainMenu.title',
+            color: '#1f3a5f',
+            icon: 'regular-briefcase',
+            routes: {
+                workspace: {
+                    component: 'ldd-main-redirect',
+                    path: '/ld/arbeitsplatz',
+                    coreRoute: true,
+                },
+            },
+            navigation: [
+                { id: 'ld-main', label: 'ldd-design.mainMenu.title', color: '#1f3a5f', icon: 'regular-briefcase', position: 15 },
+                {
+                    id: 'ld-main-workspace',
+                    parent: 'ld-main',
+                    label: 'ldd-design.mainMenu.workspace',
+                    path: 'ld.main.workspace',
+                    color: '#1f3a5f',
+                    position: 1,
+                },
+            ],
+        });
+    }
 
     if (!replace) {
     Shopware.Mixin.register('ldd-design', {
