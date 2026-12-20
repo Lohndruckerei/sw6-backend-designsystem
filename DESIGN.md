@@ -1356,7 +1356,11 @@ Wer eine Station kann, kann alle. Bestand und Plan: `fragenkatalog/KOORDINATION-
 6. **Dialoge** immer `ldd-reason-modal` (mit Slot für Fachfelder) bzw. `ldd-next-step`-Dialog; „Abbrechen“ links, Handlung rechts (7.40); kein eigener `sw-modal`-Fuß.
 7. **Sammelaktionen:** Häkchen an der Karte, Sammelleiste unter der Stationsleiste mit demselben Hauptknopf („Weiter an {Station} (n)“).
 8. **Begriffe** nach 7.40; **Hilfe** je Station als eingeklappte Erklärung im Kopf.
-**Bausteine:** vorhanden `ldd-station-head`, `ldd-station-bar`, `ldd-station-actions`, `ldd-next-step`, `ldd-reason-modal`, `ldd-sections`; **neu (geplant 4.12):** `ldd-work-card` (Slots `title`, `chips`, `content`, `extra`, `footer`; Props Nummer, Kunde, Termin, Status, `next-step`, `actions`) und `ldd-work-list` (Kartenliste mit Sammelleiste, Blättern, Leerzustand).
+**Bausteine:** vorhanden `ldd-station-head`, `ldd-station-bar`, `ldd-station-actions`, `ldd-next-step`, `ldd-reason-modal`, `ldd-sections`; **neu (geplant 4.12, mit Ordo abgestimmt):**
+- `ldd-work-card`: Slots `title`, `chips` (mehrere Chips: Lieferant, Zahlstatus …), `content`, `extra`, `footer`; Props Nummer, Kunde, `quantity`, Termin, Status, `flags` (kleine Kennzeichen am Titel: Nachbestellung, Teillieferung, Reklamation), `selectable` mit `v-model:selected`, `to`/`@open` (ganze Karte klickbar, Knöpfe ausgenommen), `next-step`, `actions`, **`dense`** (kompakt, höchstens zwei Zeilen: 25 statt 6–8 Einträge je Bildschirm), **`positions[]`** (gruppierte Karte: mehrere Positionen einer Bestellung als Zeilen mit eigenem Häkchen, Termin, Status und eigenem `next-step`).
+- `ldd-work-list`: Kartenliste mit `group-by` (z. B. `orderId`), „Alle auswählen“, Sammelleiste („{n} gewählt“, „Weiter an {Station} (n)“ für alle mit gleichem nächsten Schritt; Auswahl **je Position**, nicht nur je Karte), Tastatur/Scanner (Scan markiert die Zeile), Blättern **und** „Mehr laden“, Leerzustand mit Erklärkarte.
+- `ldd-station-head` in der Akte zusätzlich: Slots `meta` (Datum, Betrag, …), `notice` (Warnung unter dem Titel, mit Link, z. B. „Rechnungskauf gesperrt“), `chips` (Arbeitsplatz-Sprung, Zahlstatus). Termin-Chip und Status im Kopf der Akte = frühester Termin und Sammelstatus; die Status je Position stehen in den Positionszeilen.
+- Tabellen bleiben für Stammdaten, Einrichtung, Statistik und Kalender.
 **Plan der Umstellung** (nacheinander): Ordo (Vorbild, mit 1.39) → Proba → Opus → Vectura → LieferLotse (nur Detail und Dialoge).
 
 ## 8. CSS- und Code-Regeln
