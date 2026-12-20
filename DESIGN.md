@@ -1330,6 +1330,35 @@ Der Status „Versandbereit“ ist das Ergebnis von „Weiter an Versand“, nie
 **Dialogknöpfe** (überall gleich, rechts unten): links „Abbrechen“ (sekundär), rechts die **Handlung als Name**, primär: „Weiter an {Station}“, „Abschließen“, „Zurück“, „Problem melden“, „Umleiten“, „Speichern“, „Löschen“ (kritisch).
 Nie „Weiter“, „OK“, „Ja“ oder „Bestätigen“ als Dialogknopf, außer im Grund-Dialog ohne eigene Handlung (`ldd-reason-modal`, Vorgabe „Bestätigen“).
 
+### 7.41 Muster „Station“: gleiches Layout an jeder Station und jedem Arbeitsplatz (Entwurf ab 4.12, Testtag 20.12., Koordination Bedienung 5)
+Benutzer 20.12.2026: Karten, Fenster und Knöpfe sind an allen Stationen und Arbeitsplätzen **gleich angeordnet**; Stationsspezifisches steht **extra**, Unwichtiges ist eingeklappt.
+Wer eine Station kann, kann alle. Bestand und Plan: `fragenkatalog/KOORDINATION-BEDIENUNG-5.md`. **Status: Entwurf, die Fragen dort warten auf den Benutzer.**
+```
+┌ Rahmen: Pfad · Datum/Uhrzeit · Glocke (7.33) ───────────────────────────────────────────────────────────────────┐
+│ Kopf ldd-station-head: Name der Station · Zähler (offen / überfällig / heute) · ? Erklärung (eingeklappt) (7.37) │
+├ Stationsleiste ldd-station-bar: links [Filter ▾] [Suchen/Scannen]        rechts Sonderfunktionen der Station (7.30) ┤
+├ Liste: eine **Karte** je Eintrag (ldd-work-card) ─────────────────────────────────────────────────────────────────┤
+│ ┌ Nummer · Kunde ─────────────────────────────────────── [Termin-Chip] [Status] ┐                               │
+│ │ Inhalt: Position, Menge, Material (ein bis zwei Zeilen)                         │                               │
+│ │ Stationsspezifisches (Slot `extra`: Paketschein, Sammelform, Prüfliste, Maschine)│                               │
+│ │ ────────────────────────────────────  [⋯ Mehr]  [Weiter an {Station}]  ◄ rechts unten, immer │                 │
+│ └──────────────────────────────────────────────────────────────────────────────┘                               │
+├ Akte (Klick): Kopf ldd-station-head (Nummer, Kunde, Termin-Chip, Status) · Aktionsleiste (7.20) mit [Weiter an …] ───┤
+│ Arbeitsfeld der Station · ▸ Weitere Angaben (ldd-sections: Bestellung, Zahlung, Versand, Notizen, Protokoll, Hilfe) │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+**Regeln (gelten an jeder Station):**
+1. **Liste = Karten** (`ldd-work-card`), feste Felder: Nummer · Kunde · Termin-Chip (`ldd-urgency-chip`) · Status · Inhalt. Tabellen nur für Stammdaten und Verwaltung (Lieferanten, Einrichtung, Auswertungen).
+2. **Hauptknopf** unten rechts in der Karte und oben links in der Aktionsleiste der Akte: immer `ldd-next-step` (7.38), nie mehrere gleichrangig, nie „je Schritt“ einzeln. Nebenaktionen (Zurück, Problem melden, Umleiten, Wiedervorlage, Kontakt) im Menü „⋯“ (7.20), Reihenfolge fest.
+3. **Stationsspezifisches** hat einen festen Bereich: in der Karte der Slot `extra` (zwischen Inhalt und Fuß), in der Akte das Arbeitsfeld. Es steht nie im Fuß neben dem Hauptknopf (Paketschein, Sendungsnummer gehören in `extra` oder in den Dialog des Hauptschritts); Sonderfunktionen der ganzen Station in die Stationsleiste rechts.
+4. **Eingeklappt** (7.31): alles, was nicht für den nächsten Schritt nötig ist (Bestellung, Zahlung, Notizen, Protokoll, Hilfe, „Heute fertig“); offen bleibt nur das Arbeitsfeld.
+5. **Kopf** immer `ldd-station-head` (Liste) bzw. in der Akte mit Nummer, Kunde, Termin-Chip und Status; kein handgebauter `ldd-header` mehr.
+6. **Dialoge** immer `ldd-reason-modal` (mit Slot für Fachfelder) bzw. `ldd-next-step`-Dialog; „Abbrechen“ links, Handlung rechts (7.40); kein eigener `sw-modal`-Fuß.
+7. **Sammelaktionen:** Häkchen an der Karte, Sammelleiste unter der Stationsleiste mit demselben Hauptknopf („Weiter an {Station} (n)“).
+8. **Begriffe** nach 7.40; **Hilfe** je Station als eingeklappte Erklärung im Kopf.
+**Bausteine:** vorhanden `ldd-station-head`, `ldd-station-bar`, `ldd-station-actions`, `ldd-next-step`, `ldd-reason-modal`, `ldd-sections`; **neu (geplant 4.12):** `ldd-work-card` (Slots `title`, `chips`, `content`, `extra`, `footer`; Props Nummer, Kunde, Termin, Status, `next-step`, `actions`) und `ldd-work-list` (Kartenliste mit Sammelleiste, Blättern, Leerzustand).
+**Plan der Umstellung** (nacheinander): Ordo (Vorbild, mit 1.39) → Proba → Opus → Vectura → LieferLotse (nur Detail und Dialoge).
+
 ## 8. CSS- und Code-Regeln
 
 - BEM mit Präfix: `p-<block>__<element>--<modifier>` (Bausteine `ldd-`, eigene Klassen des Plugins im Plugin-Präfix); Zustände als `is--active`, `is--warn`,
