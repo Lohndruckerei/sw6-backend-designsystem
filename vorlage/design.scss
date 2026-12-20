@@ -860,6 +860,13 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
             background: var(--ldd-warn-bg);
             color: var(--ldd-warn);
         }
+
+        // 4.9 (AD-2): graue Info-Zahl (Erledigtes, Übergabe, Archiv) – zählt nicht als Arbeit
+        &.is--info {
+            background: transparent;
+            color: $p-text3;
+            font-weight: 400;
+        }
     }
 
     // ----- Fuß der Leiste: Benutzermenü -----
@@ -3229,4 +3236,42 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
 
     &:hover,
     &:focus-visible { background: $p-sunken; }
+}
+
+// ---------- Leiste: ruhige Stationen eingeklappt (AD-4) und Stationskopf (AD-3), DESIGN.md 7.37, ab 4.9 ----------
+.ldd-workspace-frame__rail-quiet {
+    color: $p-text3;
+    font-size: 12px;
+}
+
+.ldd-station-head {
+    margin-bottom: 12px;
+
+    &__title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 12px;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    &__count {
+        color: $p-text2;
+        font-size: 16px;
+        font-weight: 600;
+
+        &.is--info { color: $p-text3; font-weight: 400; }
+    }
+
+    &__sub {
+        margin: 2px 0 0;
+        color: $p-text2;
+        font-size: 13px;
+    }
 }
