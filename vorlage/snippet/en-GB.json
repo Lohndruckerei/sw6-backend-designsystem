@@ -329,6 +329,9 @@
             "default": "(standard route)",
             "firstDo": "Do “{step}” first",
             "failed": "That did not work."
+        },
+        "dateField": {
+            "clear": "Clear date"
         }
     }
 }

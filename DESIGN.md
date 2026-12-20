@@ -33,6 +33,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
 > **Seit Vorlage 4.10.0 (Testtag 20.12., Weiter-Knopf):** `ldd-next-step`, ein Hauptknopf „Weiter an <Station>“ an jeder Station und Akte (**7.38**), auch als Hauptaktion von `ldd-station-actions` (`next`). Rein ergänzend.
 > **Seit Vorlage 4.9.0 (Testtag A3, Leiste aufräumen):** Zähler `info` (grau, zählt nicht als Arbeit), rohe Zähler `counts` auch für ausgeblendete Einträge, ruhige Stationen eingeklappt, „Startseite“ nur bei mehreren Arbeitsplätzen, `ldd-station-head` (**7.37**). Rein ergänzend.
 > **Seit Vorlage 4.8.0 (Testtag A5, mit Ordo):** `orderTarget`/`registerOrderOpener` (Bestellung immer als Akte) und Knopf `ldd-shopware-order-button` (**7.36**). Rein ergänzend.
@@ -1293,6 +1294,16 @@ führt `handler` bzw. `@action` mit `{ key, reason, target, checks }` aus.
 - **Dialog** nur wenn nötig (Prüfpunkte, mehrere Ziele, Pflichtnotiz), sonst führt der Klick direkt aus. Aufbau immer gleich (auf `ldd-reason-modal`): Titel · Kurzinfo · Prüfpunkte (Pflichtpunkte sperren) · Ziel (nur bei Verzweigung, Vorgabe „Regelweg“) · Notiz · Abbrechen / Bestätigen. Weicht das Ziel vom Regelweg ab oder verlangt es `reasonRequired`, ist die Notiz Pflicht. Der Dialog bleibt bei Fehlern offen (`error`).
 - **Letzte Station:** „Abschließen“ (Haken), sonst gleich. **Verzweigung** (Ordo `back`/`move` targets, Reklamation „Entscheiden“ mit eigenen Zuständen): derselbe Knopf, die Ziele stehen im Dialog. **Zwei Schritte (Proba):** ein Knopf „Weiter an Produktion“, die Freigabe ist ein Pflichtpunkt im Dialog; das Plugin ruft dahinter beide Schritte nacheinander auf.
 - **Daten:** Ordo Vertrag 5.13: `forward.next { label, stationIds[], final }` (Ergänzung in 1.39), `targets` an `back`/`move`; Schreiben `POST …/position/{id}/action/{key}` mit `{ reason?, target? }`. Die Komponente ruft selbst nichts auf.
+
+### 7.39 Datumsfeld `ldd-date-field` (ab 4.11, Testtag 20.12.)
+Shopwares `mt-datepicker` lädt die Kalendersprache im Browser nicht (`import('date-fns/locale/de-DE')` scheitert, Rückfall `enUS`): Monate und Wochentage erscheinen englisch, auch in Shopwares eigenen Feldern. Die Prop `locale` hilft nicht (nimmt nur den Tag). Darum gilt in Lohndruckerei-Plugins **`ldd-date-field`** statt `mt-datepicker`; Shopwares eigene Felder bleiben unberührt, ein Shopware-Update ändert nichts.
+```html
+<ldd-date-field v-model:value="due" :label="$tc('…')" :min-date="today" required :error="error" />
+<ldd-date-field v-model:value="start" date-type="datetime" />   <!-- ISO (UTC); date-type="time" = HH:mm -->
+```
+- Technik: natives `<input type="date|datetime-local|time">`; der Kalender des Browsers folgt dessen Sprache (de-DE, auch Wochenstart Montag), ohne Nachladen. Wert `YYYY-MM-DD`, leer = `null`. Props wie Meteor: `label`, `help-text`, `error`, `required`, `disabled`, `min-date`, `max-date`.
+- Grenze: Die Sprache bestimmt der Browser, nicht die Admin-Sprache; für die Lohndruckerei (deutsche Browser) ist das gewollt.
+- Neue Datumsfelder in Plugins nur noch so; vorhandene `mt-datepicker`/`sw-datepicker` beim nächsten Anfassen umstellen.
 
 ## 8. CSS- und Code-Regeln
 
