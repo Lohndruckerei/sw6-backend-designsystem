@@ -329,6 +329,21 @@
             "default": "(standard route)",
             "firstDo": "Do “{step}” first",
             "failed": "That did not work."
+        },
+        "workCard": {
+            "select": "Select {number}"
+        },
+        "workList": {
+            "selectAll": "Select all",
+            "selected": "{count} selected",
+            "clear": "Clear selection",
+            "nextAll": "Continue to {station} ({count})",
+            "emptyTitle": "Nothing to do",
+            "emptyText": "Nothing is waiting at this station right now.",
+            "shown": "{shown} of {total}",
+            "more": "Load more",
+            "prev": "Back",
+            "next": "Next"
         }
     }
 }

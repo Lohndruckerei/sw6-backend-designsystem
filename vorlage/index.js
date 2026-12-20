@@ -1,5 +1,5 @@
 /**
- * Lohndruckerei Admin-Design 4.10 (Richtung B · Druckbogen) für __PLUGIN__.
+ * Lohndruckerei Admin-Design 4.12 (Richtung B · Druckbogen) für __PLUGIN__.
  *
  * Gemeinsames Präfix `ldd-` für alle Plugins: Der erste geladene Stand richtet Stile, Snippets, Mixins und Bausteine
  * einmal für alle ein (window.ldAdminDesign, Versionsprüfung); jedes Plugin bringt trotzdem seine Kopie mit und
@@ -11,7 +11,7 @@
  * ldd-station-actions, ldd-order-path (Stationen: registerStationType, registerStationNav, workspaceHomeRoutes); ab 4.2 ldd-page-frame
  * (Shopware-Seite im Rahmen, registerFramedPage), ldd-contact (Mail/Anrufen) und Kacheln (registerHomeTile); ab 4.3 ldd-token-editor; ab 4.4
  * ldd-reason-modal, ldd-timeline, ldd-page, ldd-detail-page, ldd-entity-list, ldd-station-bar, ldd-section(s) und die Helfer format.js und api.js; ab 4.5 sandbox-band.js (registerSandboxBand: ein gelbes Band je Seite);
- * ab 4.10 ldd-next-step (ein Weiter-Knopf je Station); ab 4.9 ldd-station-head und die Leiste ohne Rauschen (info-Zahlen, ruhige Stationen eingeklappt); ab 4.8 orders.js (registerOrderOpener, orderTarget) und ldd-shopware-order-button; ab 4.7 ldd-urgency-chip und urgency.js (Dringlichkeit, Ampel im Kopf); ab 4.6 ldd-workspace-clock (Kopf: Datum, KW, Uhrzeit, Datenschluss, Kalender; clock.js) und die Widget-Bausteine ldd-widget,
+ * ab 4.12 ldd-work-card/ldd-work-list (Karten je Eintrag, Kartenliste); ab 4.10 ldd-next-step (ein Weiter-Knopf je Station); ab 4.9 ldd-station-head und die Leiste ohne Rauschen (info-Zahlen, ruhige Stationen eingeklappt); ab 4.8 orders.js (registerOrderOpener, orderTarget) und ldd-shopware-order-button; ab 4.7 ldd-urgency-chip und urgency.js (Dringlichkeit, Ampel im Kopf); ab 4.6 ldd-workspace-clock (Kopf: Datum, KW, Uhrzeit, Datenschluss, Kalender; clock.js) und die Widget-Bausteine ldd-widget,
  * ldd-widget-grid, ldd-widget-catalog, ldd-widget-settings (widget.js);
  * Klassen siehe design.scss und DESIGN.md.
  */
@@ -146,7 +146,7 @@ if (loaded && !replace) {
         ['ldd-design-switch', 'ldd-status', 'ldd-chip', 'ldd-transport-chip', 'ldd-tabs', 'ldd-info-card', 'ldd-tile-board',
             'ldd-picker', 'ldd-workplace-jump', 'ldd-workspace-frame', 'ldd-workspace-home', 'ldd-station-actions', 'ldd-order-path', 'ldd-help-hint',
             'ldd-page-frame', 'ldd-contact', 'ldd-token-editor', 'ldd-reason-modal', 'ldd-timeline', 'ldd-page', 'ldd-detail-page',
-            'ldd-entity-list', 'ldd-station-bar', 'ldd-section', 'ldd-sections', 'ldd-workspace-clock', 'ldd-urgency-chip', 'ldd-shopware-order-button', 'ldd-station-head', 'ldd-next-step', 'ldd-widget', 'ldd-widget-grid',
+            'ldd-entity-list', 'ldd-station-bar', 'ldd-section', 'ldd-sections', 'ldd-workspace-clock', 'ldd-urgency-chip', 'ldd-shopware-order-button', 'ldd-station-head', 'ldd-next-step', 'ldd-work-card', 'ldd-work-card-actions', 'ldd-work-list', 'ldd-widget', 'ldd-widget-grid',
             'ldd-widget-catalog', 'ldd-widget-settings'].forEach((name) => registry?.delete(name));
         document.getElementById('ld-admin-design-styles')?.remove();
         console.info(`ld-admin-design: ${loaded.version} (${loaded.plugin}) ersetzt durch ${VERSION} (__PLUGIN__).`);
@@ -226,6 +226,9 @@ if (loaded && !replace) {
     Shopware.Component.register('ldd-shopware-order-button', () => import('./component/shopware-order-button'));
     Shopware.Component.register('ldd-station-head', () => import('./component/station-head'));
     Shopware.Component.register('ldd-next-step', () => import('./component/next-step'));
+    Shopware.Component.register('ldd-work-card', () => import('./component/work-card'));
+    Shopware.Component.register('ldd-work-card-actions', () => import('./component/work-card-actions'));
+    Shopware.Component.register('ldd-work-list', () => import('./component/work-list'));
     Shopware.Component.register('ldd-widget', () => import('./component/widget'));
     Shopware.Component.register('ldd-widget-grid', () => import('./component/widget-grid'));
     Shopware.Component.register('ldd-widget-catalog', () => import('./component/widget-catalog'));

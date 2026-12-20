@@ -7,6 +7,9 @@
  *       <template #filters>…</template>
  *   </ldd-station-head>
  *
+ * Ab 4.12 für die Akte (7.41): Slot `meta` (Kunde, Datum, Betrag …), `notice` (Warnung unter dem Titel, z. B. „Rechnungskauf gesperrt“, mit Link) und
+ * `chips` (rechts: Arbeitsplatz-Sprung, Zahlstatus). Im Kopf der Akte gelten frühester Termin und Sammelstatus; Status je Position stehen in den Positionszeilen.
+ *
  * Aufbau von oben nach unten: **Titel mit Zahl** (`count`, `count-info` für eine graue Info-Zahl), optional eine Zeile `subtitle`,
  * darunter die **Stationsleiste** (`ldd-station-bar`: Filter und Suche links, Werkzeuge rechts), zuunterst die **Erklärkarte**
  * (`info`, eingeklappt, im Hilfemodus offen). Innerhalb von `ldd-workspace-frame` (Slot `station-bar`) steht der Titel schon im
@@ -23,8 +26,11 @@ export default {
             :class="{ 'is--info': countInfo }"
         >{{ count }}</span>
         <slot name="title-extra" />
+        <span v-if="$slots.chips" class="ldd-station-head__chips"><slot name="chips" /></span>
     </div>
     <p v-if="subtitle" class="ldd-station-head__sub">{{ subtitle }}</p>
+    <p v-if="$slots.meta" class="ldd-station-head__meta"><slot name="meta" /></p>
+    <div v-if="$slots.notice" class="ldd-station-head__notice" role="status"><slot name="notice" /></div>
 
     <ldd-station-bar
         v-if="$slots.filters || $slots.search || tools.length"
