@@ -1330,9 +1330,9 @@ Der Status „Versandbereit“ ist das Ergebnis von „Weiter an Versand“, nie
 **Dialogknöpfe** (überall gleich, rechts unten): links „Abbrechen“ (sekundär), rechts die **Handlung als Name**, primär: „Weiter an {Station}“, „Abschließen“, „Zurück“, „Problem melden“, „Umleiten“, „Speichern“, „Löschen“ (kritisch).
 Nie „Weiter“, „OK“, „Ja“ oder „Bestätigen“ als Dialogknopf, außer im Grund-Dialog ohne eigene Handlung (`ldd-reason-modal`, Vorgabe „Bestätigen“).
 
-### 7.41 Muster „Station“: gleiches Layout an jeder Station und jedem Arbeitsplatz (Entwurf ab 4.12, Testtag 20.12., Koordination Bedienung 5)
+### 7.41 Muster „Station“: gleiches Layout an jeder Station und jedem Arbeitsplatz (ab 4.12, Testtag 20.12., Koordination Bedienung 5)
 Benutzer 20.12.2026: Karten, Fenster und Knöpfe sind an allen Stationen und Arbeitsplätzen **gleich angeordnet**; Stationsspezifisches steht **extra**, Unwichtiges ist eingeklappt.
-Wer eine Station kann, kann alle. Bestand und Plan: `fragenkatalog/KOORDINATION-BEDIENUNG-5.md`. **Status: Entwurf, die Fragen dort warten auf den Benutzer.**
+Wer eine Station kann, kann alle. Bestand und Plan: `fragenkatalog/KOORDINATION-BEDIENUNG-5.md`. **Status: gilt (Entscheidung des Benutzers 20.12.2026: Karten an allen Stationen, in der Akte ein Hauptknopf „Weiter an …“ oben auch in Opus, Umstellung nacheinander Ordo → Proba → Opus → Vectura → LieferLotse).**
 ```
 ┌ Rahmen: Pfad · Datum/Uhrzeit · Glocke (7.33) ───────────────────────────────────────────────────────────────────┐
 │ Kopf ldd-station-head: Name der Station · Zähler (offen / überfällig / heute) · ? Erklärung (eingeklappt) (7.37) │
