@@ -34,6 +34,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
+> **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
 > **Seit Vorlage 4.10.0 (Testtag 20.12., Weiter-Knopf):** `ldd-next-step`, ein Hauptknopf „Weiter an <Station>“ an jeder Station und Akte (**7.38**), auch als Hauptaktion von `ldd-station-actions` (`next`). Rein ergänzend.
 > **Seit Vorlage 4.9.0 (Testtag A3, Leiste aufräumen):** Zähler `info` (grau, zählt nicht als Arbeit), rohe Zähler `counts` auch für ausgeblendete Einträge, ruhige Stationen eingeklappt, „Startseite“ nur bei mehreren Arbeitsplätzen, `ldd-station-head` (**7.37**). Rein ergänzend.
 > **Seit Vorlage 4.8.0 (Testtag A5, mit Ordo):** `orderTarget`/`registerOrderOpener` (Bestellung immer als Akte) und Knopf `ldd-shopware-order-button` (**7.36**). Rein ergänzend.
@@ -1363,6 +1364,15 @@ Wer eine Station kann, kann alle. Bestand und Plan: `fragenkatalog/KOORDINATION-
 - `ldd-station-head` in der Akte zusätzlich: Slots `meta` (Datum, Betrag, …), `notice` (Warnung unter dem Titel, mit Link, z. B. „Rechnungskauf gesperrt“), `chips` (Arbeitsplatz-Sprung, Zahlstatus). Termin-Chip und Status im Kopf der Akte = frühester Termin und Sammelstatus; die Status je Position stehen in den Positionszeilen.
 - Tabellen bleiben für Stammdaten, Einrichtung, Statistik und Kalender.
 **Plan der Umstellung** (nacheinander): Ordo (Vorbild, mit 1.39) → Proba → Opus → Vectura → LieferLotse (nur Detail und Dialoge).
+### 7.39 Datumsfeld `ldd-date-field` (ab 4.11, Testtag 20.12.)
+Shopwares `mt-datepicker` lädt die Kalendersprache im Browser nicht (`import('date-fns/locale/de-DE')` scheitert, Rückfall `enUS`): Monate und Wochentage erscheinen englisch, auch in Shopwares eigenen Feldern. Die Prop `locale` hilft nicht (nimmt nur den Tag). Darum gilt in Lohndruckerei-Plugins **`ldd-date-field`** statt `mt-datepicker`; Shopwares eigene Felder bleiben unberührt, ein Shopware-Update ändert nichts.
+```html
+<ldd-date-field v-model:value="due" :label="$tc('…')" :min-date="today" required :error="error" />
+<ldd-date-field v-model:value="start" date-type="datetime" />   <!-- ISO (UTC); date-type="time" = HH:mm -->
+```
+- Technik: natives `<input type="date|datetime-local|time">`; der Kalender des Browsers folgt dessen Sprache (de-DE, auch Wochenstart Montag), ohne Nachladen. Wert `YYYY-MM-DD`, leer = `null`. Props wie Meteor: `label`, `help-text`, `error`, `required`, `disabled`, `min-date`, `max-date`.
+- Grenze: Die Sprache bestimmt der Browser, nicht die Admin-Sprache; für die Lohndruckerei (deutsche Browser) ist das gewollt.
+- Neue Datumsfelder in Plugins nur noch so; vorhandene `mt-datepicker`/`sw-datepicker` beim nächsten Anfassen umstellen.
 
 ## 8. CSS- und Code-Regeln
 

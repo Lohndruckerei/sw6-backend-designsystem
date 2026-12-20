@@ -3394,4 +3394,64 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     &__pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
     &__pages { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
     &__shown { color: $p-text2; font-size: 12px; }
+// Datumsfeld (4.11, DESIGN.md 7.39)
+.ldd-date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &__label {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    &__control {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    &__input {
+        width: 100%;
+        min-height: 36px;
+        padding: 6px 10px;
+        border: 1px solid var(--ldd-border, #d1d9e0);
+        border-radius: 6px;
+        background: var(--ldd-surface, #fff);
+        color: inherit;
+        font: inherit;
+
+        &:focus-visible {
+            outline: 2px solid var(--ldd-focus, #189eff);
+            outline-offset: 1px;
+        }
+
+        &:disabled {
+            opacity: 0.6;
+        }
+    }
+
+    &__clear {
+        position: absolute;
+        right: 36px;
+        padding: 4px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    &__hint {
+        margin: 0;
+        font-size: 12px;
+        color: var(--ldd-text-muted, #52667a);
+
+        &.is--error {
+            color: var(--ldd-critical, #de294c);
+        }
+    }
+
+    &.has--error &__input {
+        border-color: var(--ldd-critical, #de294c);
+    }
 }

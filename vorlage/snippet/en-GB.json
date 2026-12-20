@@ -344,6 +344,9 @@
             "more": "Load more",
             "prev": "Back",
             "next": "Next"
+        },
+        "dateField": {
+            "clear": "Clear date"
         }
     }
 }
