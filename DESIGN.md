@@ -1304,12 +1304,14 @@ Tooltips, Hilfen, Meldungen), nicht für technische Schlüssel. Die Plugins glei
 |---|---|---|---|
 | Was der Kunde im Shop bestellt hat (Bestellnummer) | „Bestellung“ | “Order” | „Auftrag“ für dieselbe Sache |
 | Eine Zeile der Bestellung (Produkt, Menge); das, was durch die Stationen läuft | „Position“ | “Line item” | „Artikel“, „Auftrag“ |
-| Ein Arbeitsgang einer Position an einer Maschine (Opus) (?) | „Arbeitsgang“ | “Operation” | „Job“ |
+| Alles, was Opus für eine Position an den Maschinen tut (Nummer z. B. 2610019 - 1) (?) | „Arbeitsgang“ | “Job” | „Job“ |
+| Ein einzelner Maschinen-Schritt im Weg (Ordo 5.13.2) | „Schritt“ | “Step” | – |
 | Der Weg einer Position durch die Stationen | „Weg“ | “Route” | „Auftragsweg“, „Workflow“ |
 | Eingerichteter Ort mit Aufgabe (RIP, Verpackung, Versand) | „Station“ | “Station” | „Sammelstation“ in Texten (?) |
 | Zusammenstellung der Stationen eines Benutzers | „Arbeitsplatz“ | “Workspace” | „Bereich“, „Modul“ |
 | Dasselbe Päckchen/Karton mit mehreren Positionen | „Sendung“ | “Shipment” | „Paket“ (nur das Paket des Paketdienstes) |
-| Einzelnes Dokument/Eintrag zu einer Position oder Bestellung | „Akte“ | “File” | „Detail“, „Karte“ |
+| Ordos ganze Ansicht einer Bestellung mit Positionen, Weg und Protokoll (Seitenleiste „Auftrag“ heißt dann „Bestellung“ bzw. „Akte“) (?) | „Akte“ | “File” | „Auftragsakte“, „Detail“, „Karte“ |
+| Einzelner Eintrag im Protokoll der Akte | „Protokolleintrag“ | “Log entry” | – |
 
 **Übergänge** (der Knopf ist immer derselbe, 7.38; der Zustand danach steht als Status)
 | Handlung | Knopf (de-DE) | en-GB | statt bisher |
@@ -1321,7 +1323,8 @@ Tooltips, Hilfen, Meldungen), nicht für technische Schlüssel. Die Plugins glei
 | Andere Station als im Weg | „Umleiten“ | “Reroute” | (7.16) |
 | Etwas stimmt nicht | „Problem melden“ | “Report problem” | (7.16) |
 
-**Status** (Zustand der Position, nie als Knopf): „Wartet“ · „In Arbeit“ · „Angehalten“ · „Für Produktion frei“ (7.16) · „Versandbereit“ · „Teilweise versendet“ · „Versendet“ · „Abgeschlossen“.
+**Status der Position** (Ordo, nie als Knopf): Neu · Warten auf Zahlung · Daten fehlen · In Datenprüfung · Neue Daten nötig · Warten auf Kundenfreigabe · Warten auf Infos · Für Produktion frei · Beim Lieferanten bestellt · In Produktion · Angehalten · Versandbereit · **Komplett versendet** · Zugestellt · Storniert.
+**Stand** (kundensichtbar, kein Positionsstatus): „Teilweise versendet“, „Abgeschlossen“ (zugleich Shopwares Bestellstatus). **Zustand eines Schritts** (Opus, nicht Positionsstatus): „Wartet“, „In Arbeit“, „Angehalten“; Kennzeichnung „(Schritt)“, wo beide Listen nebeneinander stehen.
 Der Status „Versandbereit“ ist das Ergebnis von „Weiter an Versand“, nie die Beschriftung eines Knopfes.
 
 **Dialogknöpfe** (überall gleich, rechts unten): links „Abbrechen“ (sekundär), rechts die **Handlung als Name**, primär: „Weiter an {Station}“, „Abschließen“, „Zurück“, „Problem melden“, „Umleiten“, „Speichern“, „Löschen“ (kritisch).
