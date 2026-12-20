@@ -1294,23 +1294,23 @@ führt `handler` bzw. `@action` mit `{ key, reason, target, checks }` aus.
 - **Letzte Station:** „Abschließen“ (Haken), sonst gleich. **Verzweigung** (Ordo `back`/`move` targets, Reklamation „Entscheiden“ mit eigenen Zuständen): derselbe Knopf, die Ziele stehen im Dialog. **Zwei Schritte (Proba):** ein Knopf „Weiter an Produktion“, die Freigabe ist ein Pflichtpunkt im Dialog; das Plugin ruft dahinter beide Schritte nacheinander auf.
 - **Daten:** Ordo Vertrag 5.13: `forward.next { label, stationIds[], final }` (Ergänzung in 1.39), `targets` an `back`/`move`; Schreiben `POST …/position/{id}/action/{key}` mit `{ reason?, target? }`. Die Komponente ruft selbst nichts auf.
 
-### 7.40 Begriffsverzeichnis, Teil 2: Sachen, Übergänge, Dialogknöpfe (Entwurf ab 4.12, Testtag 20.12.)
+### 7.40 Begriffsverzeichnis, Teil 2: Sachen, Übergänge, Dialogknöpfe (ab 4.12, Testtag 20.12.)
 Benutzer 20.12.2026: Begriffe, die Stationen oder Arbeitsplätze übergreifen, heißen **überall gleich** (ergänzt 7.16 und die Regel vom 14.12.). Gilt für alle sichtbaren Texte (Snippets,
 Tooltips, Hilfen, Meldungen), nicht für technische Schlüssel. Die Plugins gleichen ihre Snippets beim Einbau von `ldd-next-step` (7.38) an. Neue Paare melden die Sitzungen an Admin-Design.
-**Status: Entwurf, offene Punkte mit (?) warten auf Entscheidung des Benutzers.**
+**Status: gilt (Entscheidung des Benutzers 20.12.2026: „Arbeitsgang“ statt „Job“, „Auftrag“ entfällt zugunsten von „Bestellung“ und „Akte“, „Verpackung“ statt „Sammelstation“).**
 
 **Sachen** (ein Wort je Sache)
 | Sache | Begriff (de-DE) | en-GB | nicht mehr |
 |---|---|---|---|
-| Was der Kunde im Shop bestellt hat (Bestellnummer) | „Bestellung“ | “Order” | „Auftrag“ für dieselbe Sache |
+| Was der Kunde im Shop bestellt hat (Bestellnummer) | „Bestellung“ | “Order” | „Auftrag“ |
 | Eine Zeile der Bestellung (Produkt, Menge); das, was durch die Stationen läuft | „Position“ | “Line item” | „Artikel“, „Auftrag“ |
-| Alles, was Opus für eine Position an den Maschinen tut (Nummer z. B. 2610019 - 1) (?) | „Arbeitsgang“ | “Job” | „Job“ |
+| Alles, was Opus für eine Position an den Maschinen tut (Nummer z. B. 2610019 - 1) | „Arbeitsgang“ | “Job” | „Job“ |
 | Ein einzelner Maschinen-Schritt im Weg (Ordo 5.13.2) | „Schritt“ | “Step” | – |
 | Der Weg einer Position durch die Stationen | „Weg“ | “Route” | „Auftragsweg“, „Workflow“ |
-| Eingerichteter Ort mit Aufgabe (RIP, Verpackung, Versand) | „Station“ | “Station” | „Sammelstation“ in Texten (?) |
+| Eingerichteter Ort mit Aufgabe (RIP, Verpackung, Versand) | „Station“ | “Station” | „Sammelstation“ in sichtbaren Texten |
 | Zusammenstellung der Stationen eines Benutzers | „Arbeitsplatz“ | “Workspace” | „Bereich“, „Modul“ |
 | Dasselbe Päckchen/Karton mit mehreren Positionen | „Sendung“ | “Shipment” | „Paket“ (nur das Paket des Paketdienstes) |
-| Ordos ganze Ansicht einer Bestellung mit Positionen, Weg und Protokoll (Seitenleiste „Auftrag“ heißt dann „Bestellung“ bzw. „Akte“) (?) | „Akte“ | “File” | „Auftragsakte“, „Detail“, „Karte“ |
+| Ordos ganze Ansicht einer Bestellung mit Positionen, Weg und Protokoll (auch die Seitenleiste „Auftrag“ heißt jetzt „Bestellung“ bzw. „Akte“) | „Akte“ | “File” | „Auftragsakte“, „Detail“, „Karte“ |
 | Einzelner Eintrag im Protokoll der Akte | „Protokolleintrag“ | “Log entry” | – |
 
 **Übergänge** (der Knopf ist immer derselbe, 7.38; der Zustand danach steht als Status)
