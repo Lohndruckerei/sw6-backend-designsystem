@@ -35,6 +35,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
 > **4.13.1:** Korrektur einer fehlenden Klammer in `design.scss` (Merge-Rest aus 4.11/4.12, brach den Sass-Build). Sonst wie 4.13.0.
 > **4.14.0:** Hauptpunkt „Lohndruckerei“ im Shopware-Menü (`mainmenu.js`, `mainMenuEntry`, Abschnitt 7.44) und `ldd-work-list` mit `selection-keys` (Auswahl und Zähler je Position bei gruppierten Karten, 7.41). Nichts fällt weg.
+> **4.14.1:** Korrektur: Modul `ld-main` mit `type: 'core'`, sonst verwirft Shopware den Elternpunkt (erste Ebene) und rechnet 1000 auf die Position.
 > **Seit Vorlage 4.13.0 (Plan Bedienung/Ablauf, 20.12.):** Regeln für Dialoge **7.42** (A2 Folge nennen, A3 sicher nach außen, A4 nichts doppelt eintippen); `ldd-next-step` mit `outbound`/`consequence`; Station „Verpacken und Versenden“, „Mein Tag“ und „Rückgängig“ in 7.41/7.43. Rein ergänzend.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
 > **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.

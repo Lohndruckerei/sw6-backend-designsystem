@@ -1,5 +1,5 @@
 /**
- * Lohndruckerei Admin-Design 4.14.0 (Richtung B · Druckbogen) für __PLUGIN__.
+ * Lohndruckerei Admin-Design 4.14.1 (Richtung B · Druckbogen) für __PLUGIN__.
  *
  * Gemeinsames Präfix `ldd-` für alle Plugins: Der erste geladene Stand richtet Stile, Snippets, Mixins und Bausteine
  * einmal für alle ein (window.ldAdminDesign, Versionsprüfung); jedes Plugin bringt trotzdem seine Kopie mit und
@@ -173,8 +173,9 @@ if (loaded && !replace) {
                 this.$router.replace(home?.route ? { name: home.route } : { name: 'sw.dashboard.index' });
             },
         });
+        // type 'core': Shopware verwirft bei 'plugin' Navigationseinträge der ersten Ebene (module.factory) und addiert 1000 auf die Position
         Shopware.Module.register('ld-main', {
-            type: 'plugin',
+            type: 'core',
             name: 'ld-main',
             title: 'ldd-design.mainMenu.title',
             color: '#1f3a5f',
