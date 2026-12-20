@@ -33,6 +33,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > (Abschnitt **7.22**, `registerFramedPage`, zuerst die Bestellansicht als Akte, mit Akten-Fenster für den zweiten Bildschirm), Kacheln der
 > Plugins auf den Startseiten mit persönlicher Auswahl und Reihenfolge (**7.23**, `registerHomeTile`) und die Knöpfe Mail (Outlook) und Anrufen
 > (Starface) (**7.24**, `ldd-contact`). Rein ergänzend; Umstellung 9e.
+> **Seit Vorlage 4.13.0 (Plan Bedienung/Ablauf, 20.12.):** Regeln für Dialoge **7.42** (A2 Folge nennen, A3 sicher nach außen, A4 nichts doppelt eintippen); `ldd-next-step` mit `outbound`/`consequence`; Station „Verpacken und Versenden“, „Mein Tag“ und „Rückgängig“ in 7.41/7.43. Rein ergänzend.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
 > **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
 > **Seit Vorlage 4.10.0 (Testtag 20.12., Weiter-Knopf):** `ldd-next-step`, ein Hauptknopf „Weiter an <Station>“ an jeder Station und Akte (**7.38**), auch als Hauptaktion von `ldd-station-actions` (`next`). Rein ergänzend.
@@ -1373,6 +1374,27 @@ Shopwares `mt-datepicker` lädt die Kalendersprache im Browser nicht (`import('d
 - Technik: natives `<input type="date|datetime-local|time">`; der Kalender des Browsers folgt dessen Sprache (de-DE, auch Wochenstart Montag), ohne Nachladen. Wert `YYYY-MM-DD`, leer = `null`. Props wie Meteor: `label`, `help-text`, `error`, `required`, `disabled`, `min-date`, `max-date`.
 - Grenze: Die Sprache bestimmt der Browser, nicht die Admin-Sprache; für die Lohndruckerei (deutsche Browser) ist das gewollt.
 - Neue Datumsfelder in Plugins nur noch so; vorhandene `mt-datepicker`/`sw-datepicker` beim nächsten Anfassen umstellen.
+
+**Ergänzung 20.12. (Plan Bedienung/Ablauf, Stufe 2):**
+- **A1 Ein Arbeitsschritt, ein Knopf, ein Ort.** Was fachlich ein Schritt ist, ist **ein** Knopf an **einer** Station. Proba: „Für Produktion freigeben“ und „Übergeben“ werden ein Schritt „Weiter an Produktion“ (Freigabe als Pflichtpunkt im Dialog, 7.38). Opus „Verpacken“ und Vectura „Paketschein“ werden **eine Station „Verpacken und Versenden“**.
+  Technisch (**Entwurf, mit Ordo abzustimmen, Ordo führt Stationen und Weg**): die Station ist ein Stationstyp von Ordo; Opus und Vectura liefern ihre Inhalte als Beiträge in festen Slots (`pack` = Prüfliste und Sendungsgruppe aus Opus, `ship` = Paketschein, Sendungsnummer, Versandmeldung aus Vectura) in **einer** `ldd-work-card` je Sendung; der Hauptknopf bleibt `ldd-next-step` („Abschließen“). Welches Plugin welchen Slot füllt, ohne dass sie einander kennen (lose Kopplung), regelt eine kleine Registrierung (z. B. `registerStationPart(typeKey, { slot, order, component })`); sie wird gebaut, sobald Ordo die Stationsform bestätigt hat.
+- **A5 „Mein Tag“** (Startseite jedes Mitarbeiters, macht Ordo): braucht **keinen neuen Baustein**: Widget im `ldd-widget-grid` (7.34) „Meine Aufgaben“ = `ldd-work-list` mit `ldd-work-card dense`, sortiert mit `byUrgency` (7.35), je Aufgabe der Hauptknopf `ldd-next-step`; nur eigene offene Aufgaben, Stationen als Chip. Erster Eintrag ist die dringendste Aufgabe.
+
+### 7.42 Regeln für Dialoge und Knöpfe: Folge nennen, sicher nach außen, nichts doppelt eintippen (ab 4.13, Plan Bedienung/Ablauf A2–A4)
+Benutzer 20.12.2026 („Alle“ zehn Vorschläge). Gilt für **jeden** Dialog und Hauptknopf, jedes Plugin setzt es bei seiner Umstellung um.
+- **A2 Jeder Dialog sagt, was danach passiert.** Ein Satz im Dialog (`text` von `ldd-reason-modal`, `consequence` bzw. Vorgabe „Danach geht es an {Station}.“ in `ldd-next-step`), konkret und mit Namen: „Geht danach automatisch an Mimaki A.“, „Die Position bleibt hier, bis der Kunde neue Daten schickt.“ Vorbild: Opus.
+- **A3 Sicherer Standard nach außen.** Alles, was **Kunde oder Lieferant erreicht** (Mail, Mängelrüge, Rückfrage, Ersatzlieferung, Versandmeldung, Druckdaten anfordern), geht nie ohne kurze Bestätigung raus:
+  1. Der Knopf öffnet einen Dialog; `ldd-next-step` mit `outbound="den Kunden"` erzwingt ihn und zeigt „Das geht an den Kunden.“ (gelber Hinweis).
+  2. **Keine Vorgabe steht auf „senden“ oder „gesendet“:** Schalter wie „Mail senden“ sind aus, Status wie „Gesendet“ nie vorgewählt; wer senden will, entscheidet bewusst. Der Bestätigungsknopf nennt die Handlung („Mängelrüge senden“), nie „OK“.
+  3. Interne Schritte bleiben ohne Dialog, wenn nichts zu prüfen ist (7.38). Nachträglich zurücknehmen: siehe 7.43 (A6).
+  Gegenbeispiele vom Testtag: Mängelrüge mit Vorgabe „Gesendet“; „Ersatz versenden“ ohne Rückfrage.
+- **A4 Nichts doppelt eintippen.** Was das System weiß, ist vorbelegt: Restmenge im Paketschein-Dialog, Wunschbetrag im Preisnachlass-Dialog, Kunde/Anschrift aus der Bestellung, Empfänger und Betreff aus der Akte, Datum = nächster Werktag bei Wiedervorlage. Ein Feld ohne Vorbelegung braucht einen Grund; vorbelegte Felder bleiben änderbar. Gleiche Angaben nie in zwei Dialogen hintereinander abfragen.
+
+### 7.43 Kurz rückgängig (Entwurf, Stufe 3, Plan A6; erst nach der Layout-Umstellung)
+Nach einer Aktion steht einige Sekunden **„Rückgängig“** zur Wahl; **Mails und Meldungen nach außen gehen erst danach raus.** Entwurf:
+- Meldung als Toast unten (7.26) mit Handlung und Knopf „Rückgängig“ (Standard 8 s, sichtbar mit Restzeit, per Tastatur erreichbar, `prefers-reduced-motion` ohne Animation). Baustein `undoable({ label, seconds, undo, commit })`: das Plugin ruft ihn nach dem Aktionsaufruf; `undo()` nimmt die Aktion zurück, `commit()` läuft nach Ablauf.
+- **Regel für verzögerten Versand:** Schritte, die jemanden außerhalb erreichen (A3), schreiben die Mail zuerst in eine Warteschlange mit Sperrzeit (Server, z. B. 30–60 s); „Rückgängig“ löscht den Eintrag, danach wird gesendet. Was sich nicht zurücknehmen lässt (Paketschein beim Dienst erstellt), bekommt kein „Rückgängig“, sondern den A3-Dialog vorher.
+- Fachlich zuständig sind die Plugins und Ordo (Weg zurückstellen); die Vorlage liefert nur den Toast. Wird gebaut, wenn Stufe 2 steht.
 
 ## 8. CSS- und Code-Regeln
 

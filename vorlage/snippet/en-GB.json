@@ -328,7 +328,9 @@
             "target": "Where to?",
             "default": "(standard route)",
             "firstDo": "Do “{step}” first",
-            "failed": "That did not work."
+            "failed": "That did not work.",
+            "outbound": "This goes to {recipient}. Please check briefly before you confirm.",
+            "after": "Afterwards it goes to {station}."
         },
         "workCard": {
             "select": "Select {number}"

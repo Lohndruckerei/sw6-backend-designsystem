@@ -3455,3 +3455,15 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         border-color: var(--ldd-critical, #de294c);
     }
 }
+
+.ldd-next-step__outbound {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid $p-border;
+    border-left: 3px solid var(--ldd-warning, #ff9800);
+    border-radius: 4px;
+    font-size: 13px;
+}

@@ -17,6 +17,9 @@
  * - **Nebenschritte** (`substeps`, z. B. Start, Prüfung beginnen): sekundäre Knöpfe links neben dem Hauptknopf, nur bis `done`. Mit
  *   `requires-substeps` bleibt der Hauptknopf gesperrt (Tooltip nennt den Grund), bis alle erledigt sind.
  * - Slot `checks` für eigene Prüffelder im Dialog; dann sperrt `can-confirm` = false die Bestätigung.
+ * - **Sicher nach außen (ab 4.13, 7.42 A3):** `outbound="den Kunden"` (wer es erreicht: Kunde, Lieferant) erzwingt den Dialog mit Hinweis „Geht an …“; nichts steht
+ *   auf „senden“ vorbelegt, die Bestätigung nennt die Handlung. `consequence` sagt, was danach passiert („Geht danach automatisch an Mimaki A“, A2); ohne Angabe
+ *   zeigt der Dialog „Danach: {Station}“ aus `next.label`.
  * Die Komponente ruft nichts auf: sie meldet `next` mit `{ target, reason, checks }`; `target` ist `null` beim Regelweg, sonst `{ key, … }`.
  * Das Plugin führt aus und schließt den Dialog nicht selbst (`@next`, danach `busy`/`error`); `error` bleibt im Dialog sichtbar.
  */
@@ -51,7 +54,7 @@ export default {
     <ldd-reason-modal
         v-if="open"
         :title="dialogTitle"
-        :text="text"
+        :text="dialogText"
         :confirm-label="confirmText"
         :required="noteRequired"
         :label="$tc('ldd-design.nextStep.note')"
@@ -61,6 +64,10 @@ export default {
         @confirm="confirm"
         @close="open = false"
     >
+        <p v-if="outbound" class="ldd-next-step__outbound" role="alert">
+            <mt-icon name="regular-envelope" size="14px" />
+            <span>{{ $tc('ldd-design.nextStep.outbound', 0, { recipient: outbound }) }}</span>
+        </p>
         <fieldset v-if="checks.length" class="ldd-next-step__checks">
             <legend>{{ $tc('ldd-design.nextStep.checks') }}</legend>
             <label v-for="check in checks" :key="check.key" class="ldd-next-step__check">
@@ -103,6 +110,10 @@ export default {
         error: { type: String, default: null },
         /** zusätzliche Bedingung aus dem Slot `checks` */
         canConfirm: { type: Boolean, default: true },
+        /** wer es erreicht („den Kunden“, „den Lieferanten“): erzwingt den Dialog mit Hinweis (7.42 A3) */
+        outbound: { type: String, default: '' },
+        /** was danach passiert (7.42 A2); Vorgabe „Danach: {Station}“ */
+        consequence: { type: String, default: '' },
         /** Dialog erzwingen, auch ohne Prüfpunkte und Ziele */
         dialog: { type: Boolean, default: false },
     },
@@ -118,6 +129,12 @@ export default {
 
         label() {
             return this.next?.label || '';
+        },
+
+        dialogText() {
+            const after = this.consequence || (this.final || !this.label ? '' : this.$tc('ldd-design.nextStep.after', 0, { station: this.label }));
+
+            return [this.text, after].filter(Boolean).join(' ');
         },
 
         buttonText() {
@@ -180,7 +197,7 @@ export default {
         },
 
         needsDialog() {
-            return this.dialog || this.checks.length > 0 || !!this.$slots.checks || this.targets.length > 0 || this.reasonRequired;
+            return this.dialog || !!this.outbound || this.checks.length > 0 || !!this.$slots.checks || this.targets.length > 0 || this.reasonRequired;
         },
     },
 
