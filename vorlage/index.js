@@ -1,5 +1,5 @@
 /**
- * Lohndruckerei Admin-Design 4.14.1 (Richtung B · Druckbogen) für __PLUGIN__.
+ * Lohndruckerei Admin-Design 4.15.1 (Richtung B · Druckbogen) für __PLUGIN__.
  *
  * Gemeinsames Präfix `ldd-` für alle Plugins: Der erste geladene Stand richtet Stile, Snippets, Mixins und Bausteine
  * einmal für alle ein (window.ldAdminDesign, Versionsprüfung); jedes Plugin bringt trotzdem seine Kopie mit und
