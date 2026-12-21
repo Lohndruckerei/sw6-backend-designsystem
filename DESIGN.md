@@ -36,6 +36,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > **4.13.1:** Korrektur einer fehlenden Klammer in `design.scss` (Merge-Rest aus 4.11/4.12, brach den Sass-Build). Sonst wie 4.13.0.
 > **4.14.0:** Hauptpunkt „Lohndruckerei“ im Shopware-Menü (`mainmenu.js`, `mainMenuEntry`, Abschnitt 7.44) und `ldd-work-list` mit `selection-keys` (Auswahl und Zähler je Position bei gruppierten Karten, 7.41). Nichts fällt weg.
 > **4.14.1:** Korrektur: Modul `ld-main` mit `type: 'core'`, sonst verwirft Shopware den Elternpunkt (erste Ebene) und rechnet 1000 auf die Position.
+> **4.15.0 (Entwurf, Volltest 2):** `ldd-empty-state` (7.47), `ldd-view-note` (7.46), Hinweis „Neue Version“ nach Neubau (7.49), Regeln Zählung (7.45), Einrichtung im Rahmen (7.48). Rein ergänzend; noch nicht verteilt.
 > **Seit Vorlage 4.13.0 (Plan Bedienung/Ablauf, 20.12.):** Regeln für Dialoge **7.42** (A2 Folge nennen, A3 sicher nach außen, A4 nichts doppelt eintippen); `ldd-next-step` mit `outbound`/`consequence`; Station „Verpacken und Versenden“, „Mein Tag“ und „Rückgängig“ in 7.41/7.43. Rein ergänzend.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
 > **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
@@ -1415,6 +1416,46 @@ Mensura) und Einträge unter Bestellungen (Proba) oder Kataloge (LieferLotse) en
   Arbeitsplatzes bzw. in die Einrichtung selbst (Mensura: bisherige Unterpunkte werden Reiter/Bereiche seiner Einrichtungsseite).
 - Eigener Elternpunkt `parent: 'sw-order'`, `'sw-catalogue'` oder ein eigenes `id` mit Unterpunkten ist in Lohndruckerei-Plugins nicht
   mehr erlaubt.
+
+### 7.45 Zählregel: „zu tun“ gegenüber Info (Entwurf, ab 4.15, Volltest 2 Punkt 1, A-1 bis A-4, A-28; mit Ordo abzustimmen)
+Eine Zahl, die man nicht glauben kann, wird nicht benutzt (Lisa sah „Logistik 12“, zu tun waren 2). Deshalb gilt eine Regel für **jede** Zahl der Oberfläche.
+- **„Zu tun“** zählt eine Position, wenn sie an einer Station des Arbeitsplatzes liegt, die der Benutzer **bearbeiten** darf, **und** dort eine Handlung dieses Arbeitsplatzes ansteht (der Status wartet auf ihn). Eine Position zählt je Arbeitsplatz **höchstens einmal**.
+- **Info** (grau, `info: true`, zählt nicht, Warnton aus, 7.37 L2): Erledigtes („Heute versendet“, Archiv, Verlauf), Lieferantenstationen ohne Handlung dieses Arbeitsplatzes (INTERN, Comdatek: nur „zu tun“, wenn bestellt oder die Nummer eingetragen werden muss), jede Station, die man nur ansieht. Im Ansehen-Modus (7.46) ist alles Info.
+- **Eine Quelle:** Leiste, Startseite („Jetzt zu tun“, „Mein Tag“), Filter-Chips und die Liste lesen **denselben** Wert. Chips zählen aus derselben Abfrage wie die Liste. Die Summe eines Arbeitsplatzes ist die Summe seiner „zu tun“-Zahlen; „Mein Tag“ ist die Summe der Arbeitsplätze zum Bearbeiten. Nach jedem Laden und nach Leisten-Klick steht dieselbe Zahl da.
+- **Schreibweise:** „zu tun“ als Zahl in Hervorhebung; Info grau und ohne Zusatz. Keine Zahl ohne Liste dahinter (A-28: „1 Position“ ohne Zeile ist ein Fehler im Plugin).
+- **Zuständigkeit:** Ordo stellt den gemeinsamen Zähldienst (`counts`); Proba, Opus, Vectura und Pecunia melden je Station nur „Handlung ja/nein“ und `info`. Die Vorlage liefert die Darstellung (vorhanden seit 4.9), diese Regel und die Prüfung in der Checkliste 9.
+
+### 7.46 Ansehen ohne Recht (Entwurf, ab 4.15, Volltest 2 Punkt 2, A-5, A-7, A-9, A-10, A-38; mit Ordo abzustimmen)
+Wer eine Station, einen Arbeitsplatz oder eine Einrichtung **nur ansehen** darf, sieht **die echten Daten** und weiß, warum er nichts tun kann.
+- **Hinweiszeile** `ldd-view-note` oben unter dem Stationskopf: „Du siehst {Station} nur an. Bearbeiten darf {Rolle}.“ Ausgegraute Knöpfe tragen den Tooltip „Nur {Rolle} kann {Handlung}.“ (`action`, `inline`). **Nie** ein technischer Rechtetext („ld_ordo_position:update“).
+- **Nie still umleiten:** Ist eine Station nicht zu öffnen, steht dort der Hinweis „Diese Liste darf nur {Rolle} öffnen“, oder der Eintrag fehlt in der Leiste. Eine Station zeigt nie die Liste einer anderen Station unter ihrer Überschrift.
+- **Nie die Shopware-Fehlerseite „Zugriff verweigert“** im Rahmen: Wer einen Arbeitsplatz hat, darf dessen Einrichtung und alle Arbeitsplätze im Rahmen **mindestens ansehen**. Die Plugins schneiden „Einrichtung ansehen“ und „Einrichtung ändern“ gleich (offene Frage an den Benutzer, siehe Bericht).
+- **Startseite eines fremden Arbeitsplatzes:** zeigt die Zahlen **des Arbeitsplatzes** (Info, grau), ohne „Meine Aufgaben“ des Betrachters. „Alles erledigt“ steht nur, wenn dort wirklich nichts liegt. Die Überschrift ist **immer der Name des Arbeitsplatzes**, nie „Mein Tag“ (außer der Gesamtseite 7.41 A5). Die Widget-Vorgaben gehören je Arbeitsplatz, nicht je Benutzer.
+- **„Mein Arbeitsplatz“** in der Leiste bedeutet **bearbeiten dürfen**; steht dort „nur ansehen“, ist die Rolle falsch eingerichtet (Prüfung in der Einrichtung, V-K2, Vorschlag).
+
+### 7.47 Leerer Zustand `ldd-empty-state` (ab 4.15, Volltest 2 Punkt 3, A-4, A-18, A-39; ergänzt 7.8)
+Ein Baustein statt sieben Fassungen. Drei Fälle, immer Titel + **ein** Satz:
+| Fall | Variante | Titel | Satz |
+|---|---|---|---|
+| Station/Liste mit Arbeit ist leer | `nothing-to-do` (Vorgabe) | „Nichts zu tun“ | was hier erscheint: „Hier erscheinen Positionen, sobald sie an dieser Station ankommen.“ |
+| Stammdaten, noch nichts angelegt | `none-yet` | „Noch keine …“ (7.8) | wozu es dient, Knopf für die erste Aktion im Slot `actions` |
+| Suche/Filter ohne Treffer | `filter` | „Nichts gefunden“ | der **aktive** Filter beim Namen: „Mit dem Filter „Überfällig“ gibt es hier nichts. Wähle oben einen anderen Filter.“ |
+- **Laden vor Leeren:** Solange die Abfrage läuft, zeigt der Baustein `loading` („Wird geladen …“), **nie** vorher „Nichts zu tun“ (A-4a).
+- **Nur wenn alles leer ist:** Gibt es mehrere Abschnitte, erscheint der Leerzustand erst, wenn **alle** leer sind (A-39); nie neben einer Zeile.
+- Zeilen wie „Keine Position betroffen.“, „Kein Job wartet.“, „Nichts zur Abholung“ entfallen; die Plugins geben nur noch den einen Satz mit (`text`). Die Erklärkarte (7.9) bleibt davon getrennt. `compact` für Widgets und kleine Karten.
+
+### 7.48 Einrichtung im Arbeitsplatz-Rahmen (Entwurf, ab 4.15, Volltest 2 Punkt 5, A-12, A-20, A-40, V-K3; Umsetzung nach dem Abschlusstest)
+- Die Leiste hat **eine** Gruppe „Einrichtung“ (nicht „Ordo-Arbeitsplatz“) mit **allen** Plugins in fester Reihenfolge: Kalkulation (Mensura) → Lieferanten (LieferLotse) → Druckdaten (Proba) → Produktion (Opus) → Versand (Vectura) → Zahlungen (Pecunia) → Stationen und Rollen (Ordo). Das Shopware-Menü „Lohndruckerei“ (7.44) führt dieselben Einträge, die Reihenfolge dort folgt der Stationsreihenfolge.
+- Jeder Eintrag öffnet die **Einrichtung** des Plugins (nie eine Auswertung wie „Kennzahlen“) und **bleibt im Rahmen** (`registerFramedPage`, 7.22); kein Wechsel in die nackte Shopware-Seite.
+- **Regeln in der Einrichtung, Arbeit im Arbeitsplatz:** Zuschläge, Bedingungen, Mahnstufen, Prüfprofile, Stationen, Rollen gehören in die Einrichtung; Arbeitslisten (Erstattungen, Überfällig, „Versand-Arbeitsplatz“) nur in den Arbeitsplatz.
+- Die Plugin-Einstellungen (`config.xml`) sind eine Seite **innerhalb** der Einrichtung des Plugins (Reiter „Einstellungen“), nicht nur unter Erweiterungen → Konfiguration. Eine Einstellung steht nur in **einem** Plugin; das andere verweist dorthin.
+- Hinweis auf einen Verweis in anderes Plugin („Feiertage → Ordo-Kalender“): Link mit Ziel, kein eigener Reiter.
+
+### 7.49 Ladeverhalten und Neubau (ab 4.15, Volltest 2 Punkt 9 und 10, A-6, A-21, A-26)
+- **Neue Version:** Lädt ein Modul nicht mehr, weil es nach einem Neubau unter neuem Namen liegt (404, `vite:preloadError`), steht oben der Balken „Es gibt eine neue Version. Bitte lade die Seite neu, damit alles wieder funktioniert.“ mit Knopf „Seite neu laden“ (einmal für alle Plugins, `window.ldAdminReloadHint`). Die Seite bleibt nicht still leer.
+- **Leiste:** Bis die Gliederung geladen ist, zeigt die Leiste einen ruhigen Platzhalter, **nie** zuerst die alte Plugin-Gliederung und dann die neue (Ordo: A-6).
+- **Banner:** Im Arbeitsplatz-Rahmen erscheint kein Shopware-Update-Hinweis (Ordo/Admin-Design prüfen die Stelle, A-21).
+- **Zahlen** erscheinen erst, wenn sie geladen sind (7.45, 7.47).
 
 ## 8. CSS- und Code-Regeln
 
