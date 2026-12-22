@@ -211,7 +211,8 @@ export default {
         },
 
         pageTitle() {
-            return this.workspace ? this.workspace.name : this.$tc('ldd-design.workspace.home');
+            // „Mein Tag“ für die eigene Startseite (7.40); nur ein fremder, nur angesehener Arbeitsplatz heißt wie er selbst.
+            return this.workspace?.mode === 'view' ? this.workspace.name : this.$tc('ldd-design.workspace.home');
         },
 
         custom() {

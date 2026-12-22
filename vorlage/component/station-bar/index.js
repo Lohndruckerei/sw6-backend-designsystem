@@ -13,7 +13,7 @@
  *
  * - **Filter** (Slot `filters`) stehen eingeklappt hinter dem Knopf „Filter“; die Zahl zeigt, wie viele aktiv sind (`active-filters`).
  *   Sind Filter aktiv, steht daneben „Zurücksetzen“ (Ereignis `reset-filters`), damit kein Filter verdeckt wirkt. Der Benutzer kann sie
- *   offen lassen (gemerkt je `name` im Browser). `filter-summary` (z. B. „Datencheck: Fehler · Zahlung: offen“) erscheint zugeklappt als Text.
+ *   offen lassen (gemerkt je `name` im Browser). `filter-summary` (z. B. „Datenprüfung: Fehler · Zahlung: offen“) erscheint zugeklappt als Text.
  * - **Suche** (Slot `search`): ein Feld „Suchen oder scannen“; die Suche im Rahmenkopf bleibt für die Suche über alle Stationen.
  * - **Sonderfunktionen** (`tools`): `[{ key, label, icon?, primary?, disabled?, tooltip?, to?, handler? }]`. Die ersten `max-visible`
  *   (Vorgabe 2) als Knöpfe, alle weiteren im Menü „Werkzeuge“. `to` = Link (Router-Adresse), sonst `handler()` bzw. Ereignis `tool(key)`.

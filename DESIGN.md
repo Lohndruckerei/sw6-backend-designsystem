@@ -36,7 +36,8 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > **4.13.1:** Korrektur einer fehlenden Klammer in `design.scss` (Merge-Rest aus 4.11/4.12, brach den Sass-Build). Sonst wie 4.13.0.
 > **4.14.0:** Hauptpunkt „Lohndruckerei“ im Shopware-Menü (`mainmenu.js`, `mainMenuEntry`, Abschnitt 7.44) und `ldd-work-list` mit `selection-keys` (Auswahl und Zähler je Position bei gruppierten Karten, 7.41). Nichts fällt weg.
 > **4.14.1:** Korrektur: Modul `ld-main` mit `type: 'core'`, sonst verwirft Shopware den Elternpunkt (erste Ebene) und rechnet 1000 auf die Position.
-> **4.15.0 (Entwurf, Volltest 2):** `ldd-empty-state` (7.47), `ldd-view-note` (7.46), Hinweis „Neue Version“ nach Neubau (7.49), Regeln Zählung (7.45), Einrichtung im Rahmen (7.48). Rein ergänzend; noch nicht verteilt.
+> **4.14.2:** Korrektur A-16: Stationen eines angemeldeten Typs (`registerStationType`) gelten als „bearbeiten“, wenn der Benutzer das `editPrivilege` **des Typs** hat, unabhängig vom Recht des Arbeitsplatzes, in dem die Liste hängt. Fehlt es, steht die Station auf „Nur ansehen“, auch mit `ld_ordo_position:update`. Listen-Stationen unverändert. Nur Anzeige; Schreibrechte prüft weiter der Server.
+> **4.15.0 (Volltest 2 und Begriffe, Entscheidungen des Benutzers 22.12.):** `ldd-empty-state` (7.47), `ldd-view-note` (7.46), Hinweis „Neue Version“ nach Neubau (7.49), Regeln Zählung (7.45), Einrichtung im Rahmen (7.48), neue Wörter (7.40), Menünamen nach Aufgabe (7.44), Startseite „Mein Tag“, Einrichtung ohne Recht mit Hinweiszeile (7.46), Anrede in Kundenmails (7.50). Rein ergänzend.
 > **Seit Vorlage 4.13.0 (Plan Bedienung/Ablauf, 20.12.):** Regeln für Dialoge **7.42** (A2 Folge nennen, A3 sicher nach außen, A4 nichts doppelt eintippen); `ldd-next-step` mit `outbound`/`consequence`; Station „Verpacken und Versenden“, „Mein Tag“ und „Rückgängig“ in 7.41/7.43. Rein ergänzend.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
 > **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
@@ -1295,7 +1296,7 @@ Benutzer 20.12.2026: Der Knopf zur Weiterleitung oder Freigabe an die nächste S
 In der Aktionsleiste (7.20) genügt `{ key: 'forward', main: true, next: { label, final }, targets, checks, substeps }`: Die Leiste setzt dann `ldd-next-step` an die feste erste Stelle und
 führt `handler` bzw. `@action` mit `{ key, reason, target, checks }` aus.
 - **Name:** immer „Weiter an <Station>“; an der letzten Station (Versand) „Abschließen“ (`next.final`); kompakt in Listenzeilen „Weiter“ mit vollem Namen im Tooltip. Namen wie „Für Produktion freigeben“, „Fertig“, „Übergeben“, „Status ändern“ als Hauptknopf entfallen.
-- **Platz und Aussehen:** genau **ein** Hauptknopf (primär, Pfeil bzw. Haken) je Station/Akte, in der Aktionsleiste an erster Stelle. Fachaktionen (Paketschein erstellen, Datencheck) sind sekundär daneben.
+- **Platz und Aussehen:** genau **ein** Hauptknopf (primär, Pfeil bzw. Haken) je Station/Akte, in der Aktionsleiste an erster Stelle. Fachaktionen (Paketschein erstellen, Datenprüfung) sind sekundär daneben.
 - **Nebenschritte** (Start, Prüfung beginnen): `substeps`, sekundär links vom Hauptknopf, nur bis `done`; `requires-substeps` sperrt den Hauptknopf (Tooltip „Erst „Start“ ausführen“).
 - **Dialog** nur wenn nötig (Prüfpunkte, mehrere Ziele, Pflichtnotiz), sonst führt der Klick direkt aus. Aufbau immer gleich (auf `ldd-reason-modal`): Titel · Kurzinfo · Prüfpunkte (Pflichtpunkte sperren) · Ziel (nur bei Verzweigung, Vorgabe „Regelweg“) · Notiz · Abbrechen / Bestätigen. Weicht das Ziel vom Regelweg ab oder verlangt es `reasonRequired`, ist die Notiz Pflicht. Der Dialog bleibt bei Fehlern offen (`error`).
 - **Letzte Station:** „Abschließen“ (Haken), sonst gleich. **Verzweigung** (Ordo `back`/`move` targets, Reklamation „Entscheiden“ mit eigenen Zuständen): derselbe Knopf, die Ziele stehen im Dialog. **Zwei Schritte (Proba):** ein Knopf „Weiter an Produktion“, die Freigabe ist ein Pflichtpunkt im Dialog; das Plugin ruft dahinter beide Schritte nacheinander auf.
@@ -1304,14 +1305,14 @@ führt `handler` bzw. `@action` mit `{ key, reason, target, checks }` aus.
 ### 7.40 Begriffsverzeichnis, Teil 2: Sachen, Übergänge, Dialogknöpfe (ab 4.12, Testtag 20.12.)
 Benutzer 20.12.2026: Begriffe, die Stationen oder Arbeitsplätze übergreifen, heißen **überall gleich** (ergänzt 7.16 und die Regel vom 14.12.). Gilt für alle sichtbaren Texte (Snippets,
 Tooltips, Hilfen, Meldungen), nicht für technische Schlüssel. Die Plugins gleichen ihre Snippets beim Einbau von `ldd-next-step` (7.38) an. Neue Paare melden die Sitzungen an Admin-Design.
-**Status: gilt (Entscheidung des Benutzers 20.12.2026: „Arbeitsgang“ statt „Job“, „Auftrag“ entfällt zugunsten von „Bestellung“ und „Akte“, „Verpackung“ statt „Sammelstation“).**
+**Status: gilt (Entscheidung des Benutzers 20.12.2026: „Arbeitsgang“ statt „Job“, „Auftrag“ entfällt zugunsten von „Bestellung“ und „Akte“, „Verpackung“ statt „Sammelstation“; ergänzt am 22.12.2026, siehe „Wörter seit 22.12.“: „Arbeitsauftrag“ statt „Job“, „Arbeitsgang“ statt „Prozess“).**
 
 **Sachen** (ein Wort je Sache)
 | Sache | Begriff (de-DE) | en-GB | nicht mehr |
 |---|---|---|---|
 | Was der Kunde im Shop bestellt hat (Bestellnummer) | „Bestellung“ | “Order” | „Auftrag“ |
 | Eine Zeile der Bestellung (Produkt, Menge); das, was durch die Stationen läuft | „Position“ | “Line item” | „Artikel“, „Auftrag“ |
-| Alles, was Opus für eine Position an den Maschinen tut (Nummer z. B. 2610019 - 1) | „Arbeitsgang“ | “Job” | „Job“ |
+| Alles, was Opus für eine Position an den Maschinen tut (Nummer z. B. 2610019 - 1) | „Arbeitsauftrag“ | “Work order” | „Job“, „Arbeitsgang“ (bis 21.12.) |
 | Ein einzelner Maschinen-Schritt im Weg (Ordo 5.13.2) | „Schritt“ | “Step” | – |
 | Der Weg einer Position durch die Stationen | „Weg“ | “Route” | „Auftragsweg“, „Workflow“ |
 | Eingerichteter Ort mit Aufgabe (RIP, Verpackung, Versand) | „Station“ | “Station” | „Sammelstation“ in sichtbaren Texten |
@@ -1319,6 +1320,22 @@ Tooltips, Hilfen, Meldungen), nicht für technische Schlüssel. Die Plugins glei
 | Dasselbe Päckchen/Karton mit mehreren Positionen | „Sendung“ | “Shipment” | „Paket“ (nur das Paket des Paketdienstes) |
 | Ordos ganze Ansicht einer Bestellung mit Positionen, Weg und Protokoll (auch die Seitenleiste „Auftrag“ heißt jetzt „Bestellung“ bzw. „Akte“) | „Akte“ | “File” | „Auftragsakte“, „Detail“, „Karte“ |
 | Einzelner Eintrag im Protokoll der Akte | „Protokolleintrag“ | “Log entry” | – |
+
+**Wörter seit 22.12.2026** (Entscheidung des Benutzers zu Volltest 2; nur sichtbare Texte, keine technischen Schlüssel)
+| Sache | Begriff (de-DE) | en-GB | nicht mehr |
+|---|---|---|---|
+| Gerät in der Produktion (z. B. Mimaki A) | „Maschine“ | “Machine” | – |
+| Ort mit Aufgabe im Arbeitsplatz (Leiste) | „Station“ | “Station” | „Maschine“ für eine Arbeitsplatz-Station |
+| Art der Bearbeitung in Opus (Drucken, Schneiden, Kaschieren) | „Arbeitsgang“ | “Operation” | „Prozess“ |
+| Regeln, welche Arbeitsgänge eine Position durchläuft | „Weg durch die Produktion“ | “Production route” | „Routing“, „Routing-Regeln“ |
+| Regeln probeweise durchrechnen | „Probelauf“ | “Dry run” | „Simulator“ |
+| Firma, die das Paket befördert (DHL, DPD, Deutsche Post) | „Paketdienst“ | “Parcel service” | „Carrier“, „Versanddienstleister“ |
+| Prüfung der Druckdaten (Station, Arbeitsplatz, Aktion) | „Datenprüfung“ | “File check” | „Datencheck“, „Daten-Check“ |
+| Übergabe an die Buchhaltung | „Export für Lexware“, darunter klein „Format DATEV“; Spalte „Lexware“ | “Export for Lexware” | „DATEV-Export“ |
+| Hilfsfunktionen und Sprünge einer Station | Menü „Werkzeuge“ (Stationsleiste `tools`), überall mit denselben Einträgen | “Tools” | Werkzeuge als direkter Sprung |
+| Startseite, eine je Person | „Mein Tag“ | “My day” | „Startseite“, Name des Arbeitsplatzes (außer beim bloßen Ansehen eines fremden Arbeitsplatzes) |
+
+Jedes Plugin hinterlegt für seine Entitäten `global.entities.<entität>` (Einzahl und Mehrzahl), sonst zeigt Shopware in Suche und Verlauf rohe Schlüssel.
 
 **Übergänge** (der Knopf ist immer derselbe, 7.38; der Zustand danach steht als Status)
 | Handlung | Knopf (de-DE) | en-GB | statt bisher |
@@ -1412,6 +1429,17 @@ Mensura) und Einträge unter Bestellungen (Proba) oder Kataloge (LieferLotse) en
   (`import { mainMenuEntry } from './ld-admin-design/mainmenu'`). Das Recht gilt je Eintrag wie bisher; ohne Recht für alle
   Einträge blendet Shopware den Hauptpunkt aus. Label Vorgabe `ld-<plugin>.general.mainMenuItem`, Reihenfolge Vorgabe nach
   `MAIN_MENU_ORDER`.
+- **Namen nach Aufgabe** (Benutzer 22.12.2026), nie der Plugin-Name. Im Menü, in der Leiste und in der Einrichtung:
+
+  | Plugin | Name |
+  |---|---|
+  | Ordo | „Stationen und Rollen“ |
+  | Proba | „Druckdaten“ |
+  | Opus | „Produktion“ |
+  | Vectura | „Versand“ |
+  | LieferLotse | „Lieferanten“ |
+  | Mensura | „Kalkulation“ |
+  | Pecunia | „Zahlungen“ (die Kachel in der Einrichtung heißt „Zahlungsregeln“) |
 - Ein Eintrag je Plugin, keine zweite Menüebene (Shopware kennt nur zwei); Unterbereiche gehören in die Seitenleiste des
   Arbeitsplatzes bzw. in die Einrichtung selbst (Mensura: bisherige Unterpunkte werden Reiter/Bereiche seiner Einrichtungsseite).
 - Eigener Elternpunkt `parent: 'sw-order'`, `'sw-catalogue'` oder ein eigenes `id` mit Unterpunkten ist in Lohndruckerei-Plugins nicht
@@ -1426,12 +1454,17 @@ Eine Zahl, die man nicht glauben kann, wird nicht benutzt (Lisa sah „Logistik 
 - **Stand heute (Ordo, 21.12.):** Ordo zählt seine Stationen auf dem Server (`stations/counts`), fremde Stationen zählt die Leiste über deren `counts` bzw. `entries` mit `info`; „Jetzt zu tun“ der Startseite übernimmt `info` aus der Leiste. Ein gemeinsamer Zähldienst (V-K1), „je Arbeitsplatz einmal“ und das Nicht-Zählen der Lieferantenstationen (A-3) sind **Entscheidungen des Benutzers** und noch nicht gebaut; bis dahin muss jedes Plugin seine Info-Einträge selbst mit `info: true` melden (z. B. Vectura „Heute versendet“).
 - **Zuständigkeit (nach der Entscheidung zu V-K1):** Ordo stellt den gemeinsamen Zähldienst (`counts`); Proba, Opus, Vectura und Pecunia melden je Station nur „Handlung ja/nein“ und `info`. Die Vorlage liefert die Darstellung (vorhanden seit 4.9), diese Regel und die Prüfung in der Checkliste 9.
 
-### 7.46 Ansehen ohne Recht (Entwurf, ab 4.15, Volltest 2 Punkt 2, A-5, A-7, A-9, A-10, A-38; mit Ordo abzustimmen)
+### 7.46 Ansehen ohne Recht (ab 4.15, Volltest 2 Punkt 2, A-5, A-7, A-9, A-10, A-38)
 Wer eine Station, einen Arbeitsplatz oder eine Einrichtung **nur ansehen** darf, sieht **die echten Daten** und weiß, warum er nichts tun kann.
 - **Hinweiszeile** `ldd-view-note` oben unter dem Stationskopf: „Du siehst {Station} nur an. Bearbeiten darf {Rolle}.“ Ausgegraute Knöpfe tragen den Tooltip „Nur {Rolle} kann {Handlung}.“ (`action`, `inline`). **Nie** ein technischer Rechtetext („ld_ordo_position:update“).
 - **Nie still umleiten:** Ist eine Station nicht zu öffnen, steht dort der Hinweis „Diese Liste darf nur {Rolle} öffnen“, oder der Eintrag fehlt in der Leiste. Eine Station zeigt nie die Liste einer anderen Station unter ihrer Überschrift.
-- **Nie die Shopware-Fehlerseite „Zugriff verweigert“** im Rahmen: Wer einen Arbeitsplatz hat, darf dessen Einrichtung und alle Arbeitsplätze im Rahmen **mindestens ansehen**. „Einrichtung ansehen“ braucht ein eigenes Recht je Plugin (heute kennt z. B. Ordo nur `ld_ordo.setup` = ändern): eine **Vertragsänderung** und deshalb eine Entscheidung des Benutzers (offene Frage, siehe Bericht); bis dahin gilt: stilles Umleiten und Shopware-Fehlerseite vermeiden, stattdessen Hinweiszeile.
-- **Startseite eines fremden Arbeitsplatzes:** zeigt die Zahlen **des Arbeitsplatzes** (Info, grau), ohne „Meine Aufgaben“ des Betrachters. „Alles erledigt“ steht nur, wenn dort wirklich nichts liegt. Die Überschrift ist **immer der Name des Arbeitsplatzes**, nie „Mein Tag“ (außer der Gesamtseite 7.41 A5). Die Widget-Vorgaben gehören je Arbeitsplatz, nicht je Benutzer.
+- **Nie die Shopware-Fehlerseite „Zugriff verweigert“** im Rahmen und nie still umleiten.
+- **Einrichtung ohne Recht** (Benutzer 22.12.2026): **Nach dem Abschlusstest** bekommt jedes Plugin ein eigenes Recht „Einrichtung ansehen“ (Vertragsergänzung je Plugin). **Bis dahin** zeigt die Einrichtung ohne Recht statt der Fehlerseite eine Hinweiszeile. Muster:
+  1. Die Route der Einrichtung verlangt **kein** `meta.privilege` (sonst greift die Fehlerseite); der Menüeintrag behält sein Recht.
+  2. Die Seite prüft das Recht selbst: `v-if="!acl.can('<plugin>.setup')"` zeigt `<ldd-view-note action="die Einrichtung ansehen und ändern" who="die Administration" />`, sonst nichts laden und nichts anzeigen.
+     Mit Leserecht (später „Einrichtung ansehen“) zeigt sie die echten Daten, Knöpfe ausgegraut.
+  3. Schreibrechte prüft weiter der Server; die Zeile ersetzt keine Rechteprüfung.
+- **Startseite eines fremden Arbeitsplatzes:** zeigt die Zahlen **des Arbeitsplatzes** (Info, grau), ohne „Meine Aufgaben“ des Betrachters. „Alles erledigt“ steht nur, wenn dort wirklich nichts liegt. Überschrift beim bloßen Ansehen ist der Name des Arbeitsplatzes; die **eigene Startseite heißt für alle „Mein Tag“**, eine je Person (Kacheln aus allen eigenen Arbeitsplätzen, danach gruppiert, Umbau nach dem Abschlusstest). Die Widget-Vorgaben gehören je Arbeitsplatz, nicht je Benutzer.
 - **„Mein Arbeitsplatz“** in der Leiste bedeutet **bearbeiten dürfen**; steht dort „nur ansehen“, ist die Rolle falsch eingerichtet (Prüfung in der Einrichtung, V-K2, Vorschlag).
 
 ### 7.47 Leerer Zustand `ldd-empty-state` (ab 4.15, Volltest 2 Punkt 3, A-4, A-18, A-39; ergänzt 7.8)
@@ -1457,6 +1490,10 @@ Ein Baustein statt sieben Fassungen. Drei Fälle, immer Titel + **ein** Satz:
 - **Leiste:** Bis die Gliederung geladen ist, zeigt die Leiste einen ruhigen Platzhalter, **nie** zuerst die alte Plugin-Gliederung und dann die neue (Ordo: A-6).
 - **Banner:** Im Arbeitsplatz-Rahmen erscheint kein Shopware-Update-Hinweis (Ordo/Admin-Design prüfen die Stelle, A-21).
 - **Zahlen** erscheinen erst, wenn sie geladen sind (7.45, 7.47).
+
+### 7.50 Anrede in Kundenmails (ab 4.15, Benutzer 22.12.2026)
+Jede Mail an Kunden beginnt mit **„Guten Tag <Vorname Nachname>,“** (Twig z. B. `Guten Tag {{ order.orderCustomer.firstName }} {{ order.orderCustomer.lastName }},`), ohne „Herr“/„Frau“ und ohne „Hallo“ oder „Sehr geehrte“.
+Das gilt für alle Mailvorlagen und vorbelegten Mailtexte aller Plugins. Ist kein Name bekannt: „Guten Tag,“.
 
 ## 8. CSS- und Code-Regeln
 
