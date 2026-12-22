@@ -39,6 +39,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > **4.14.2:** Korrektur A-16: Stationen eines angemeldeten Typs (`registerStationType`) gelten als „bearbeiten“, wenn der Benutzer das `editPrivilege` **des Typs** hat, unabhängig vom Recht des Arbeitsplatzes, in dem die Liste hängt. Fehlt es, steht die Station auf „Nur ansehen“, auch mit `ld_ordo_position:update`. Listen-Stationen unverändert. Nur Anzeige; Schreibrechte prüft weiter der Server.
 > **4.15.0 (Volltest 2 und Begriffe, Entscheidungen des Benutzers 22.12.):** `ldd-empty-state` (7.47), `ldd-view-note` (7.46), Hinweis „Neue Version“ nach Neubau (7.49), Regeln Zählung (7.45), Einrichtung im Rahmen (7.48), neue Wörter (7.40), Menünamen nach Aufgabe (7.44), Startseite „Mein Tag“, Einrichtung ohne Recht mit Hinweiszeile (7.46), Anrede in Kundenmails (7.50). Rein ergänzend.
 > **4.16.0 (Benutzer 22.12., alles vor dem Test):** eine Startseite je Person („Mein Tag“), Arbeitsplatz-Startseiten werden Stationen-Übersicht (7.20); `ldd-view-note` mit `subject` („Ein Satz statt leerer Karte“) und Muster „Einrichtung ansehen“ (7.46).
+> **4.17.0 (Bitte Ordo):** Gruppenüberschriften in `ldd-widget-grid` (Prop `groups`, 7.34). Ohne `groups` wie bisher.
 > **Seit Vorlage 4.13.0 (Plan Bedienung/Ablauf, 20.12.):** Regeln für Dialoge **7.42** (A2 Folge nennen, A3 sicher nach außen, A4 nichts doppelt eintippen); `ldd-next-step` mit `outbound`/`consequence`; Station „Verpacken und Versenden“, „Mein Tag“ und „Rückgängig“ in 7.41/7.43. Rein ergänzend.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
 > **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
@@ -1241,6 +1242,7 @@ Spalten ab 200 px, so viele, wie passen; Lücken füllt das Raster (dichtes Pack
   Schloss mit Tooltip „Pflicht-Widget“). Im Bearbeiten-Modus Größenwahl S/M/L (nur die `sizes` des Widgets), gestrichelter Rand, kein Sprung ins Ziel.
   `state` färbt wie die Kacheln (warn/err Rand und Wert, ok grüner Rand links). Fehler: „Gerade nicht verfügbar“ nur in diesem Widget; ohne Daten „Keine Daten“.
   Slot default für eigene Inhalte (Wetter, Notizzettel) mit `{ size, data, loading, error }`. Ereignisse `open(to)`, `settings(widget)`, `remove(widget)`, `resize(size, widget)`.
+- **Gruppen** (ab 4.17, „Mein Tag“ nach Arbeitsplatz, 7.20): `:groups="[{ id, title, icon }]"` und je Widget `group`; Überschrift je Gruppe, Verschieben nur innerhalb der Gruppe, „Jetzt zu tun“ (Pflicht, ohne Gruppe) bleibt ganz oben.
 - **`ldd-widget-grid`**: Ziehen mit der Maus; Tastatur: Griff (links oben) fokussieren, Pfeiltasten verschieben (Ansage für Screenreader).
   **Pflicht-Widgets stehen immer vorn** (Reihenfolge erzwingt das Raster), lassen sich nicht ziehen, und nichts lässt sich davor schieben.
   `items`: `[{ id, size, required }]` (gern die Ordo-Widgets selbst). Meldet nur `update:items` (neue Liste) und `move({ id, from, to })`;

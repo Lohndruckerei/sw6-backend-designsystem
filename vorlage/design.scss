@@ -2881,6 +2881,21 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
 }
 
 // ---------- Widgets der Startseite: Raster, Rahmen, Katalog (DESIGN.md 7.34, ab 4.6) ----------
+.ldd-widget-groups {
+    &__block + &__block {
+        margin-top: 24px;
+    }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+}
+
 .ldd-widget-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
