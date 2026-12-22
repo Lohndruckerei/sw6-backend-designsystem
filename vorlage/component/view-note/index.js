@@ -5,6 +5,9 @@
  *   <ldd-view-note v-if="!canEdit" :who="$tc('lo.roles.logistics')" />                   → „Du siehst diese Station nur an. Bearbeiten darf Logistik.“
  *   <ldd-view-note :station="station.title" who="Logistik" action="die Versandart umzustellen" />
  *
+ * Fehlt das Recht für einen Teil der Seite, steht dort statt einer leeren Karte ein Satz (`subject`):
+ *   <ldd-view-note subject="Zahlung" who="Buchhaltung" />                              → „Zahlung: nur mit Recht Buchhaltung.“
+ *
  * Mit `inline` (kleine Zeile statt Banner) für ausgegraute Knöpfe: Tooltip „Nur {who} kann {action}.“ .
  */
 export default {
@@ -21,11 +24,16 @@ export default {
         station: { type: String, default: '' },
         /** Was nur diese Rolle darf („die Versandart umzustellen“); macht aus der Zeile den Einzelsatz „Nur {who} kann {action}.“ */
         action: { type: String, default: '' },
+        /** Teil der Seite, für den das Recht fehlt („Zahlung“); Satz „{subject}: nur mit Recht {who}.“ */
+        subject: { type: String, default: '' },
         inline: { type: Boolean, default: false },
     },
 
     computed: {
         text() {
+            if (this.subject && this.who) {
+                return this.$tc('ldd-design.viewNote.missing', 0, { subject: this.subject, who: this.who });
+            }
             if (this.action && this.who) {
                 return this.$tc('ldd-design.viewNote.onlyAction', 0, { who: this.who, action: this.action });
             }
