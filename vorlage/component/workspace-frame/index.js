@@ -942,8 +942,8 @@ export default {
             if (others.length) {
                 groups.push({ key: 'others', title: this.$tc('ldd-design.workspace.others'), items: others.map(block), view: true, open: false });
             }
-            // Einrichtung (4.19, 7.48): eine Gruppe mit allen Plugins, je Plugin ein Eintrag; dessen Unter-Einträge (`setup: true`)
-            // nur, wenn es mehrere sind (sonst doppelt)
+            // Einrichtung (4.19, 7.48): eine Gruppe mit allen Plugins, je Plugin ein Eintrag; Unter-Einträge (`setup: true`) nur, wenn sie
+            // woanders hinführen als der Eintrag selbst (nichts steht zweimal)
             const item = (workspace, entry) => ({
                 ...entry,
                 label: entry.label && /^[a-z0-9-]+(\.[A-Za-z0-9_-]+)+$/.test(entry.label) ? this.$tc(entry.label) : entry.label,
@@ -952,10 +952,9 @@ export default {
                 open: () => this.openEntry(workspace, entry),
             });
             const setupItems = (this.registry?.setupPages?.() || []).map((page) => {
-                const entries = this.stationNav.setup
+                const list = this.stationNav.setup
                     .filter((group) => group.workspace.plugin === page.plugin)
-                    .flatMap((group) => group.entries.map((entry) => item(group.workspace, entry)));
-                const list = entries.length > 1 ? entries : [];
+                    .flatMap((group) => group.entries.filter((entry) => entry.to?.name !== page.route).map((entry) => item(group.workspace, entry)));
                 const self = this.registry.inSetup(page.plugin, this.$route?.name);
 
                 return {
