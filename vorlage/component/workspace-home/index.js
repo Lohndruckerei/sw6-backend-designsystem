@@ -103,7 +103,7 @@ export default {
                             v-if="item.station"
                             href="#"
                             class="ldd-workspace-home__tile"
-                            :class="{ 'is--warn': item.station.warn, 'is--empty': item.station.count === 0 }"
+                            :class="{ 'is--warn': item.station.warn, 'is--info': item.station.info, 'is--empty': item.station.count === 0 }"
                             @click.prevent="openStation(section, item.station)"
                         >
                             <span class="ldd-workspace-home__tile-head" :title="item.label">
