@@ -975,6 +975,8 @@ export default {
                 groups.push({ key: 'setup', title: this.$tc('ldd-design.workspace.setup'), items: setupItems, view: false, open: setupItems.some((entry) => entry.active) });
             }
 
+            const source = this.registry?.navSource?.();
+
             // 4.16: „Mein Tag“ steht immer oben, auch bei nur einem Arbeitsplatz (dessen Kopf führt zur Stationen-Übersicht)
             return { home: source?.homeRoute ? { title: this.$tc('ldd-design.workspace.home'), active: this.home && !this.homeWorkspace } : null, groups };
         },
