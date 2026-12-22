@@ -10,6 +10,8 @@
  *
  * Label vorgegeben: `ld-<plugin>.general.mainMenuItem` des Plugins (kann mit `label` überschrieben werden).
  */
+import { registerSetupPage } from './workspace';
+
 export const MAIN_MENU_ID = 'ld-main';
 
 /** Reihenfolge der Unterpunkte nach Stationsreihenfolge (Schlüssel = Plugin-Schlüssel `__KEY__`). */
@@ -37,11 +39,15 @@ export const MAIN_MENU_ORDER = {
 export function mainMenuEntry(options) {
     const key = '__KEY__';
 
-    return {
+    const entry = {
         id: `${key}-setup`,
         parent: MAIN_MENU_ID,
         label: `${key}.general.mainMenuItem`,
         position: MAIN_MENU_ORDER[key] ?? 100,
         ...options,
     };
+    // 4.19 (7.48): dieselbe Seite ist die Einrichtung des Plugins in der Arbeitsplatz-Leiste und bleibt im Rahmen
+    registerSetupPage({ plugin: '__PLUGIN__', route: entry.path, label: entry.label, icon: entry.icon, privilege: entry.privilege });
+
+    return entry;
 }
