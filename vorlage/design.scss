@@ -3567,3 +3567,9 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
         cursor: pointer;
     }
 }
+
+// 7.45: Info-Zahlen grau, nur „zu tun“ fällt auf
+.ldd-workspace-home__tile.is--info .ldd-workspace-home__tile-value {
+    color: var(--color-text-secondary-default, #6b7280);
+    font-weight: 400;
+}

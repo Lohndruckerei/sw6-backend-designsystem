@@ -135,6 +135,7 @@ export default {
                                     class="ldd-workspace-frame__rail-count"
                                     :class="{ 'is--warn': entry.warn, 'is--info': entry.info }"
                                 >{{ entry.count }}</b>
+                                <b v-else-if="entry.unknown" class="ldd-workspace-frame__rail-count is--info">–</b>
                             </a>
 
                             <button
@@ -176,6 +177,7 @@ export default {
                                         class="ldd-workspace-frame__rail-count"
                                         :class="{ 'is--warn': entry.warn, 'is--info': entry.info }"
                                     >{{ entry.count }}</b>
+                                    <b v-else-if="entry.unknown" class="ldd-workspace-frame__rail-count is--info">–</b>
                                 </a>
                             </template>
                         </template>
@@ -919,6 +921,7 @@ export default {
                         icon: station.icon,
                         count: station.count,
                         info: !!station.info,
+                        unknown: !!station.unknown,
                         warn: station.warn,
                         active: active?.workspace.id === workspace.id && active.station.id === station.id,
                         open: () => this.openStation(workspace, station),
