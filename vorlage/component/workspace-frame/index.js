@@ -985,10 +985,8 @@ export default {
                 groups.push({ key: 'setup', title: this.$tc('ldd-design.workspace.setup'), items: setupItems, view: false, open: false });
             }
 
-            // 4.9 (AD-5): bei genau einem Arbeitsplatz führen „Startseite“ und Arbeitsplatzkopf auf dieselbe Seite: die Startseite oben entfällt
-            const single = this.stationNav.workspaces.length === 1;
-
-            return { home: source?.homeRoute && !single ? { title: this.$tc('ldd-design.workspace.home'), active: this.home && !this.homeWorkspace } : null, groups };
+            // 4.16: „Mein Tag“ steht immer oben, auch bei nur einem Arbeitsplatz (dessen Kopf führt zur Stationen-Übersicht)
+            return { home: source?.homeRoute ? { title: this.$tc('ldd-design.workspace.home'), active: this.home && !this.homeWorkspace } : null, groups };
         },
 
         /** Passt die Station zur offenen Seite? Liste: Arbeitsplatz und Eintrag; eigener Typ: Routenname (und area, falls gesetzt). */

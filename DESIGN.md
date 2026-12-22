@@ -38,6 +38,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > **4.14.1:** Korrektur: Modul `ld-main` mit `type: 'core'`, sonst verwirft Shopware den Elternpunkt (erste Ebene) und rechnet 1000 auf die Position.
 > **4.14.2:** Korrektur A-16: Stationen eines angemeldeten Typs (`registerStationType`) gelten als „bearbeiten“, wenn der Benutzer das `editPrivilege` **des Typs** hat, unabhängig vom Recht des Arbeitsplatzes, in dem die Liste hängt. Fehlt es, steht die Station auf „Nur ansehen“, auch mit `ld_ordo_position:update`. Listen-Stationen unverändert. Nur Anzeige; Schreibrechte prüft weiter der Server.
 > **4.15.0 (Volltest 2 und Begriffe, Entscheidungen des Benutzers 22.12.):** `ldd-empty-state` (7.47), `ldd-view-note` (7.46), Hinweis „Neue Version“ nach Neubau (7.49), Regeln Zählung (7.45), Einrichtung im Rahmen (7.48), neue Wörter (7.40), Menünamen nach Aufgabe (7.44), Startseite „Mein Tag“, Einrichtung ohne Recht mit Hinweiszeile (7.46), Anrede in Kundenmails (7.50). Rein ergänzend.
+> **4.16.0 (Benutzer 22.12., alles vor dem Test):** eine Startseite je Person („Mein Tag“), Arbeitsplatz-Startseiten werden Stationen-Übersicht (7.20); `ldd-view-note` mit `subject` („Ein Satz statt leerer Karte“) und Muster „Einrichtung ansehen“ (7.46).
 > **Seit Vorlage 4.13.0 (Plan Bedienung/Ablauf, 20.12.):** Regeln für Dialoge **7.42** (A2 Folge nennen, A3 sicher nach außen, A4 nichts doppelt eintippen); `ldd-next-step` mit `outbound`/`consequence`; Station „Verpacken und Versenden“, „Mein Tag“ und „Rückgängig“ in 7.41/7.43. Rein ergänzend.
 > **Seit Vorlage 4.12.0 (Koordination Bedienung 5):** `ldd-work-card`, `ldd-work-list` (Karten und Kartenliste, **7.41**) und die Slots `meta`/`notice`/`chips` in `ldd-station-head`. Rein ergänzend.
 > **Seit Vorlage 4.11.0 (Testtag 20.12., Datumswähler):** `ldd-date-field` ersetzt `mt-datepicker`/`sw-datepicker` in Plugin-Formularen (deutscher Kalender, **7.39**). Rein ergänzend.
@@ -767,7 +768,7 @@ Ansehen zugewiesen. Admin-Design zeigt nur an; Daten, Rechte und Einrichtung lie
 | Fall | Leiste |
 |---|---|
 | Ordo nicht aktiv, oder für den Benutzer keine Ordo-Arbeitsplätze | **genau wie 3.0** (7.18): je Plugin ein Arbeitsplatz aus `registerWorkspace` |
-| Ordo liefert Arbeitsplätze für den Benutzer | **Stationen-Modus**: oben „Startseite“, dann „Mein Arbeitsplatz“ (Bearbeiten) und „Andere ansehen“ (Ansehen, Auge) mit den Ordo-Arbeitsplätzen und ihren Stationen in Ordo-Reihenfolge, zuletzt „Einrichtung“ (eingeklappt: „Stationen und Arbeitsplätze“ von Ordo und die `setup`-Einträge der Plugins) |
+| Ordo liefert Arbeitsplätze für den Benutzer | **Stationen-Modus**: oben „Mein Tag“, dann „Mein Arbeitsplatz“ (Bearbeiten) und „Andere ansehen“ (Ansehen, Auge) mit den Ordo-Arbeitsplätzen und ihren Stationen in Ordo-Reihenfolge, zuletzt „Einrichtung“ (eingeklappt: „Stationen und Arbeitsplätze“ von Ordo und die `setup`-Einträge der Plugins) |
 
 Im Stationen-Modus gilt sonst alles aus 7.18: Einklappen je Arbeitsplatz (Vorgabe nur der aktive offen, Wahl je Benutzer gemerkt), Zähler
 als Pille mit Warnton, Summe hinter dem Arbeitsplatz, schmale Symbolleiste, Benutzermenü, Glocke und Streifen. Neu:
@@ -777,7 +778,8 @@ als Pille mit Warnton, Summe hinter dem Arbeitsplatz, schmale Symbolleiste, Benu
   Adresse, sonst zuletzt gewählter Arbeitsplatz im Tab, sonst der erste).
 - **Nur ansehen:** Ist der aktive Ordo-Arbeitsplatz einer zum Ansehen, zeigt der Rahmen „Nur ansehen“ (`lddWorkspace.canEdit = false`), auch
   wenn das Fachrecht Bearbeiten erlaubt. Umgekehrt bleibt das Fachrecht maßgeblich: ohne `editPrivilege` nie bearbeiten.
-- **Pfad:** „Datenprüfung › Eingang › Auftrag 123“ (Ordo-Arbeitsplatz › Station › Akte); der Arbeitsplatz führt zu seiner Startseite.
+- **Pfad:** „Datenprüfung › Eingang › Auftrag 123“ (Ordo-Arbeitsplatz › Station › Akte); der Arbeitsplatz führt zu seiner Stationen-Übersicht.
+- **Eine Startseite je Person** (ab 4.16, Benutzer 21./22.12., Volltest 2 A-7/A-8): **„Mein Tag“** (`workspaceHomeRoutes` ohne `workspaceId`) zeigt die Kacheln aller eigenen Arbeitsplätze, **nach Arbeitsplatz gruppiert**, von jedem umstellbar; sie steht immer oben in der Leiste und ist das Startziel. Es gibt **keine Startseiten je Arbeitsplatz** mehr: Ein Klick auf den Arbeitsplatz (mit `workspaceId`) zeigt nur seine Stationen mit Zahlen (Überschrift = Name des Arbeitsplatzes, nicht umstellbar, keine „Meine Aufgaben“, beim Ansehen mit `ldd-view-note`). Ein Plugin mit eigener Startseite (Ordo, Widgets) baut „Mein Tag“ genauso und nimmt für `workspaceId` `<ldd-workspace-home :workspace-id>`.
 - Stationen, deren Typ fehlt (Plugin nicht aktiv) oder für die der Benutzer kein Recht hat, erscheinen nicht.
   Eine Station „Liste“, deren Eintrag das Plugin gerade nicht in `entries` führt (z. B. im Ordo-Arbeitsplatz ausgeblendete Bereiche), bleibt
   sichtbar, ohne Zähler, mit Ziel `params.area`; ob sie gilt, entscheidet der Server.
@@ -937,7 +939,7 @@ kein Shopware-Menü, `#/sw/dashboard` leitet um); Chef öffnet dieselbe aus dem 
 Bestellliste (nicht gerahmt); „Neues Fenster“ (schlank, zweite Akte im selben Fenster); Dunkelmodus.
 
 ### 7.23 Startseiten-Kacheln (ab 4.2)
-Baut auf den Startseiten aus 7.20 auf („Mein Tag“: Gesamt-Startseite der Person und je Arbeitsplatz eine). Neben den Zählerkacheln der Stationen
+Baut auf den Startseiten aus 7.20 auf („Mein Tag“, eine je Person, 7.20; `stationTypes` wirkt auf die Kachelauswahl dort). Neben den Zählerkacheln der Stationen
 melden Plugins eigene **Kacheln** an: eine Kennzahl, eine kurze Liste oder eine eigene Komponente (z. B. Chef-Statistik, Nachkalkulation).
 ```js
 import { registerHomeTile } from '../../ld-admin-design/workspace';
@@ -1459,12 +1461,14 @@ Wer eine Station, einen Arbeitsplatz oder eine Einrichtung **nur ansehen** darf,
 - **Hinweiszeile** `ldd-view-note` oben unter dem Stationskopf: „Du siehst {Station} nur an. Bearbeiten darf {Rolle}.“ Ausgegraute Knöpfe tragen den Tooltip „Nur {Rolle} kann {Handlung}.“ (`action`, `inline`). **Nie** ein technischer Rechtetext („ld_ordo_position:update“).
 - **Nie still umleiten:** Ist eine Station nicht zu öffnen, steht dort der Hinweis „Diese Liste darf nur {Rolle} öffnen“, oder der Eintrag fehlt in der Leiste. Eine Station zeigt nie die Liste einer anderen Station unter ihrer Überschrift.
 - **Nie die Shopware-Fehlerseite „Zugriff verweigert“** im Rahmen und nie still umleiten.
-- **Einrichtung ohne Recht** (Benutzer 22.12.2026): **Nach dem Abschlusstest** bekommt jedes Plugin ein eigenes Recht „Einrichtung ansehen“ (Vertragsergänzung je Plugin). **Bis dahin** zeigt die Einrichtung ohne Recht statt der Fehlerseite eine Hinweiszeile. Muster:
-  1. Die Route der Einrichtung verlangt **kein** `meta.privilege` (sonst greift die Fehlerseite); der Menüeintrag behält sein Recht.
-  2. Die Seite prüft das Recht selbst: `v-if="!acl.can('<plugin>.setup')"` zeigt `<ldd-view-note action="die Einrichtung ansehen und ändern" who="die Administration" />`, sonst nichts laden und nichts anzeigen.
-     Mit Leserecht (später „Einrichtung ansehen“) zeigt sie die echten Daten, Knöpfe ausgegraut.
-  3. Schreibrechte prüft weiter der Server; die Zeile ersetzt keine Rechteprüfung.
-- **Startseite eines fremden Arbeitsplatzes:** zeigt die Zahlen **des Arbeitsplatzes** (Info, grau), ohne „Meine Aufgaben“ des Betrachters. „Alles erledigt“ steht nur, wenn dort wirklich nichts liegt. Überschrift beim bloßen Ansehen ist der Name des Arbeitsplatzes; die **eigene Startseite heißt für alle „Mein Tag“**, eine je Person (Kacheln aus allen eigenen Arbeitsplätzen, danach gruppiert, Umbau nach dem Abschlusstest). Die Widget-Vorgaben gehören je Arbeitsplatz, nicht je Benutzer.
+- **Einrichtung ansehen** (Benutzer 22.12.2026, F3; „alles vor dem Test“): Jedes Plugin bekommt ein eigenes Recht zum Ansehen seiner Einrichtung. Muster (Vertragsergänzung je Plugin, Bestehendes bleibt):
+  1. In `acl/index.js` unter `additional_permissions`, Schlüssel des Plugins: Rolle **`setup_view`** (`<key>.setup_view`, Label „Einrichtung ansehen“) mit nur lesenden Rechten; die bestehende Rolle zum Ändern (`<key>.setup`) bekommt `dependencies: ['<key>.setup_view']`.
+  2. Server: lesende Routen der Einrichtung akzeptieren `setup_view`, schreibende verlangen weiter `setup`.
+  3. Die Route der Einrichtung verlangt **kein** `meta.privilege` (sonst greift die Fehlerseite); der Menüeintrag verlangt `setup_view`.
+  4. Die Seite: ohne `setup_view` nur `<ldd-view-note subject="Einrichtung" who="Einrichtung ansehen" />`, nichts laden. Mit `setup_view` ohne `setup`: echte Daten, Knöpfe ausgegraut, oben `<ldd-view-note who="die Administration" />`.
+  5. Die Rollen mit Arbeitsplatz bekommen `setup_view` in den Rollen-Vorgaben (Ordo, Einrichtung „Rollen“).
+- **Fremder Arbeitsplatz:** Es gibt nur die Stationen-Übersicht (7.20) mit den Zahlen **des Arbeitsplatzes** (Info, grau) und `ldd-view-note`; nie „Meine Aufgaben“ des Betrachters. „Mein Tag“ zeigt nur eigene Arbeitsplätze.
+- **Ein Satz statt leerer Karte** (Volltest 2 E-1c): Fehlt ein Recht für einen **Teil** der Seite, steht dort `<ldd-view-note subject="Zahlung" who="Buchhaltung" />` → „Zahlung: nur mit Recht Buchhaltung.“ Nie eine leere Karte, Striche, eine andere Liste oder ein ausgeblendeter Bereich ohne Erklärung.
 - **„Mein Arbeitsplatz“** in der Leiste bedeutet **bearbeiten dürfen**; steht dort „nur ansehen“, ist die Rolle falsch eingerichtet (Prüfung in der Einrichtung, V-K2, Vorschlag).
 
 ### 7.47 Leerer Zustand `ldd-empty-state` (ab 4.15, Volltest 2 Punkt 3, A-4, A-18, A-39; ergänzt 7.8)
