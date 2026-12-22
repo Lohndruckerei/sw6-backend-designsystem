@@ -48,7 +48,8 @@ export default {
         </button>
     </template>
     <div ref="page" class="ldd-page-frame__page">
-        <slot />
+        <ldd-view-note v-if="page.notice" :subject="$tc('ldd-design.viewNote.page')" :who="$tc('ldd-design.viewNote.admin')" />
+        <slot v-else />
     </div>
 </ldd-workspace-frame>`,
 
@@ -79,6 +80,10 @@ export default {
 
         /** Arbeitsplatz, in dessen Rahmen die Seite steht: aus der Anmeldung, sonst der Startziel-Arbeitsplatz des Benutzers. */
         workspace() {
+            // Einrichtung (7.48): kein Arbeitsplatz, damit weder „Nur ansehen“ noch ein fremder Pfad erscheint
+            if (this.page.setup || this.page.notice) {
+                return null;
+            }
             const list = this.registry?.allowed() || [];
             const wanted = this.page.workspace || this.state.workspace;
 
@@ -90,6 +95,10 @@ export default {
         },
 
         workspaceTitle() {
+            if (this.page.setup || this.page.notice) {
+                return this.$tc('ldd-design.workspace.setup');
+            }
+
             return this.workspace ? this.$tc(this.workspace.title) : this.label;
         },
 
