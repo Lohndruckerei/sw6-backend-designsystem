@@ -51,6 +51,7 @@
             "noAreaTitle": "Kein Arbeitsbereich freigeschaltet",
             "noAreaText": "Dein Benutzer hat noch kein Recht für einen Bereich dieses Arbeitsplatzes. Bitte einen Administrator, dir die passende Rolle zu geben.",
             "setup": "Einrichtung",
+            "noAccess": "Kein Zugriff",
             "mine": "Mein Arbeitsplatz",
             "others": "Andere ansehen",
             "theme": "Darstellung",

@@ -95,8 +95,12 @@ export default {
         },
 
         workspaceTitle() {
-            if (this.page.setup || this.page.notice) {
+            if (this.page.setup) {
                 return this.$tc('ldd-design.workspace.setup');
+            }
+            // „Keine Berechtigung“ (7.48): die Seite muss keine Einrichtung sein, deshalb ein neutraler Titel
+            if (this.page.notice) {
+                return this.$tc('ldd-design.workspace.noAccess');
             }
 
             return this.workspace ? this.$tc(this.workspace.title) : this.label;
