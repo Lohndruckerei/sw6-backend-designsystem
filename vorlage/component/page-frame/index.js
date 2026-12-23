@@ -48,7 +48,7 @@ export default {
         </button>
     </template>
     <div ref="page" class="ldd-page-frame__page">
-        <ldd-view-note v-if="page.notice" :subject="$tc('ldd-design.viewNote.page')" :who="$tc('ldd-design.viewNote.admin')" />
+        <ldd-view-note v-if="page.notice" :sentence="$tc('ldd-design.viewNote.adminOnly')" />
         <slot v-else />
     </div>
 </ldd-workspace-frame>`,

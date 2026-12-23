@@ -368,7 +368,8 @@
             "generic": "Du siehst diese Seite nur an.",
             "station": "Du siehst {station} nur an.",
             "who": "Bearbeiten darf {who}.",
-            "onlyAction": "Nur {who} kann {action}."
+            "onlyAction": "Nur {who} kann {action}.",
+            "adminOnly": "Diese Seite ist nur für die Administration."
         },
         "reload": {
             "text": "Es gibt eine neue Version. Bitte lade die Seite neu, damit alles wieder funktioniert.",

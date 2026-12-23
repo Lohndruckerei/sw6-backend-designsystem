@@ -368,7 +368,8 @@
             "generic": "You are only viewing this page.",
             "station": "You are only viewing {station}.",
             "who": "{who} can edit it.",
-            "onlyAction": "Only {who} can {action}."
+            "onlyAction": "Only {who} can {action}.",
+            "adminOnly": "This page is only for administrators."
         },
         "reload": {
             "text": "There is a new version. Please reload the page so everything works again.",

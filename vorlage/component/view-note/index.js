@@ -26,11 +26,16 @@ export default {
         action: { type: String, default: '' },
         /** Teil der Seite, für den das Recht fehlt („Zahlung“); Satz „{subject}: nur mit Recht {who}.“ */
         subject: { type: String, default: '' },
+        /** Fertiger Satz, wenn keines der Muster passt (4.19.3) */
+        sentence: { type: String, default: '' },
         inline: { type: Boolean, default: false },
     },
 
     computed: {
         text() {
+            if (this.sentence) {
+                return this.sentence;
+            }
             if (this.subject && this.who) {
                 return this.$tc('ldd-design.viewNote.missing', 0, { subject: this.subject, who: this.who });
             }
