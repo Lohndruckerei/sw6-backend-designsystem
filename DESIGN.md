@@ -1497,7 +1497,7 @@ Ein Baustein statt sieben Fassungen. Drei Fälle, immer Titel + **ein** Satz:
 
 ### 7.49 Ladeverhalten und Neubau (ab 4.15, Volltest 2 Punkt 9 und 10, A-6, A-21, A-26)
 - **Neue Version:** Lädt ein Modul nicht mehr, weil es nach einem Neubau unter neuem Namen liegt (404, `vite:preloadError`), steht oben der Balken „Es gibt eine neue Version. Bitte lade die Seite neu, damit alles wieder funktioniert.“ mit Knopf „Seite neu laden“ (einmal für alle Plugins, `window.ldAdminReloadHint`). Die Seite bleibt nicht still leer.
-- **Leiste:** Bis die Gliederung geladen ist, zeigt die Leiste einen ruhigen Platzhalter, **nie** zuerst die alte Plugin-Gliederung und dann die neue (Ordo: A-6).
+- **Leiste:** Bis die Gliederung geladen ist, zeigt die Leiste einen ruhigen Platzhalter, **nie** zuerst die alte Plugin-Gliederung und dann die neue (Ordo: A-6). Seit 4.19.4 hält der Arbeitsplatz-Rahmen das ein, sobald `registerStationNav` angemeldet ist: Zähler und Stationen erscheinen gemeinsam (W-32).
 - **Banner:** Im Arbeitsplatz-Rahmen erscheint kein Shopware-Update-Hinweis (Ordo/Admin-Design prüfen die Stelle, A-21).
 - **Zahlen** erscheinen erst, wenn sie geladen sind (7.45, 7.47).
 
