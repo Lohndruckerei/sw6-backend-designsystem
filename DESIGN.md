@@ -759,6 +759,9 @@ Shopware 6.7.17 hat ihn eingebaut: Meteor-Theme `light`/`dark`/`system`, je Benu
   Dunkelmodus eigene Werte (`:root[data-theme='dark'] .ldd-design`, `design.scss`); Plugins überschreiben sie nicht.
 - Eigene Styles eines Plugins: statt `#fff`/`#1c1c1c`/`#f0f2f5` etc. die Variablen oben; wo es keine passende gibt, ein eigenes Token in
   `.ldd-design` samt Dunkelwert ergänzen (nicht im Plugin). Textfarbe auf Markenfläche bleibt `#fff`.
+- **Flächen-Tokens (4.19.5):** `--ldd-surface`, `--ldd-surface-selected`, `--ldd-border`, `--ldd-text-muted`, `--ldd-focus`, `--ldd-critical`, `--ldd-warning`
+  sind an `:root` gesetzt (auch für Menüs und Dialoge außerhalb von `.ldd-design`). Ein `--ldd-…`-Name darf nur benutzt werden, wenn er in
+  `design.scss` gesetzt ist: Fehlt er, greift still der helle Ersatzwert, und im Dunkelmodus entstehen weiße Zeilen (bis 4.19.4 so).
 - Prüfen: im Profil auf „Dunkel“ stellen, jede Seite des Plugins ansehen (Listen, Karten, Chips, Dialoge, Leerzustände, Arbeitsplatz).
 
 ### 7.20 Stationen, Arbeitsplätze aus Ordo, Startseiten (ab 4.0)

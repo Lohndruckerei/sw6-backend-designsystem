@@ -39,6 +39,24 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     --ldd-neutral: #52667a;
 }
 
+// Flächen, Rahmen, Text und Fokus der Arbeitskarten (4.19.5). An :root statt .ldd-design, damit sie auch in Menüs, Suchtreffern und
+// Dialogen gelten, die außerhalb von .ldd-design hängen. Sie folgen den Meteor-Variablen und damit dem Dunkelmodus. Bis 4.19.4 waren
+// diese Namen nirgends gesetzt: Es galten immer die hellen Ersatzwerte (weiße Zeilen im Dunkelmodus).
+:root {
+    --ldd-surface: #{$p-surface};
+    --ldd-surface-selected: #eef6ff;
+    --ldd-border: #{$p-border};
+    --ldd-text-muted: #{$p-text2};
+    --ldd-focus: #189eff;
+    --ldd-critical: #de294c;
+    --ldd-warning: #ff9800;
+}
+
+:root[data-theme='dark'] {
+    --ldd-surface-selected: rgba(24, 158, 255, .2);
+    --ldd-critical: #ff8a8a;
+}
+
 // ---------- Dunkelmodus (ab 3.0) ----------
 // Shopware 6.7 setzt das Theme als data-theme="dark" an <html> und schaltet damit die Meteor-Variablen (--color-…) um.
 // Alles, was nur auf Meteor-Variablen beruht ($p-…), folgt von selbst; hier stehen nur die eigenen Statusfarben und die Marke.
