@@ -26,6 +26,9 @@ export default {
         @next="$emit('next', $event)"
         @substep="$emit('substep', $event)"
     />
+    <div v-if="showBox && !items.length" class="ldd-work-card-actions__more is--empty" aria-hidden="true">
+        <mt-button size="small" variant="secondary" class="is--icon" disabled tabindex="-1"><mt-icon name="regular-ellipsis-h" size="12px" /></mt-button>
+    </div>
     <div v-if="items.length" class="ldd-work-card-actions__more">
         <mt-button
             size="small"

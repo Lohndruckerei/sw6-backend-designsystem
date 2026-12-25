@@ -84,6 +84,7 @@ export default {
                     :reason-required="!!mainAction.reasonRequired"
                     :text="mainAction.text || ''"
                     :compact="compact"
+                    truncate
                     :busy="isBusy"
                     :disabled="!!mainAction.disabled"
                     :error="nextError"
@@ -180,6 +181,10 @@ export default {
                     </button>
                 </template>
             </div>
+        </div>
+        <!-- ohne „…“ bleibt sein Platz frei, sonst verrutscht der Kasten gegenüber anderen Zeilen -->
+        <div v-if="showBox && !rare.length" class="ldd-station-actions__more is--empty" aria-hidden="true">
+            <mt-button size="small" variant="secondary" class="is--icon" disabled tabindex="-1"><mt-icon name="regular-ellipsis-h" size="12px" /></mt-button>
         </div>
         <slot />
     </div>

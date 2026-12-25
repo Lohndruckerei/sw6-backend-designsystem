@@ -1618,6 +1618,7 @@ Ein ruhig umrandeter Kasten an der Position, überall gleich (`ldd-position-tool
 | 3 | „Zurückgeben“; grau mit Grund, sonst Ziel als Tooltip, Warnung mit Rückfrage, danach „Rückgängig“ |
 | danach | Slot `contact`, dann „…“ für alles Übrige |
 
+- **Feste Breiten (4.25.1):** Platz 2 und 3 immer 142 px (nur Symbol: 40/44 px), gleich für aktiv, grau und jede Beschriftung; in der Akte auch Platz 1 (230 px, lange Namen gekürzt mit Tooltip). Fehlt „…“, bleibt sein Platz frei.
 - **Feste Plätze:** Was nicht geht, ist grau und nennt den Grund (Klick, Finger, Tastatur); nichts rückt nach. Kein weiterer Ort für diese Funktionen, auch nicht doppelt im Menü „…“ (`back`, `move`, `reroute`, `return` werden dort ausgeblendet).
 - **Ohne Umbau:** `ldd-station-actions` (`:move`, `:move-button`, `:return-button`, `:move-in`), `ldd-work-card` (`move`, `moveButton`, `returnButton`, `moveIn`, auch je `positions[]`) und `ldd-work-list` (Sammelleiste, `:move`) benutzen ihn selbst. Eigene Tabellen und Listen setzen `<ldd-position-tools compact>` an die **vorletzte Stelle, vor „…“**.
 - **Zurückgeben:** mit `returnButton` (Ordo) direkt an das Ziel des Servers; sonst bei `moveIn.canReturn` die Rückgabe der Verschiebung; sonst das Fenster, beschränkt auf die Zielgruppe `back`. Das Kennzeichen „von …: Grund“ hat keinen eigenen Knopf mehr (nur noch „Rückgängig“).
