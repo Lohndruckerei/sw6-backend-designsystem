@@ -3,7 +3,7 @@
  * Rückgängig-Balken. Der Balken hängt an <body>, damit er bleibt, wenn die Zeile nach dem Verschieben aus der Liste verschwindet.
  *
  *   import { onMoved } from '../../ld-admin-design/move';
- *   created() { this.offMoved = onMoved(() => this.load()); },   // Liste neu laden (auch nach Rückgängig und „Zurück an Absender“)
+ *   created() { this.offMoved = onMoved(() => this.load()); },   // Liste neu laden (auch nach Rückgängig und „Zurückgeben“)
  *   beforeUnmount() { this.offMoved(); },
  */
 import { apiClient } from './api';

@@ -3869,6 +3869,81 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
 }
 
 // Balken „Verschoben an … · Rückgängig“ (hängt an <body>, daher eigene Werte statt .ldd-design)
+// Werkzeugkasten „Position bewegen“ (4.25, DESIGN.md 7.53): ruhig umrandet, „Weiter“ bleibt der auffälligste Knopf
+.ldd-tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 3px;
+    border: 1px solid $p-border;
+    border-radius: 8px;
+
+    &__slot { display: inline-flex; min-width: 0; }
+
+    // Verschieben und Zurückgeben ohne eigenen Rahmen, damit viele Karten ruhig bleiben
+    &__slot.is--move .mt-button,
+    &__slot.is--return .mt-button { border-color: transparent; }
+
+    &__off {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: $p-text3;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: help;
+
+        &:hover { background: $p-sunken; }
+        &:focus-visible { outline: 2px solid var(--ldd-brand); }
+    }
+
+    &__why {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 6px);
+        z-index: 20;
+        width: max-content;
+        max-width: min(260px, 80vw);
+        padding: 6px 10px;
+        border: 1px solid $p-border;
+        border-radius: 6px;
+        background: $p-surface;
+        box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+        color: $p-text;
+        font-weight: 500;
+        text-align: left;
+        white-space: normal;
+
+        @media (max-width: 599px) { position: fixed; right: 12px; bottom: 12px; left: 12px; width: auto; max-width: none; }
+    }
+
+    &__confirm { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: center; gap: 6px; padding: 4px; font-size: 12px; }
+
+    &__error { flex-basis: 100%; padding: 0 4px; color: var(--ldd-err); font-size: 12px; }
+
+    // Tabellen und schmale Fenster: nur Symbole, der Name steht im Tooltip
+    &.is--compact .ldd-tools__text,
+    &.is--compact .ldd-move__caption { display: none; }
+
+    @media (max-width: 599px) {
+        .ldd-tools__slot.is--move .ldd-move__caption,
+        .ldd-tools__slot.is--return .ldd-move__caption,
+        .ldd-tools__slot.is--move .ldd-tools__text,
+        .ldd-tools__slot.is--return .ldd-tools__text { display: none; }
+
+        .ldd-tools__slot .mt-button,
+        .ldd-tools__off { min-width: 40px; min-height: 40px; }
+    }
+}
+
 .ldd-move-bar {
     position: fixed;
     bottom: 20px;
@@ -3878,6 +3953,7 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     align-items: center;
     gap: 14px;
     box-sizing: border-box;
+    width: max-content;
     max-width: calc(100vw - 24px);
     padding: 8px 10px 8px 16px;
     transform: translateX(-50%);

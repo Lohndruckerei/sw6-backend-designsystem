@@ -148,7 +148,7 @@ if (loaded && !replace) {
             'ldd-picker', 'ldd-workplace-jump', 'ldd-workspace-frame', 'ldd-workspace-home', 'ldd-station-actions', 'ldd-order-path', 'ldd-help-hint',
             'ldd-page-frame', 'ldd-contact', 'ldd-token-editor', 'ldd-reason-modal', 'ldd-timeline', 'ldd-page', 'ldd-detail-page',
             'ldd-entity-list', 'ldd-station-bar', 'ldd-section', 'ldd-sections', 'ldd-workspace-clock', 'ldd-urgency-chip', 'ldd-shopware-order-button', 'ldd-station-head', 'ldd-next-step', 'ldd-work-card', 'ldd-work-card-actions', 'ldd-work-list', 'ldd-date-field', 'ldd-empty-state', 'ldd-view-note', 'ldd-widget', 'ldd-widget-grid',
-            'ldd-widget-catalog', 'ldd-widget-settings', 'ldd-move', 'ldd-move-note', 'ldd-route', 'ldd-choice-list'].forEach((name) => registry?.delete(name));
+            'ldd-widget-catalog', 'ldd-widget-settings', 'ldd-move', 'ldd-position-tools', 'ldd-move-note', 'ldd-route', 'ldd-choice-list'].forEach((name) => registry?.delete(name));
         document.getElementById('ld-admin-design-styles')?.remove();
         console.info(`ld-admin-design: ${loaded.version} (${loaded.plugin}) ersetzt durch ${VERSION} (__PLUGIN__).`);
     }
@@ -307,6 +307,7 @@ if (loaded && !replace) {
     Shopware.Component.register('ldd-date-field', () => import('./component/date-field'));
     // 4.20 (Benutzer 25.12., DESIGN.md 7.51/7.52): „Verschieben“, Kennzeichen beim Empfänger, Weg in Schritten
     Shopware.Component.register('ldd-move', () => import('./component/move'));
+    Shopware.Component.register('ldd-position-tools', () => import('./component/position-tools'));
     Shopware.Component.register('ldd-move-note', () => import('./component/move-note'));
     Shopware.Component.register('ldd-route', () => import('./component/route'));
     Shopware.Component.register('ldd-choice-list', () => import('./component/choice-list'));

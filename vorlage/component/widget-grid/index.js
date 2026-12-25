@@ -86,7 +86,7 @@ export default {
     <p class="ldd-widget-grid__live" aria-live="polite">{{ live }}</p>
 </div>`,
 
-    emits: ['update:items', 'update:arrangement', 'move'],
+    emits: ['update:items', 'update:arrangement', 'move', 'drag-start', 'drag-end'],
 
     props: {
         items: { type: Array, required: true },
@@ -211,6 +211,7 @@ export default {
             press.active = true;
             this.dragId = press.id;
             this.undo = null;
+            this.$emit('drag-start', press.id);
             if (!press.mouse) {
                 window.navigator.vibrate?.(15);
             }
@@ -336,6 +337,9 @@ export default {
             window.removeEventListener('blur', press.cancel);
             window.removeEventListener('keydown', press.key, true);
             window.removeEventListener('touchmove', press.touch);
+            if (press.active) {
+                this.$emit('drag-end', press.id);
+            }
         },
 
         onKey(event, item) {

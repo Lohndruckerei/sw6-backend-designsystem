@@ -1,0 +1,4 @@
+# Ausnahmen für ./check.sh: <ordner>:<sprache>:<schlüssel>
+vorlage:de:ldd-design.workList.prev   # Blättern: „Zurück“ / „Weiter“
+vorlage:en:ldd-design.home.moveBack   # Reihenfolge von Kacheln, keine Positionen
+vorlage:en:ldd-design.home.moveForward

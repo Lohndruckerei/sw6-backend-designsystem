@@ -666,8 +666,8 @@ der Benutzer. Das Wort allein „Freigegeben“ nicht mehr verwenden, weil unkla
 | Akte desselben Auftrags in einem anderen Arbeitsplatz (4.4) | „Öffnen in …“ (Menü), Eintrag „Ordo“, „Proba“, „Opus“, „Versand“ | “Open in …” | vier Knöpfe „In … öffnen“ |
 | Termin, an dem ein Eintrag wiederkommt (4.4) | „Wiedervorlage“ | “Follow-up” | – |
 | Etwas stimmt nicht, melden und anhalten mit Grund (4.4) | „Problem melden“ | “Report problem” | Opus „Abweichung melden“ („Anhalten“ bleibt die Seltenaktion ohne Meldung) |
-| Eintrag an eine frühere Station (4.4) | „Zurück“ | “Back” | – |
-| Ziel ändern (andere Station) (4.4) | „Umleiten“ | “Reroute” | „Weiterleiten…“ (Leitstand), „Ändern“ (Akte) |
+| An die Station zurück, von der die Position kam | „Zurückgeben“ | “Return” | „Zurück“, „Zurück an“, „Zurück an Absender“ |
+| An eine andere Station oder Maschine geben | „Verschieben“ | “Move” | „Umleiten“, „Verlegen“, „Andere Maschine“, „Abgeben an“ |
 
 ### 7.17 Einschub eines anderen Plugins in die Akte (Slot `side`)
 Ein Plugin kann in der Akte eines anderen Plugins eine Seitenleiste zeigen, ohne es zu kennen. Beispiel: Ordo liefert die
@@ -836,9 +836,9 @@ Arbeitsplatz, Bearbeiten zuerst, jede Station nur einmal. „Kacheln anpassen“
 auf der Gesamt-Startseite nur die Arbeitsplätze zum Bearbeiten. Ohne Ordo-Arbeitsplätze: Leerzustand „Noch keine Arbeitsplätze“.
 
 **Aktionsleiste `ldd-station-actions` (ab 4.0, Knöpfe ab Stufe 2).** Steht in der Akte unter der Überschrift (Slot `station-actions` des
-Rahmens). Feste Schlüssel mit Beschriftung und Icon aus der Vorlage: Regelweg `forward` (Weiterleiten = quittieren, primär), `back` (Zurück),
-`hold`/`resume` (Anhalten/Fortsetzen), `problem` (Problem melden); Ausnahmen `move` (Verschieben), `skip` (Überspringen), `reroute` (Umleiten);
-dazu **eine** Fachaktion (`specific` oder eigener Schlüssel, Beschriftung und Icon vom Plugin). Zurück, Verschieben, Überspringen, Umleiten
+Rahmens). Feste Schlüssel mit Beschriftung und Icon aus der Vorlage: Regelweg `forward` („Weiter“ = quittieren, primär), `back` (Zurückgeben),
+`hold`/`resume` (Anhalten/Fortsetzen), `problem` (Problem melden); Ausnahmen `move` (Verschieben), `skip` (Überspringen), `reroute` (Lieferant wechseln);
+dazu **eine** Fachaktion (`specific` oder eigener Schlüssel, Beschriftung und Icon vom Plugin). Zurückgeben, Verschieben, Überspringen, Lieferant wechseln
 und Problem melden verlangen einen **Grund** (Pflicht, Textfeld in der Leiste; je Eintrag mit `reason` änderbar). Die Leiste zeigt nur, was der
 Server erlaubt (Konzept 4.5: Datenprüfung und Kundenfreigabe nie überspringen); ohne Bearbeiten-Recht bleibt sie leer (7.12). Ereignis
 `@action` mit `{ key, reason }`, oder `handler(context)` je Aktion; danach lädt die Leiste die Zähler neu. Aktionen als Array oder vom
@@ -855,11 +855,11 @@ Stationstyp (`actions(station, context)`).
 **Ab 4.4 (Korrektur AD3, §11.10): feste Reihenfolge und gemeinsame Knöpfe.** Die Leiste ordnet selbst, die Reihenfolge im Array zählt nicht mehr:
 **Hauptschritt** (primär; `main: true`, sonst `forward`, sonst `specific`) · **Zurück** · **Problem melden** · **Wiedervorlage** (`followup`, Dialog mit
 tippbarem Datum und Text, Ereignis `{ key: 'followup', reason, date }`) · **Kontakt** (`contact`, Mail/Anrufen über `ldd-contact`, Props in
-`action.contact`; bleibt auch bei „Nur ansehen“) · Fachaktionen · Seltenes (Anhalten/Fortsetzen, Umleiten, Verschieben, Überspringen). Nur der
+`action.contact`; bleibt auch bei „Nur ansehen“) · Fachaktionen · Seltenes (Anhalten/Fortsetzen, Lieferant wechseln, Verschieben, Überspringen). Nur der
 Hauptschritt ist primär. `compact` ist die Form für **Listenzeilen und Karten**: Hauptschritt mit Text, die anderen als Icon mit Tooltip, Seltenes im
 Menü „Mehr“ (⋯), Grund im Dialog (`ldd-reason-modal`). Fehlt ein Knopf (Server erlaubt ihn nicht), rücken die anderen auf; die Reihenfolge bleibt.
 Jede Station und jede Akte nutzt **diese** Leiste: in der Akte im Slot `station-actions`, in Listen kompakt rechts in der Zeile. Eigene Knopfreihen für
-Weiterleiten, Zurück, Problem melden, Wiedervorlage oder Mail/Anrufen baut kein Plugin mehr.
+„Weiter“, „Zurückgeben“, Problem melden, Wiedervorlage oder Mail/Anrufen baut kein Plugin mehr.
 ```html
 <ldd-station-actions compact :actions="[
     { key: 'specific', label: 'Melden', main: true, icon: 'regular-truck' },
@@ -880,7 +880,7 @@ damit die Seite sofort richtig aufgebaut wird).
   Plugin-eigene Komponenten binden es ein: `import { helpMixin } from './ld-admin-design/help'; mixins: [helpMixin]`.
 - **Wirkung:** Der Rahmen trägt die Klasse `ldd-help-mode` und zeigt oben den Streifen „Hilfemodus an – Ausschalten“. Alle Erklärkarten (`ldd-info-card`) sind offen
   (das gemerkte Einklappen bleibt, wird nicht gelöscht, schließen ist dann gesperrt). Hilfetext-Symbole (`sw-help-text`) im Rahmen sind hervorgehoben.
-- **`ldd-help-hint`:** „So geht’s“-Hinweis mit Slot und optionalem `title`; erscheint nur im Hilfemodus. Beispiel: `<ldd-help-hint>1. Position öffnen · 2. prüfen · 3. Weiterleiten</ldd-help-hint>`.
+- **`ldd-help-hint`:** „So geht’s“-Hinweis mit Slot und optionalem `title`; erscheint nur im Hilfemodus. Beispiel: `<ldd-help-hint>1. Position öffnen · 2. prüfen · 3. Weiter</ldd-help-hint>`.
 
 ### 7.22 Shopware-Seiten im Arbeitsplatz-Rahmen (ab 4.2, „Die eine Akte“)
 Entscheidung des Benutzers vom 13.12.2026 („Wie b mit c“, Konzept §11.4): Die Akte ist die **Shopware-Bestellansicht mit der Ordo-Seitenleiste**
@@ -1050,7 +1050,7 @@ import { apiClient, authHeaders, apiError, apiErrorText, notifyApiError, notifyS
   dieselbe Art mit demselben Titel und Text innerhalb von 4 s schon erschien. Das ist ein Sicherheitsnetz, kein Ersatz für die Regel.
 
 ### 7.27 Dialog mit Grund `ldd-reason-modal` (ab 4.4, Korrektur AD2)
-Für jede Aktion, die einen **Grund** braucht (Zurück, Problem melden, Anhalten, Umleiten, Stornieren, Notiz; Konzept §11.4 „Weg verlassen mit Grund“).
+Für jede Aktion, die einen **Grund** braucht (Zurückgeben, Problem melden, Anhalten, Lieferant wechseln, Stornieren, Notiz; Konzept §11.4 „Weg verlassen mit Grund“).
 Ersetzt die gleich gebauten Dialoge in Ordo, Opus und Proba.
 ```html
 <ldd-reason-modal v-if="ask" :title="$tc('…backTitle')" :text="$tc('…backText')" :confirm-label="$tc('ldd-design.stationActions.back')"
@@ -1254,7 +1254,7 @@ Spalten ab 200 px, so viele, wie passen; Lücken füllt das Raster (dichtes Pack
   - Einfügemarke zeigt, wohin die Box fällt; nach jeder Änderung 12 s lang „Rückgängig“.
   - Finger/Stift: **kurz am Griff halten**, dann ziehen; Wischen scrollt weiter. Tastatur: Pfeiltasten wie bisher.
   - `required` bleibt fest oben („Jetzt zu tun“, Entscheidung 14.12.). `movable: true` an einem Pflicht-Widget (z. B. „Meine Aufgaben“): verschiebbar, nicht entfernbar. Das speichernde Plugin darf Pflicht-Widgets dann nicht wieder nach vorn sortieren.
-  - Speichern macht das Plugin: beide Ereignisse (`update:arrangement` kommt **vor** `update:items`).
+  - Speichern macht das Plugin: beide Ereignisse (`update:arrangement` kommt **vor** `update:items`). Schlägt es fehl, setzt das Plugin `items` und `arrangement` zurück und meldet den Fehler. `drag-start`/`drag-end` (mit Widget-ID) rahmen das Ziehen mit Zeiger ein: währenddessen nicht neu laden.
 - **`ldd-widget-grid`**: Ziehen mit der Maus; Tastatur: Griff (links oben) fokussieren, Pfeiltasten verschieben (Ansage für Screenreader).
   **Pflicht-Widgets stehen immer vorn** (Reihenfolge erzwingt das Raster), lassen sich nicht ziehen, und nichts lässt sich davor schieben.
   `items`: `[{ id, size, required }]` (gern die Ordo-Widgets selbst). Meldet nur `update:items` (neue Liste) und `move({ id, from, to })`;
@@ -1359,15 +1359,15 @@ Jedes Plugin hinterlegt für seine Entitäten `global.entities.<entität>` (Einz
 | Position an die nächste Station geben | „Weiter an {Station}“ | “Continue to {station}” | Opus „Fertig“, „Versand fertig“, „Verpackung fertig“; Proba „Übergeben“, „Für Produktion freigeben“; Ordo „Status ändern“ |
 | Letzte Station beenden | „Abschließen“ | “Complete” | Vectura „Als versendet melden“; Ordo „Versandbereit“ (als Knopf) |
 | Eine Arbeit beginnen (Nebenschritt) | „Start“ | “Start” | „Prüfung beginnen“, „Verpacken beginnen“ |
-| An eine frühere Station geben | „Zurück“ | “Back” | (7.16) |
-| Andere Station als im Weg | „Umleiten“ | “Reroute” | (7.16) |
+| An die vorige Station geben | „Zurückgeben“ | “Return” | (7.16) |
+| Andere Station als im Weg | „Verschieben“ | “Move” | (7.16) |
 | Etwas stimmt nicht | „Problem melden“ | “Report problem” | (7.16) |
 
 **Status der Position** (Ordo, nie als Knopf): Neu · Warten auf Zahlung · Daten fehlen · In Datenprüfung · Neue Daten nötig · Warten auf Kundenfreigabe · Warten auf Infos · Für Produktion frei · Beim Lieferanten bestellt · In Produktion · Angehalten · Versandbereit · **Komplett versendet** · Zugestellt · Storniert.
 **Stand** (kundensichtbar, kein Positionsstatus): „Teilweise versendet“, „Abgeschlossen“ (zugleich Shopwares Bestellstatus). **Zustand eines Schritts** (Opus, nicht Positionsstatus): „Wartet“, „In Arbeit“, „Angehalten“; Kennzeichnung „(Schritt)“, wo beide Listen nebeneinander stehen.
 Der Status „Versandbereit“ ist das Ergebnis von „Weiter an Versand“, nie die Beschriftung eines Knopfes.
 
-**Dialogknöpfe** (überall gleich, rechts unten): links „Abbrechen“ (sekundär), rechts die **Handlung als Name**, primär: „Weiter an {Station}“, „Abschließen“, „Zurück“, „Problem melden“, „Umleiten“, „Speichern“, „Löschen“ (kritisch).
+**Dialogknöpfe** (überall gleich, rechts unten): links „Abbrechen“ (sekundär), rechts die **Handlung als Name**, primär: „Weiter an {Station}“, „Abschließen“, „Zurückgeben“, „Problem melden“, „Verschieben“, „Speichern“, „Löschen“ (kritisch).
 Nie „Weiter“, „OK“, „Ja“ oder „Bestätigen“ als Dialogknopf, außer im Grund-Dialog ohne eigene Handlung (`ldd-reason-modal`, Vorgabe „Bestätigen“).
 
 ### 7.41 Muster „Station“: gleiches Layout an jeder Station und jedem Arbeitsplatz (ab 4.12, Testtag 20.12., Koordination Bedienung 5)
@@ -1517,7 +1517,9 @@ Jede Mail an Kunden beginnt mit **„Guten Tag <Vorname Nachname>,“** (Twig z.
 Das gilt für alle Mailvorlagen und vorbelegten Mailtexte aller Plugins. Ist kein Name bekannt: „Guten Tag,“.
 
 ### 7.51 Verschieben (ab 4.20, Ordo-Vertrag 1.52, Bauplan „Verschieben und Produktionsweg“)
-**Regel:** An der Position gibt es zwei Knöpfe, **„Weiter an …“** (7.38) und direkt rechts daneben **„Verschieben“**. Sonst nichts Gleichrangiges; „Zurück“, „Umleiten“ und ein eigenes „Verschieben“ der Plugins entfallen. Zwei Klicks: Verschieben → Ziel. Der Grund ist freiwillig (antippen oder schreiben) und kostet nie einen Klick mehr. Ziele, Sperren, Warnungen und Rechte liefert der Server; im Design steht kein Stations- oder Arbeitsplatzname. Ohne Recht `ld_ordo.move` erscheint kein Knopf.
+**Regel:** An der Position gibt es zwei Knöpfe, **„Weiter an …“** (7.38) und direkt rechts daneben **„Verschieben“**. Sonst nichts Gleichrangiges; Eigene Knöpfe der Plugins zum Zurückgeben, Umleiten oder Verschieben entfallen. Zwei Klicks: Verschieben → Ziel. Der Grund ist freiwillig (antippen oder schreiben) und kostet nie einen Klick mehr. Ziele, Sperren, Warnungen und Rechte liefert der Server; im Design steht kein Stations- oder Arbeitsplatzname. Ohne Recht `ld_ordo.move` erscheint kein Knopf.
+
+**Verschärft ab 4.25:** Der Knopf steht an **jeder** Position an derselben Stelle, im Werkzeugkasten (7.53), nie im Menü „…“, auch nicht am Tablet (dort nur das Symbol mit Name als Tooltip).
 
 ```html
 <!-- Akte bzw. Aktionsleiste: Hauptschritt, Verschieben, alles Übrige im Menü „…“ -->
@@ -1539,11 +1541,11 @@ Das gilt für alle Mailvorlagen und vorbelegten Mailtexte aller Plugins. Ist kei
 ```
 ```js
 import { onMoved } from '../../ld-admin-design/move';
-created() { this.offMoved = onMoved(() => this.load()); },   // auch nach „Rückgängig“ und „Zurück an Absender“
+created() { this.offMoved = onMoved(() => this.load()); },   // auch nach „Rückgängig“ und „Zurückgeben“
 beforeUnmount() { this.offMoved(); },
 ```
 - **Reihenfolge überall:** „Weiter an …“, „Verschieben“, „…“. Auf der Karte steht der volle Name „Weiter an <Station>“, bei wenig Platz gekürzt mit Tooltip.
-- **Fenster:** oben eine Zeile „Grund (freiwillig)“, darunter „Wohin?“ mit den Zielen. Gruppen wie vom Server („Zurück an“, „Gleiche Arbeit, andere Maschine“, „Abgeben an“), je Ziel Name, Arbeitsplatz und Zahl der Wartenden; ab 9 Zielen ein Suchfeld. Gesperrte Ziele grau **mit Grund**. Warnungen werden im selben Fenster bestätigt. Am Handy unten als Blatt.
+- **Fenster:** oben eine Zeile „Grund (freiwillig)“, darunter „Wohin?“ mit den Zielen. Gruppen wie vom Server (Schlüssel `back`, `same`, `handover`), je Ziel Name, Arbeitsplatz und Zahl der Wartenden; ab 9 Zielen ein Suchfeld. Gesperrte Ziele grau **mit Grund**. Warnungen werden im selben Fenster bestätigt. Am Handy unten als Blatt.
 - **Danach:** Fenster zu, Balken „Verschoben an … · Rückgängig“ (30 s, bleibt beim Überfahren). Bei Teilerfolg bleibt das Fenster mit dem Ergebnis je Position offen.
 - **Tastatur:** Enter öffnet, Tab und Pfeil auf/ab durch die Ziele, Escape schließt und setzt den Fokus zurück auf den Knopf.
 - `actions[].keep: true` hält eine Fachaktion neben „Verschieben“ sichtbar (Ausnahme, begründen).
@@ -1605,6 +1607,45 @@ machineOptions: (s) => s.machines.map((m) => ({ value: m.station.id, title: m.st
 // Bestätigt wird beim Speichern (409 OPUS__ROUTE_CONFIRMATION_REQUIRED → `confirmedWarnings`).
 ```
 `ldd-choice-list` kennt `disabled` mit `reason` für wirklich nicht wählbare Einträge. Zugeklappt wird mit „Einklappen“ („Fertig“ bleibt der Abschluss der Arbeit). `ldd-choice-list` taugt auch für „mehrere markierte auf eine andere Maschine“ (`relocate-preview`). Einstellungsfelder, Speichern, Sammelform-Frage und Rechte bleiben in Opus.
+
+### 7.53 Werkzeugkasten „Position bewegen“ (ab 4.25, Benutzer 25.12., Ordo-Vertrag 1.53.7 §5.34.15)
+Ein ruhig umrandeter Kasten an der Position, überall gleich (`ldd-position-tools`). „Weiter“ bleibt der auffälligste Knopf.
+
+| Platz | Inhalt |
+|---|---|
+| 1 | „Weiter an …“ (Hauptaktion); gibt es keinen nächsten Schritt: „Weiter“ grau mit Grund |
+| 2 | „Verschieben“ bzw. „Zu mir holen“ (Pfeil nach links), sonst „Verschieben“ grau mit Grund |
+| 3 | „Zurückgeben“; grau mit Grund, sonst Ziel als Tooltip, Warnung mit Rückfrage, danach „Rückgängig“ |
+| danach | Slot `contact`, dann „…“ für alles Übrige |
+
+- **Feste Plätze:** Was nicht geht, ist grau und nennt den Grund (Klick, Finger, Tastatur); nichts rückt nach. Kein weiterer Ort für diese Funktionen, auch nicht doppelt im Menü „…“ (`back`, `move`, `reroute`, `return` werden dort ausgeblendet).
+- **Ohne Umbau:** `ldd-station-actions` (`:move`, `:move-button`, `:return-button`, `:move-in`), `ldd-work-card` (`move`, `moveButton`, `returnButton`, `moveIn`, auch je `positions[]`) und `ldd-work-list` (Sammelleiste, `:move`) benutzen ihn selbst. Eigene Tabellen und Listen setzen `<ldd-position-tools compact>` an die **vorletzte Stelle, vor „…“**.
+- **Zurückgeben:** mit `returnButton` (Ordo) direkt an das Ziel des Servers; sonst bei `moveIn.canReturn` die Rückgabe der Verschiebung; sonst das Fenster, beschränkt auf die Zielgruppe `back`. Das Kennzeichen „von …: Grund“ hat keinen eigenen Knopf mehr (nur noch „Rückgängig“).
+- **Sammelleiste bei gemischter Auswahl:** Einträge mit `moveButton.mode = 'none'` werden ausgelassen; daneben steht „2 von 3 lassen sich verschieben. <Grund>“ (`toolsOf(item, key)`, Vorgabe: die Felder des Eintrags).
+- **„Rückgängig“** erscheint nach jeder Bewegung als Balken unten (und am Kennzeichen beim Empfänger, solange er nicht begonnen hat).
+
+#### Feste Wörter (alle Plugins: Oberfläche, Servertexte, Protokoll, Hilfen, Einrichtung)
+| Deutsch | Englisch | Bedeutung | ersetzt |
+|---|---|---|---|
+| Weiter an <Station> | Next: <station> | Arbeit hier fertig, nächster Schritt | Weiterleiten |
+| Verschieben | Move | frei gewählte Station oder Maschine | Umleiten (intern), Verlegen, Andere Maschine, Abgeben an |
+| Zurückgeben | Return | an die Station, von der die Position kam | Zurück, Zurück an, Zurück an Absender |
+| Zu mir holen | Bring to me | von einer anderen Station an die eigene | Zurückholen |
+| Rückgängig | Undo | die eigene letzte Bewegung aufheben | – |
+
+Eigene Vorgänge, getrennt benannt: **Lieferant wechseln** (mit Storno „Stornieren und Lieferant wechseln“), **Problem melden**, **Anhalten**, **Ersatz produzieren**; Maschine für einen kommenden Schritt: „Maschine wählen“; beim Abschalten einer Station: „Aufträge verschieben und abschalten“. Technische Schlüssel, Routen, Fehlercodes und Rechte bleiben; alte Protokolleinträge bleiben lesbar. Prüfung: `./check.sh all` (Ausnahmen in `check-woerter.ignore`).
+
+#### Prüfliste: Ansichten, die eine Position zeigen (je Ansicht Kasten da, Platz richtig, nichts in „…“)
+| Plugin | Ansicht | Baustein heute | offen |
+|---|---|---|---|
+| Ordo | Stationsliste (`lo-station-queue`), Arbeitsplatz (`lo-workspace`), „Meine Aufgaben“ (`lo-my-tasks`) | `ldd-work-card` / `ldd-work-list` | `moveButton`/`returnButton` durchreichen |
+| Ordo | Akte, Weg der Position (`lo-order-path`) | `ldd-station-actions` | Objekte durchreichen |
+| Ordo | Aufgabenliste (`lo-task-list`) | eigenes `ldd-move` | auf `ldd-position-tools` |
+| Proba | Warteschlange (`lp-queue`), Druckdaten-Akte (`lp-artwork-actions`) | `ldd-station-actions`, `ldd-move` (Sammel) | prüfen; Sammelleiste auf Kasten |
+| Opus | Auftragskarte, Auftragsakte, Stationsansicht | `ldd-station-actions`, `ldd-move` | Stationsansicht (Sammel) auf Kasten |
+| Vectura | Versandplatz (`lv-dispatch-page`): Karte, Positionszeile, Sammelauswahl | `ldd-station-actions`, `ldd-move` | Positionszeile und Sammelauswahl auf Kasten |
+| Pecunia | Mahnliste, Abrechnung, Rechnungen, Eingänge (`lz-move-in-list`) | `ldd-station-actions`, `ldd-move`, Kennzeichen | Eingänge: Kasten ergänzen (sonst kein „Zurückgeben“) |
+| LieferLotse, Mensura, Partnerportal | keine Stationsansicht mit Positionen | – | bei neuen Ansichten ergänzen |
 
 ## 8. CSS- und Code-Regeln
 

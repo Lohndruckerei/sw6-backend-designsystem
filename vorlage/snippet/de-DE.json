@@ -118,9 +118,9 @@
         },
         "stationActions": {
             "label": "Aktionen der Station",
-            "forward": "Weiterleiten",
-            "back": "Zurück",
-            "reroute": "Umleiten",
+            "forward": "Weiter",
+            "back": "Zurückgeben",
+            "reroute": "Lieferant wechseln",
             "move": "Verschieben",
             "skip": "Überspringen",
             "hold": "Anhalten",
@@ -414,9 +414,9 @@
             "failed": "Verschieben ging nicht.",
             "loadFailed": "Die Ziele ließen sich nicht laden.",
             "from": "von {from}",
-            "returnToSender": "Zurück an Absender",
             "where": "Wohin?",
-            "more": "Weitere Ziele ({count})"
+            "more": "Weitere Ziele ({count})",
+            "fetch": "Zu mir holen"
         },
         "route": {
             "instructionAll": "Für alle:",
@@ -439,6 +439,18 @@
             "save": "Speichern",
             "confirm": "Weg bestätigen",
             "confirmNext": "Weg bestätigen und weiter an {station}"
+        },
+        "tools": {
+            "label": "Position bewegen",
+            "next": "Weiter",
+            "return": "Zurückgeben",
+            "noNext": "Hier gibt es gerade keinen nächsten Schritt.",
+            "noMove": "Verschieben geht hier gerade nicht.",
+            "noReturn": "Kam nicht von einer anderen Station.",
+            "noRight": "Dir fehlt das Recht dazu.",
+            "returnAnyway": "Trotzdem zurückgeben",
+            "returned": "Zurückgegeben an {target}",
+            "partial": "{ok} von {total} lassen sich verschieben. {reasons}"
         }
     }
 }
