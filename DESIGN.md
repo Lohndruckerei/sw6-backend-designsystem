@@ -1541,6 +1541,12 @@ beforeUnmount() { this.offMoved(); },
 - **Tastatur:** Enter öffnet, Tab und Pfeil auf/ab durch die Ziele, Escape schließt und setzt den Fokus zurück auf den Knopf.
 - `actions[].keep: true` hält eine Fachaktion neben „Verschieben“ sichtbar (Ausnahme, begründen).
 
+**Ganze Bestellung (ab 4.21):** `level="order"` mit `:order-ids`. Vorgabe sind Ordo-Akten; wer nur Shopware-Bestellungen kennt, setzt `order-id-type="shop"` (Ordo 5.34.7), `labels` sind dann nach der Shopware-ID zu schlüsseln. `from-station-id` nennt die Absender-Station, damit der Empfänger „Zurück an Absender“ hat. In `ldd-station-actions` und `ldd-work-card` gehören beide in `move`:
+
+```html
+<ldd-move level="order" order-id-type="shop" :order-ids="[order.id]" :from-station-id="stationId" :labels="{ [order.id]: order.orderNumber }" />
+```
+
 ### 7.52 Weg in Schritten, Muster „Produktionsweg“ (ab 4.20, Opus-Vertrag 0.31)
 `ldd-route` zeigt je Schritt **eine** Zeile: Prozess, Maschine, wichtigste Werte, Anweisung; Kennzeichen „jetzt“, „von Hand“, „Abweichung von der Bestellung“. „Bearbeiten“ klappt den Schritt auf. Passt alles, genügt **„Weg bestätigen und weiter an …“**. Ohne `editable` sieht es gleich aus, nur ohne Bedienelemente. Keine Rahmen in Rahmen: Schritte und Auswahl sind durch Linien getrennt.
 

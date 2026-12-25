@@ -195,7 +195,7 @@ export default {
     emits: ['action', 'moved'],
 
     props: {
-        /** 4.20: Props für `ldd-move` ({ positionIds, labels, workspaceId, level, orderIds }). Dann: Hauptschritt, „Verschieben“, alles Übrige im
+        /** 4.20: Props für `ldd-move` ({ positionIds, labels, workspaceId, level, orderIds, orderIdType, fromStationId }). Dann: Hauptschritt, „Verschieben“, alles Übrige im
          * Menü „…“ (Ausnahme `keep: true`); `back`, `move` und `reroute` entfallen (7.51). */
         move: { type: Object, required: false, default: null },
         /** [{ key, label?, icon?, main?, variant?, disabled?, tooltip?, reason?, handler?, contact? }]; nur was der Server erlaubt. */
