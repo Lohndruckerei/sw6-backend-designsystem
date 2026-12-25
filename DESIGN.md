@@ -1547,6 +1547,8 @@ beforeUnmount() { this.offMoved(); },
 <ldd-move level="order" order-id-type="shop" :order-ids="[order.id]" :from-station-id="stationId" :labels="{ [order.id]: order.orderNumber }" />
 ```
 
+**Eigene Quelle (`client`):** Vorgabe ist Ordos Admin-API. Opus reicht im Betrieb für Ersatz-Aufträge ohne Ordo-Position (ND, REKLA) eine eigene Quelle durch (auch über `:move`), die wie Ordo antwortet (`GET /position/{id}/move-targets`, `POST /move`, `POST /move/{moveId}/undo`, Fehlercode `LD_ORDO__MOVE_WARNING`). Die Prop und diese Schnittstelle bleiben erhalten.
+
 ### 7.52 Weg in Schritten, Muster „Produktionsweg“ (ab 4.20, Opus-Vertrag 0.31)
 `ldd-route` zeigt je Schritt **eine** Zeile: Prozess, Maschine, wichtigste Werte, Anweisung; Kennzeichen „jetzt“, „von Hand“, „Abweichung von der Bestellung“. „Bearbeiten“ klappt den Schritt auf. Passt alles, genügt **„Weg bestätigen und weiter an …“**. Ohne `editable` sieht es gleich aus, nur ohne Bedienelemente. Keine Rahmen in Rahmen: Schritte und Auswahl sind durch Linien getrennt.
 

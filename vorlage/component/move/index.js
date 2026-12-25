@@ -181,7 +181,12 @@ export default {
         labels: { type: Object, default: () => ({}) },
         disabled: { type: Boolean, default: false },
         tooltip: { type: String, default: '' },
-        /** eigener Client (Tests); Vorgabe Admin-API von Ordo */
+        /**
+         * Eigene Quelle statt Ordos Admin-API (Vorgabe). Nicht nur für Tests: **Opus nutzt sie im Betrieb** für Ersatz-Aufträge
+         * ohne Ordo-Position, auch über `:move` von `ldd-station-actions`. Die Quelle antwortet wie Ordo (GET
+         * /position/{id}/move-targets, POST /move-targets, /move, /move/{moveId}/undo, Fehlercode LD_ORDO__MOVE_WARNING);
+         * diese Schnittstelle bleibt erhalten.
+         */
         client: { type: Object, default: null },
     },
 
