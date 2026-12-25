@@ -37,6 +37,7 @@ Zweck: Mitarbeiter finden in jedem Plugin dasselbe Aussehen und dieselbe Bedienu
 > **4.14.0:** Hauptpunkt „Lohndruckerei“ im Shopware-Menü (`mainmenu.js`, `mainMenuEntry`, Abschnitt 7.44) und `ldd-work-list` mit `selection-keys` (Auswahl und Zähler je Position bei gruppierten Karten, 7.41). Nichts fällt weg.
 > **4.14.1:** Korrektur: Modul `ld-main` mit `type: 'core'`, sonst verwirft Shopware den Elternpunkt (erste Ebene) und rechnet 1000 auf die Position.
 > **4.14.2:** Korrektur A-16: Stationen eines angemeldeten Typs (`registerStationType`) gelten als „bearbeiten“, wenn der Benutzer das `editPrivilege` **des Typs** hat, unabhängig vom Recht des Arbeitsplatzes, in dem die Liste hängt. Fehlt es, steht die Station auf „Nur ansehen“, auch mit `ld_ordo_position:update`. Listen-Stationen unverändert. Nur Anzeige; Schreibrechte prüft weiter der Server.
+> **4.20.0 (Benutzer 25.12. „Alles bauen“):** „Verschieben“ (`ldd-move`, `ldd-move-note`, **7.51**) und Weg in Schritten (`ldd-route`, `ldd-choice-list`, **7.52**). Neu; bestehende Aufrufe verhalten sich ohne die neue Prop `move` wie bisher.
 > **4.15.0 (Volltest 2 und Begriffe, Entscheidungen des Benutzers 22.12.):** `ldd-empty-state` (7.47), `ldd-view-note` (7.46), Hinweis „Neue Version“ nach Neubau (7.49), Regeln Zählung (7.45), Einrichtung im Rahmen (7.48), neue Wörter (7.40), Menünamen nach Aufgabe (7.44), Startseite „Mein Tag“, Einrichtung ohne Recht mit Hinweiszeile (7.46), Anrede in Kundenmails (7.50). Rein ergänzend.
 > **4.16.0 (Benutzer 22.12., alles vor dem Test):** eine Startseite je Person („Mein Tag“), Arbeitsplatz-Startseiten werden Stationen-Übersicht (7.20); `ldd-view-note` mit `subject` („Ein Satz statt leerer Karte“) und Muster „Einrichtung ansehen“ (7.46).
 > **4.17.0 (Bitte Ordo):** Gruppenüberschriften in `ldd-widget-grid` (Prop `groups`, 7.34). Ohne `groups` wie bisher.
@@ -1507,6 +1508,64 @@ Ein Baustein statt sieben Fassungen. Drei Fälle, immer Titel + **ein** Satz:
 ### 7.50 Anrede in Kundenmails (ab 4.15, Benutzer 22.12.2026)
 Jede Mail an Kunden beginnt mit **„Guten Tag <Vorname Nachname>,“** (Twig z. B. `Guten Tag {{ order.orderCustomer.firstName }} {{ order.orderCustomer.lastName }},`), ohne „Herr“/„Frau“ und ohne „Hallo“ oder „Sehr geehrte“.
 Das gilt für alle Mailvorlagen und vorbelegten Mailtexte aller Plugins. Ist kein Name bekannt: „Guten Tag,“.
+
+### 7.51 Verschieben (ab 4.20, Ordo-Vertrag 1.52, Bauplan „Verschieben und Produktionsweg“)
+**Regel:** An der Position gibt es zwei Knöpfe, **„Weiter an …“** (7.38) und direkt rechts daneben **„Verschieben“**. Sonst nichts Gleichrangiges; „Zurück“, „Umleiten“ und ein eigenes „Verschieben“ der Plugins entfallen. Zwei Klicks: Verschieben → Ziel. Der Grund ist freiwillig (antippen oder schreiben) und kostet nie einen Klick mehr. Ziele, Sperren, Warnungen und Rechte liefert der Server; im Design steht kein Stations- oder Arbeitsplatzname. Ohne Recht `ld_ordo.move` erscheint kein Knopf.
+
+```html
+<!-- Akte bzw. Aktionsleiste: Hauptschritt, Verschieben, alles Übrige im Menü „…“ -->
+<ldd-station-actions :actions="actions" :move="{ positionIds: [position.id], labels: { [position.id]: position.number }, workspaceId }" />
+
+<!-- Karte; je Position auch über positions[].move und positions[].moveIn -->
+<ldd-work-card :number="item.number" :next-step="item.nextStep" :move="{ positionIds: [item.id], labels: { [item.id]: item.number } }" :move-in="item.moveIn" />
+
+<!-- Mehrfachauswahl im Balken der Kartenliste -->
+<ldd-work-list v-model:selected="picked" …>
+    <template #bulk><ldd-move :position-ids="picked" :labels="numbers" /></template>
+</ldd-work-list>
+
+<!-- Buchhaltung: ganze Bestellung als Aufgabe an den Kundenservice -->
+<ldd-move level="order" :order-ids="[order.id]" :labels="{ [order.id]: order.number }" />
+
+<!-- Kennzeichen beim Empfänger, auch allein (Akte, eigene Listen) -->
+<ldd-move-note :move-in="position.moveIn" @changed="load()" />
+```
+```js
+import { onMoved } from '../../ld-admin-design/move';
+created() { this.offMoved = onMoved(() => this.load()); },   // auch nach „Rückgängig“ und „Zurück an Absender“
+beforeUnmount() { this.offMoved(); },
+```
+- **Fenster:** Gruppen wie vom Server („Zurück an“, „Gleiche Arbeit, andere Maschine“, „Abgeben an“), je Ziel Name, Arbeitsplatz und Zahl der Wartenden; ab 9 Zielen ein Suchfeld. Gesperrte Ziele grau **mit Grund**. Warnungen werden im selben Fenster bestätigt. Am Handy unten als Blatt.
+- **Danach:** Fenster zu, Balken „Verschoben an … · Rückgängig“ (30 s, bleibt beim Überfahren). Bei Teilerfolg bleibt das Fenster mit dem Ergebnis je Position offen.
+- **Tastatur:** Enter öffnet, Tab und Pfeil auf/ab durch die Ziele, Escape schließt und setzt den Fokus zurück auf den Knopf.
+- `actions[].keep: true` hält eine Fachaktion neben „Verschieben“ sichtbar (Ausnahme, begründen).
+
+### 7.52 Weg in Schritten, Muster „Produktionsweg“ (ab 4.20, Opus-Vertrag 0.31)
+`ldd-route` zeigt je Schritt **eine** Zeile: Prozess, Maschine, wichtigste Werte, Anweisung; Kennzeichen „jetzt“, „von Hand“, „Abweichung von der Bestellung“. „Bearbeiten“ klappt den Schritt auf. Passt alles, genügt **„Weg bestätigen und weiter an …“**. Ohne `editable` sieht es gleich aus, nur ohne Bedienelemente. Keine Rahmen in Rahmen: Schritte und Auswahl sind durch Linien getrennt.
+
+```html
+<ldd-route :steps="steps" :editable="route.access.level !== 'view'" :access-reason="route.access.reason"
+    :instruction="route.instruction?.text" :warnings="warnings" :next-label="nextName" :dirty="changed" :busy="saving" :error="error"
+    @confirm="confirmAndForward" @save="save" @discard="load" @move="reorder" @drop="drop">
+    <template #edit="{ step }">
+        <ldd-choice-list v-model="draft[step.key].stationId" :label="$tc('…machine')" :options="machineOptions(step)" />
+        <!-- Felder aus den Einstellungsarten und Anweisung: Sache des Plugins -->
+    </template>
+    <template #add><mt-button size="small" variant="secondary" @click="add">…</mt-button></template>
+</ldd-route>
+```
+```js
+// Aus der Antwort GET job/{id}/route (Beispiel, gehört ins Plugin)
+steps: route.steps.map((s) => ({
+    key: s.id || s.ref, title: s.process.label, state: s.state, station: s.station,
+    values: s.fields.filter((f) => f.value !== null).map((f) => ({ label: f.label, value: f.valueLabel, manual: f.origin?.type === 'manual', deviation: !!f.deviation })),
+    instruction: s.instruction?.text, manual: s.origin === 'manual', deviation: s.fields.some((f) => f.deviation),
+    canEdit: s.allowedChanges.length > 0, canDrop: s.allowedChanges.includes('drop'), lockedReason: s.lockedReason,
+})),
+machineOptions: (s) => s.machines.map((m) => ({ value: m.station.id, title: m.station.name, meta: `${m.waiting} warten`,
+    tags: m.suggested ? ['Vorschlag'] : [], warnings: m.issues })),
+```
+`ldd-choice-list` taugt auch für „mehrere markierte auf eine andere Maschine“ (`relocate-preview`). Einstellungsfelder, Speichern, Sammelform-Frage und Rechte bleiben in Opus.
 
 ## 8. CSS- und Code-Regeln
 
