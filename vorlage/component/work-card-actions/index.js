@@ -1,10 +1,19 @@
 /**
- * Fuß einer Arbeitskarte (ab 4.12, 7.41): rechts unten Menü „⋯“ (Nebenaktionen) und daneben der Hauptknopf `ldd-next-step`.
+ * Fuß einer Arbeitskarte (ab 4.12, 7.41): rechts unten Hauptknopf `ldd-next-step`, „Verschieben“ und Menü „⋯“ (in dieser Reihenfolge).
  * Nur intern von `ldd-work-card` benutzt; Reihenfolge der Nebenaktionen wie in `ldd-station-actions` (7.20).
  */
 export default {
     template: `
 <div v-if="items.length || nextStep || move" class="ldd-work-card-actions">
+    <ldd-next-step
+        v-if="nextStep"
+        v-bind="nextStep"
+        truncate
+        :busy="busy"
+        @next="$emit('next', $event)"
+        @substep="$emit('substep', $event)"
+    />
+    <ldd-move v-if="move" v-bind="move" :disabled="busy || !!move.disabled" @moved="$emit('moved', $event)" />
     <div v-if="items.length" class="ldd-work-card-actions__more">
         <mt-button
             size="small"
@@ -32,15 +41,6 @@ export default {
             >{{ item.text }}</button>
         </div>
     </div>
-    <ldd-next-step
-        v-if="nextStep"
-        v-bind="nextStep"
-        compact
-        :busy="busy"
-        @next="$emit('next', $event)"
-        @substep="$emit('substep', $event)"
-    />
-    <ldd-move v-if="move" v-bind="move" :disabled="busy || !!move.disabled" @moved="$emit('moved', $event)" />
 </div>`,
 
     emits: ['action', 'next', 'substep', 'moved'],

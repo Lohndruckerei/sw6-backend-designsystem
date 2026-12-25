@@ -402,7 +402,8 @@
             "failed": "Verschieben ging nicht.",
             "loadFailed": "Die Ziele ließen sich nicht laden.",
             "from": "von {from}",
-            "returnToSender": "Zurück an Absender"
+            "returnToSender": "Zurück an Absender",
+            "where": "Wohin?"
         },
         "route": {
             "instructionAll": "Für alle:",
@@ -414,7 +415,7 @@
             "manual": "von Hand",
             "deviation": "Abweichung von der Bestellung",
             "edit": "Bearbeiten",
-            "close": "Fertig",
+            "close": "Einklappen",
             "editStep": "{step} bearbeiten",
             "closeStep": "{step} zuklappen",
             "up": "Früher",

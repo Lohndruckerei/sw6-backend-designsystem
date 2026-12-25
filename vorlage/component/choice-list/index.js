@@ -5,7 +5,7 @@
  *   <ldd-choice-list v-model="step.stationId" :label="$tc('…machine')" :options="[
  *       { value: 'a', title: 'Mimaki A', meta: '6 warten', tags: ['Vorschlag'] },
  *       { value: 'b', title: 'Mimaki B', meta: '1 wartet', warnings: ['Kann kein Weiß.'] },
- *       { value: 'c', title: 'Plotter', disabled: true, reason: 'Keinem Arbeitsplatz zugeordnet.' },
+ *       { value: 'c', title: 'Plotter', warnings: ['Keinem Arbeitsplatz zugeordnet.'] },   // wählbar, bestätigt wird beim Speichern
  *   ]" />
  */
 export default {

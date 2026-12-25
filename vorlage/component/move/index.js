@@ -50,6 +50,29 @@ export default {
                 <button type="button" class="ldd-move__close" :aria-label="$tc('ldd-design.move.close')" :disabled="busy" @click="close">×</button>
             </header>
 
+            <div v-if="showReason" class="ldd-move__reason" role="group" :aria-label="$tc('ldd-design.move.reason')">
+                <span class="ldd-move__label">{{ $tc('ldd-design.move.reason') }}</span>
+                <div class="ldd-move__reasons">
+                    <button
+                        v-for="item in reasons"
+                        :key="item.id"
+                        type="button"
+                        class="ldd-move__chip"
+                        :class="{ 'is--active': reasonId === item.id }"
+                        :aria-pressed="reasonId === item.id ? 'true' : 'false'"
+                        @click="reasonId = reasonId === item.id ? null : item.id"
+                    >{{ item.label }}</button>
+                </div>
+                <input
+                    v-model="text"
+                    type="text"
+                    maxlength="1000"
+                    class="ldd-move__text"
+                    :placeholder="$tc('ldd-design.move.reasonPlaceholder')"
+                    :aria-label="$tc('ldd-design.move.reasonPlaceholder')"
+                />
+            </div>
+
             <div class="ldd-move__body" :aria-busy="loading || busy ? 'true' : 'false'">
                 <ldd-move-note v-if="data && data.moveIn && !results" :move-in="data.moveIn" :client="client" @changed="onNoteChanged" />
                 <p v-if="error" class="ldd-move__error" role="alert">{{ error }}</p>
@@ -79,6 +102,7 @@ export default {
                 <p v-else-if="data && !targetCount" class="ldd-move__empty">{{ $tc('ldd-design.move.noTargets') }}</p>
 
                 <template v-else-if="data">
+                    <h3 class="ldd-move__label ldd-move__where">{{ $tc('ldd-design.move.where') }}</h3>
                     <input
                         v-if="targetCount > searchFrom"
                         v-model="query"
@@ -133,28 +157,6 @@ export default {
                 </template>
             </div>
 
-            <footer v-if="showReason" class="ldd-move__reason">
-                <span class="ldd-move__reason-label">{{ $tc('ldd-design.move.reason') }}</span>
-                <div v-if="reasons.length" class="ldd-move__reasons" role="group" :aria-label="$tc('ldd-design.move.reason')">
-                    <button
-                        v-for="item in reasons"
-                        :key="item.id"
-                        type="button"
-                        class="ldd-move__chip"
-                        :class="{ 'is--active': reasonId === item.id }"
-                        :aria-pressed="reasonId === item.id ? 'true' : 'false'"
-                        @click="reasonId = reasonId === item.id ? null : item.id"
-                    >{{ item.label }}</button>
-                </div>
-                <input
-                    v-model="text"
-                    type="text"
-                    maxlength="1000"
-                    class="ldd-move__text"
-                    :placeholder="$tc('ldd-design.move.reasonPlaceholder')"
-                    :aria-label="$tc('ldd-design.move.reasonPlaceholder')"
-                />
-            </footer>
         </div>
     </dialog>
 </div>`,

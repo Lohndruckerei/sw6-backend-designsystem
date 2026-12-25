@@ -25,7 +25,7 @@
  */
 export default {
     template: `
-<div class="ldd-next-step" :class="[lddDesignClass, { 'is--compact': compact }]">
+<div class="ldd-next-step" :class="[lddDesignClass, { 'is--compact': compact, 'is--truncate': truncate }]">
     <mt-button
         v-for="step in openSubsteps"
         :key="step.key"
@@ -48,7 +48,7 @@ export default {
         @click="start"
     >
         <mt-icon :name="final ? 'regular-checkmark' : 'regular-long-arrow-right'" size="12px" />
-        {{ buttonText }}
+        <span class="ldd-next-step__label">{{ buttonText }}</span>
     </mt-button>
 
     <ldd-reason-modal
@@ -104,6 +104,8 @@ export default {
         /** Notiz auch beim Regelweg verlangen (Ordo `reasonRequired` an forward) */
         reasonRequired: { type: Boolean, default: false },
         compact: { type: Boolean, default: false },
+        /** 4.20: voller Name, bei wenig Platz mit „…“ gekürzt und im Tooltip (Arbeitskarte) */
+        truncate: { type: Boolean, default: false },
         busy: { type: Boolean, default: false },
         disabled: { type: Boolean, default: false },
         /** Fehlertext vom Server; bleibt im Dialog */
@@ -170,7 +172,7 @@ export default {
                 return this.$tc('ldd-design.nextStep.firstDo', 0, { step: this.openSubsteps[0].label });
             }
 
-            return this.compact && !this.final ? this.$tc('ldd-design.nextStep.to', 0, { station: this.label }) : '';
+            return (this.compact || this.truncate) && !this.final ? this.$tc('ldd-design.nextStep.to', 0, { station: this.label }) : '';
         },
 
         choices() {

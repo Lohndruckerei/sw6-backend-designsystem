@@ -3638,8 +3638,11 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
             max-height: 92dvh;
             margin: auto 0 0;
             border-radius: 14px 14px 0 0;
-            .ldd-move__reasons { flex-wrap: nowrap; overflow-x: auto; }
+            .ldd-move__reasons { display: flex; flex-basis: 100%; gap: 6px; min-width: 0; overflow-x: auto; }
             .ldd-move__chip { flex: none; }
+            .ldd-move__text { flex-basis: 100%; }
+            .ldd-move__reason .ldd-move__label { flex-basis: 100%; }
+            .ldd-move__chip { min-height: 34px; }
         }
     }
 
@@ -3663,6 +3666,7 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     }
 
     &__search { margin-bottom: 4px; }
+    &__text { flex: 1 1 160px; width: auto; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: 12px; }
 
     &__group {
         h3 { margin: 12px 0 2px; color: $p-text2; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
@@ -3731,18 +3735,20 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     &__result-text { grid-column: 2; font-size: 13px; }
     &__results-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
-    &__reason { display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid $p-border; background: $p-sunken; }
-    &__reason-label { color: $p-text2; font-size: 12px; font-weight: 600; }
-    &__reasons { display: flex; flex-wrap: wrap; gap: 6px; max-height: 112px; overflow-y: auto; }
+    // Grund (freiwillig): eine kompakte Zeile über den Zielen; scrollt nicht mit
+    &__reason { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 16px; border-bottom: 1px solid $p-border; background: $p-sunken; }
+    &__reasons { display: contents; }
+    &__label { color: $p-text2; font-size: 12px; font-weight: 600; }
+    &__where { margin: 4px 0 6px; font-size: 13px; }
     &__chip {
-        min-height: 32px;
-        padding: 4px 12px;
+        min-height: 28px;
+        padding: 2px 10px;
         border: 1px solid $p-border;
         border-radius: 999px;
         background: var(--ldd-surface);
         color: $p-text;
         font: inherit;
-        font-size: 13px;
+        font-size: 12px;
         cursor: pointer;
         &.is--active { border-color: var(--ldd-brand); background: var(--ldd-brand); color: #fff; }
         &:focus-visible { outline: 2px solid var(--ldd-focus); outline-offset: 1px; }
@@ -3952,3 +3958,15 @@ $p-primary: var(--color-interaction-primary-default, #0870ff);
     &__reason { flex-basis: 100%; font-size: 12px; }
     &__meta { color: $p-text2; font-size: 12px; white-space: nowrap; }
 }
+
+// 4.20: Weiter-Knopf auf der Karte mit vollem Namen, bei wenig Platz gekürzt
+.ldd-next-step.is--truncate {
+    flex: 0 1 auto;
+    min-width: 0;
+
+    .ldd-next-step__main { min-width: 0; max-width: 260px; }
+    .ldd-next-step__main .mt-button__content, .ldd-next-step__main { overflow: hidden; }
+    .ldd-next-step__label { display: inline-block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+}
+
+.ldd-work-card-actions { min-width: 0; max-width: 100%; }

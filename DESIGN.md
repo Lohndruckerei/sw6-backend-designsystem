@@ -1374,7 +1374,7 @@ Wer eine Station kann, kann alle. Bestand und Plan: `fragenkatalog/KOORDINATION-
 │ ┌ Nummer · Kunde ─────────────────────────────────────── [Termin-Chip] [Status] ┐                               │
 │ │ Inhalt: Position, Menge, Material (ein bis zwei Zeilen)                         │                               │
 │ │ Stationsspezifisches (Slot `extra`: Paketschein, Sammelform, Prüfliste, Maschine)│                               │
-│ │ ────────────────────────────────────  [⋯ Mehr]  [Weiter an {Station}]  ◄ rechts unten, immer │                 │
+│ │ ────────────────────────────────────  [Weiter an {Station}] [⋯]   ◄ rechts unten, immer │                 │
 │ └──────────────────────────────────────────────────────────────────────────────┘                               │
 ├ Akte (Klick): Kopf ldd-station-head (Nummer, Kunde, Termin-Chip, Status) · Aktionsleiste (7.20) mit [Weiter an …] ───┤
 │ Arbeitsfeld der Station · ▸ Weitere Angaben (ldd-sections: Bestellung, Zahlung, Versand, Notizen, Protokoll, Hilfe) │
@@ -1382,7 +1382,7 @@ Wer eine Station kann, kann alle. Bestand und Plan: `fragenkatalog/KOORDINATION-
 ```
 **Regeln (gelten an jeder Station):**
 1. **Liste = Karten** (`ldd-work-card`), feste Felder: Nummer · Kunde · Termin-Chip (`ldd-urgency-chip`) · Status · Inhalt. Tabellen nur für Stammdaten und Verwaltung (Lieferanten, Einrichtung, Auswertungen).
-2. **Hauptknopf** unten rechts in der Karte und oben links in der Aktionsleiste der Akte: immer `ldd-next-step` (7.38), nie mehrere gleichrangig, nie „je Schritt“ einzeln. Nebenaktionen (Zurück, Problem melden, Umleiten, Wiedervorlage, Kontakt) im Menü „⋯“ (7.20), Reihenfolge fest.
+2. **Hauptknopf** unten rechts in der Karte und oben links in der Aktionsleiste der Akte: immer `ldd-next-step` (7.38), nie mehrere gleichrangig, nie „je Schritt“ einzeln; Reihenfolge „Weiter an …“, „Verschieben“ (7.51), „⋯“. Nebenaktionen (Zurück, Problem melden, Umleiten, Wiedervorlage, Kontakt) im Menü „⋯“ (7.20), Reihenfolge fest.
 3. **Stationsspezifisches** hat einen festen Bereich: in der Karte der Slot `extra` (zwischen Inhalt und Fuß), in der Akte das Arbeitsfeld. Es steht nie im Fuß neben dem Hauptknopf (Paketschein, Sendungsnummer gehören in `extra` oder in den Dialog des Hauptschritts); Sonderfunktionen der ganzen Station in die Stationsleiste rechts.
 4. **Eingeklappt** (7.31): alles, was nicht für den nächsten Schritt nötig ist (Bestellung, Zahlung, Notizen, Protokoll, Hilfe, „Heute fertig“); offen bleibt nur das Arbeitsfeld.
 5. **Kopf** immer `ldd-station-head` (Liste) bzw. in der Akte mit Nummer, Kunde, Termin-Chip und Status; kein handgebauter `ldd-header` mehr.
@@ -1535,7 +1535,8 @@ import { onMoved } from '../../ld-admin-design/move';
 created() { this.offMoved = onMoved(() => this.load()); },   // auch nach „Rückgängig“ und „Zurück an Absender“
 beforeUnmount() { this.offMoved(); },
 ```
-- **Fenster:** Gruppen wie vom Server („Zurück an“, „Gleiche Arbeit, andere Maschine“, „Abgeben an“), je Ziel Name, Arbeitsplatz und Zahl der Wartenden; ab 9 Zielen ein Suchfeld. Gesperrte Ziele grau **mit Grund**. Warnungen werden im selben Fenster bestätigt. Am Handy unten als Blatt.
+- **Reihenfolge überall:** „Weiter an …“, „Verschieben“, „…“. Auf der Karte steht der volle Name „Weiter an <Station>“, bei wenig Platz gekürzt mit Tooltip.
+- **Fenster:** oben eine Zeile „Grund (freiwillig)“, darunter „Wohin?“ mit den Zielen. Gruppen wie vom Server („Zurück an“, „Gleiche Arbeit, andere Maschine“, „Abgeben an“), je Ziel Name, Arbeitsplatz und Zahl der Wartenden; ab 9 Zielen ein Suchfeld. Gesperrte Ziele grau **mit Grund**. Warnungen werden im selben Fenster bestätigt. Am Handy unten als Blatt.
 - **Danach:** Fenster zu, Balken „Verschoben an … · Rückgängig“ (30 s, bleibt beim Überfahren). Bei Teilerfolg bleibt das Fenster mit dem Ergebnis je Position offen.
 - **Tastatur:** Enter öffnet, Tab und Pfeil auf/ab durch die Ziele, Escape schließt und setzt den Fokus zurück auf den Knopf.
 - `actions[].keep: true` hält eine Fachaktion neben „Verschieben“ sichtbar (Ausnahme, begründen).
@@ -1563,9 +1564,11 @@ steps: route.steps.map((s) => ({
     canEdit: s.allowedChanges.length > 0, canDrop: s.allowedChanges.includes('drop'), lockedReason: s.lockedReason,
 })),
 machineOptions: (s) => s.machines.map((m) => ({ value: m.station.id, title: m.station.name, meta: `${m.waiting} warten`,
-    tags: m.suggested ? ['Vorschlag'] : [], warnings: m.issues })),
+    tags: m.suggested ? ['Vorschlag'] : [], warnings: m.issues.map((i) => i.message) })),
+// Unpassende Maschinen und Maschinen ohne Arbeitsplatz bleiben wählbar (Opus 0.31): nur `warnings`, nie `disabled`.
+// Bestätigt wird beim Speichern (409 OPUS__ROUTE_CONFIRMATION_REQUIRED → `confirmedWarnings`).
 ```
-`ldd-choice-list` taugt auch für „mehrere markierte auf eine andere Maschine“ (`relocate-preview`). Einstellungsfelder, Speichern, Sammelform-Frage und Rechte bleiben in Opus.
+`ldd-choice-list` kennt `disabled` mit `reason` für wirklich nicht wählbare Einträge. Zugeklappt wird mit „Einklappen“ („Fertig“ bleibt der Abschluss der Arbeit). `ldd-choice-list` taugt auch für „mehrere markierte auf eine andere Maschine“ (`relocate-preview`). Einstellungsfelder, Speichern, Sammelform-Frage und Rechte bleiben in Opus.
 
 ## 8. CSS- und Code-Regeln
 
