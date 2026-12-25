@@ -32,6 +32,7 @@ import { ACTION_ORDER, ACTION_RARE } from '../../constants';
  * **Wiedervorlage:** Dialog mit Datum (tippbar, ab heute) und Text (Pflicht).
  * **Verschieben (ab 4.20, 7.51):** mit `:move="{ positionIds: [id], labels, workspaceId }"` steht rechts neben dem Hauptschritt der Knopf
  * `ldd-move`; alles Übrige wandert ins Menü „…“ (außer `keep: true`), `back`/`move`/`reroute` entfallen.
+ * Slot `contact` (ab 4.22): eigener Kontakt-Baustein des Plugins, fest nach Hauptschritt und „Verschieben“ und vor „…“, auch bei `compact`.
  * Im Modus „Nur ansehen“ (`lddWorkspace.canEdit` false) bleibt die Leiste leer, außer Kontakt (Mail/Anrufen ist kein Bearbeiten).
  */
 const STANDARD = {
@@ -102,6 +103,7 @@ export default {
             </mt-button>
             <ldd-move v-if="showMove && action.isMain" v-bind="move" :disabled="isBusy || !!move.disabled" @moved="onMoved" />
         </template>
+        <slot name="contact" />
         <div v-if="rare.length" class="ldd-station-actions__more">
             <mt-button
                 size="small"
@@ -326,7 +328,7 @@ export default {
     methods: {
         // $slots ist nicht reaktiv (Vue 3): Methode statt computed
         hasSlot() {
-            return !!this.$slots.default && !this.readOnly;
+            return !!this.$slots.contact || (!!this.$slots.default && !this.readOnly);
         },
 
         inMenu(action) {

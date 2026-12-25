@@ -1549,6 +1549,23 @@ beforeUnmount() { this.offMoved(); },
 
 **Eigene Quelle (`client`):** Vorgabe ist Ordos Admin-API. Opus reicht im Betrieb für Ersatz-Aufträge ohne Ordo-Position (ND, REKLA) eine eigene Quelle durch (auch über `:move`), die wie Ordo antwortet (`GET /position/{id}/move-targets`, `POST /move`, `POST /move/{moveId}/undo`, Fehlercode `LD_ORDO__MOVE_WARNING`). Die Prop und diese Schnittstelle bleiben erhalten.
 
+**Ab 4.22 (Kontakt, Kennzeichen, Sammelleiste):**
+
+```html
+<!-- Kontakt fest vor „⋯“, auch bei compact -->
+<ldd-station-actions :actions="actions" :move="move">
+    <template #contact><lo-contact-buttons compact :order-id="orderId" /></template>
+</ldd-station-actions>
+
+<!-- Kennzeichen: icon und title optional; title beim Überfahren und Antippen -->
+<ldd-work-card number="2610019" :flags="[{ key: 'path', label: 'Weg verlassen', color: 'c4', icon: 'regular-exclamation-triangle', title: 'Außerhalb des Regelwegs: …' }]" />
+
+<!-- Sammelleiste: „Weiter an …“, „Verschieben“, dann Slot bulk -->
+<ldd-work-list :items="rows" selectable v-model:selected="picked" :next-step-of="(item, key) => item.nextStep" :move="{ labels, workspaceId }" @next-all="forwardPicked" @moved="load" />
+```
+
+Ein gemeinsames „Weiter“ gibt es nur bei gleichem Ziel und ohne Pflichtgrund; sonst steht dort ein Hinweis.
+
 ### 7.52 Weg in Schritten, Muster „Produktionsweg“ (ab 4.20, Opus-Vertrag 0.31)
 `ldd-route` zeigt je Schritt **eine** Zeile: Prozess, Maschine, wichtigste Werte, Anweisung; Kennzeichen „jetzt“, „von Hand“, „Abweichung von der Bestellung“. „Bearbeiten“ klappt den Schritt auf. Passt alles, genügt **„Weg bestätigen und weiter an …“**. Ohne `editable` sieht es gleich aus, nur ohne Bedienelemente. Keine Rahmen in Rahmen: Schritte und Auswahl sind durch Linien getrennt.
 
