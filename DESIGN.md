@@ -1248,6 +1248,13 @@ Spalten ab 200 px, so viele, wie passen; Lücken füllt das Raster (dichtes Pack
   `state` färbt wie die Kacheln (warn/err Rand und Wert, ok grüner Rand links). Fehler: „Gerade nicht verfügbar“ nur in diesem Widget; ohne Daten „Keine Daten“.
   Slot default für eigene Inhalte (Wetter, Notizzettel) mit `{ size, data, loading, error }`. Ereignisse `open(to)`, `settings(widget)`, `remove(widget)`, `resize(size, widget)`.
 - **Gruppen** (ab 4.17, „Mein Tag“ nach Arbeitsplatz, 7.20): `:groups="[{ id, title, icon }]"` und je Widget `group`; Überschrift je Gruppe, Verschieben nur innerhalb der Gruppe, „Jetzt zu tun“ (Pflicht, ohne Gruppe) bleibt ganz oben.
+- **Frei anordnen (ab 4.24, Benutzer 25.12.: „Boxen verschieben, damit jeder seine individuelle Startseite gestalten kann“):** `:arrangement="'grouped' | 'free'"` und `@update:arrangement`. Ohne die Eigenschaft alles wie bisher. Gesetzt:
+  - Verschieben **ohne Bearbeiten-Modus**: Griff erscheint beim Überfahren und bei Tastaturfokus (ohne Maus immer, zurückhaltend). Ein normaler Klick öffnet weiter das Ziel; Größe und Entfernen nur im Bearbeiten-Modus.
+  - Eine Box in eine **andere Gruppe** meldet `'free'` und behält die sichtbare Reihenfolge: ein gemeinsames Raster ohne Überschriften, die Gruppe steht klein an der Box. Zurück im Bearbeiten-Modus mit „Nach Arbeitsplatz ordnen“.
+  - Einfügemarke zeigt, wohin die Box fällt; nach jeder Änderung 12 s lang „Rückgängig“.
+  - Finger/Stift: **kurz am Griff halten**, dann ziehen; Wischen scrollt weiter. Tastatur: Pfeiltasten wie bisher.
+  - `required` bleibt fest oben („Jetzt zu tun“, Entscheidung 14.12.). `movable: true` an einem Pflicht-Widget (z. B. „Meine Aufgaben“): verschiebbar, nicht entfernbar. Das speichernde Plugin darf Pflicht-Widgets dann nicht wieder nach vorn sortieren.
+  - Speichern macht das Plugin: beide Ereignisse (`update:arrangement` kommt **vor** `update:items`).
 - **`ldd-widget-grid`**: Ziehen mit der Maus; Tastatur: Griff (links oben) fokussieren, Pfeiltasten verschieben (Ansage für Screenreader).
   **Pflicht-Widgets stehen immer vorn** (Reihenfolge erzwingt das Raster), lassen sich nicht ziehen, und nichts lässt sich davor schieben.
   `items`: `[{ id, size, required }]` (gern die Ordo-Widgets selbst). Meldet nur `update:items` (neue Liste) und `move({ id, from, to })`;
