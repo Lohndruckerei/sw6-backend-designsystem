@@ -1622,7 +1622,7 @@ Ein ruhig umrandeter Kasten an der Position, überall gleich (`ldd-position-tool
 - **Feste Plätze:** Was nicht geht, ist grau und nennt den Grund (Klick, Finger, Tastatur); nichts rückt nach. Kein weiterer Ort für diese Funktionen, auch nicht doppelt im Menü „…“ (`back`, `move`, `reroute`, `return` werden dort ausgeblendet).
 - **Ohne Umbau:** `ldd-station-actions` (`:move`, `:move-button`, `:return-button`, `:move-in`), `ldd-work-card` (`move`, `moveButton`, `returnButton`, `moveIn`, auch je `positions[]`) und `ldd-work-list` (Sammelleiste, `:move`) benutzen ihn selbst. Eigene Tabellen und Listen setzen `<ldd-position-tools compact>` an die **vorletzte Stelle, vor „…“**.
 - **Zurückgeben:** mit `returnButton` (Ordo) direkt an das Ziel des Servers; sonst bei `moveIn.canReturn` die Rückgabe der Verschiebung; sonst das Fenster, beschränkt auf die Zielgruppe `back`. Das Kennzeichen „von …: Grund“ hat keinen eigenen Knopf mehr (nur noch „Rückgängig“).
-- **Sammelleiste bei gemischter Auswahl:** Einträge mit `moveButton.mode = 'none'` werden ausgelassen; daneben steht „2 von 3 lassen sich verschieben. <Grund>“ (`toolsOf(item, key)`, Vorgabe: die Felder des Eintrags).
+- **Sammelleiste bei gemischter Auswahl:** Einträge mit `moveButton.mode = 'none'` werden ausgelassen; daneben steht „2 von 3 lassen sich verschieben. <Grund>“ (`toolsOf(item, key)`, Vorgabe: bei `selection-keys` die Position aus `positions[]`/`rows[]`, sonst die Felder des Eintrags).
 - **„Rückgängig“** erscheint nach jeder Bewegung als Balken unten (und am Kennzeichen beim Empfänger, solange er nicht begonnen hat).
 
 #### Feste Wörter (alle Plugins: Oberfläche, Servertexte, Protokoll, Hilfen, Einrichtung)
