@@ -10,6 +10,9 @@ import { announceMoved, moveClient, showMoveBar } from '../../move';
  *   <ldd-move level="order" :order-ids="[order.id]" :labels="…" />               <!-- Buchhaltung: ganze Bestellung -->
  *   <ldd-move level="order" order-id-type="shop" :order-ids="[shopOrder.id]" :from-station-id="stationId" />   <!-- 4.21 -->
  *
+ * Eigene Beschriftung (4.23): `label` (Knopf und Fenstertitel) und `icon`, z. B. „Zu mir holen“ mit
+ * `regular-long-arrow-left`; das Fenster bleibt sonst gleich.
+ *
  * Ziele mit `more: true` liegen eingeklappt unter „Weitere Ziele (n)“ (4.22.1); die Suche findet alle.
  *
  * Ziele, Sperren, Warnungen, Gründe und Rechte kommen vom Server (`move-targets`); hier steht nichts über Stationen oder
@@ -30,8 +33,8 @@ export default {
         v-tooltip="{ message: tooltip, disabled: !tooltip, showOnDisabledElements: true }"
         @click="openDialog"
     >
-        <mt-icon name="regular-arrows" size="12px" />
-        {{ $tc('ldd-design.move.button') }}
+        <mt-icon :name="icon || 'regular-arrows'" size="12px" />
+        {{ label || $tc('ldd-design.move.button') }}
     </mt-button>
 
     <dialog
@@ -45,7 +48,7 @@ export default {
         <div class="ldd-move__panel" tabindex="-1" autofocus>
             <header class="ldd-move__head">
                 <div class="ldd-move__heading">
-                    <h2 :id="titleId">{{ $tc('ldd-design.move.title') }}</h2>
+                    <h2 :id="titleId">{{ label || $tc('ldd-design.move.title') }}</h2>
                     <p class="ldd-move__what">
                         {{ what }}<template v-if="sourceName"><template v-if="what"> · </template>{{ $tc('ldd-design.move.now', 0, { station: sourceName }) }}</template>
                     </p>
@@ -197,6 +200,10 @@ export default {
         labels: { type: Object, default: () => ({}) },
         disabled: { type: Boolean, default: false },
         tooltip: { type: String, default: '' },
+        /** 4.23: eigener Text für Knopf und Fenstertitel, fertig übersetzt (z. B. „Zu mir holen“); leer = „Verschieben“. */
+        label: { type: String, default: '' },
+        /** 4.23: eigenes Icon am Knopf; leer = Pfeilkreuz. */
+        icon: { type: String, default: '' },
         /**
          * Eigene Quelle statt Ordos Admin-API (Vorgabe). Nicht nur für Tests: **Opus nutzt sie im Betrieb** für Ersatz-Aufträge
          * ohne Ordo-Position, auch über `:move` von `ldd-station-actions`. Die Quelle antwortet wie Ordo (GET

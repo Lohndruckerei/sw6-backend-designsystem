@@ -1568,6 +1568,8 @@ Ein gemeinsames „Weiter“ gibt es nur bei gleichem Ziel und ohne Pflichtgrund
 
 **Viele Ziele (ab 4.22.1):** Ziele mit `more: true` (Ordo; fehlt = `false`) liegen eingeklappt unter „Weitere Ziele (n)“, aufgeklappt je Gruppe nach Arbeitsplatz sortiert. Die Suche findet immer alle; das Suchfeld richtet sich nach der Gesamtzahl. Ohne direkte Ziele ist die Liste gleich offen.
 
+**Eigene Beschriftung (ab 4.23):** `label` ersetzt „Verschieben“ an Knopf und Fenstertitel, `icon` das Pfeilkreuz (beide auch über `:move`). Beispiel Ordo: „Zu mir holen“ mit `regular-long-arrow-left`, wenn die Position bei jemand anderem liegt und man sie holen darf. Der Text kommt fertig übersetzt vom Plugin; das Fenster bleibt sonst gleich.
+
 ### 7.52 Weg in Schritten, Muster „Produktionsweg“ (ab 4.20, Opus-Vertrag 0.31)
 `ldd-route` zeigt je Schritt **eine** Zeile: Prozess, Maschine, wichtigste Werte, Anweisung; Kennzeichen „jetzt“, „von Hand“, „Abweichung von der Bestellung“. „Bearbeiten“ klappt den Schritt auf. Passt alles, genügt **„Weg bestätigen und weiter an …“**. Ohne `editable` sieht es gleich aus, nur ohne Bedienelemente. Keine Rahmen in Rahmen: Schritte und Auswahl sind durch Linien getrennt.
 
