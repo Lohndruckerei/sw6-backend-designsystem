@@ -1566,6 +1566,8 @@ beforeUnmount() { this.offMoved(); },
 
 Ein gemeinsames „Weiter“ gibt es nur bei gleichem Ziel und ohne Pflichtgrund; sonst steht dort ein Hinweis.
 
+**Viele Ziele (ab 4.22.1):** Ziele mit `more: true` (Ordo; fehlt = `false`) liegen eingeklappt unter „Weitere Ziele (n)“, aufgeklappt je Gruppe nach Arbeitsplatz sortiert. Die Suche findet immer alle; das Suchfeld richtet sich nach der Gesamtzahl. Ohne direkte Ziele ist die Liste gleich offen.
+
 ### 7.52 Weg in Schritten, Muster „Produktionsweg“ (ab 4.20, Opus-Vertrag 0.31)
 `ldd-route` zeigt je Schritt **eine** Zeile: Prozess, Maschine, wichtigste Werte, Anweisung; Kennzeichen „jetzt“, „von Hand“, „Abweichung von der Bestellung“. „Bearbeiten“ klappt den Schritt auf. Passt alles, genügt **„Weg bestätigen und weiter an …“**. Ohne `editable` sieht es gleich aus, nur ohne Bedienelemente. Keine Rahmen in Rahmen: Schritte und Auswahl sind durch Linien getrennt.
 
