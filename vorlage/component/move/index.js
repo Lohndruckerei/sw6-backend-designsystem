@@ -167,7 +167,7 @@ export default {
                                 </button>
                                 <div v-if="confirming === target.stationId" class="ldd-move__confirm" role="alertdialog" :aria-label="target.warning?.text">
                                                     <mt-button ref="confirmButton" size="small" variant="primary" :disabled="busy" @click="send(target, true)">
-                                        {{ $tc('ldd-design.move.confirm') }}
+                                        {{ $tc(fetch ? 'ldd-design.move.confirmFetch' : 'ldd-design.move.confirm') }}
                                     </mt-button>
                                     <mt-button size="small" variant="secondary" :disabled="busy" @click="confirming = null">{{ $tc('ldd-design.move.cancel') }}</mt-button>
                                 </div>
@@ -205,6 +205,8 @@ export default {
         label: { type: String, default: '' },
         /** 4.23: eigenes Icon am Knopf; leer = Pfeilkreuz. */
         icon: { type: String, default: '' },
+        /** 4.25.5: „Zu mir holen“; die Rückfrage bei Warnungen heißt dann „Trotzdem holen“. */
+        fetch: { type: Boolean, default: false },
         /** 4.25: nur diese Zielgruppe zeigen (z. B. 'back' für „Zurückgeben“) */
         only: { type: String, default: '' },
         /**

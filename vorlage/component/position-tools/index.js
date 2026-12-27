@@ -36,6 +36,7 @@ export default {
             v-bind="move"
             :label="moveText"
             :icon="moveIcon"
+            :fetch="moveButton?.mode === 'fetch'"
             :disabled="busy || running || !!move.disabled"
             @moved="$emit('moved', $event)"
         />
@@ -241,6 +242,7 @@ export default {
                     onUndo: () => moved
                         .reduce((chain, result) => chain.then(() => api.post(`/move/${result.moveId}/undo`, {})), Promise.resolve())
                         .finally(() => announceMoved({ type: 'undo', results: moved })),
+                    moveIds: moved.map((result) => result.moveId),
                 });
             }
             announceMoved({ type: 'return', results, toStationId });

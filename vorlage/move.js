@@ -17,6 +17,21 @@ export function moveClient() {
     return apiClient('/_action/ld-ordo');
 }
 
+/**
+ * Läuft das Rückgängig derselben Verschiebung an anderer Stelle (Kennzeichen), ist „Rückgängig“ im Balken gesperrt, damit nicht
+ * zweimal zurückgenommen wird. Zurück kommt die Freigabe für den Fehlerfall; bei Erfolg schließt `announceMoved` den Balken.
+ */
+export function holdMoveBar(moveId) {
+    const bar = document.getElementById(BAR_ID);
+    const button = bar?.lddMoveIds?.includes(moveId) ? bar.querySelector('.ldd-move-bar__undo') : null;
+    if (!button) {
+        return () => {};
+    }
+    button.disabled = true;
+
+    return () => { button.disabled = false; };
+}
+
 /** Meldet, dass sich etwas verschoben hat (`type`: move | undo | return): Zähler der Leiste neu, Listen laden neu. */
 export function announceMoved(detail) {
     // „Rückgängig“/„Zurückgeben“ an anderer Stelle: Der Balken derselben Verschiebung ist überholt

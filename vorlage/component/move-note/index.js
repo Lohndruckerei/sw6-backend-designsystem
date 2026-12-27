@@ -1,5 +1,5 @@
 import { apiErrorText } from '../../api';
-import { announceMoved, moveClient } from '../../move';
+import { announceMoved, holdMoveBar, moveClient } from '../../move';
 
 /**
  * Kennzeichen beim Empfänger (4.20, DESIGN.md 7.51): „von Produktion, Sepp: Material fehlt“ und, solange
@@ -67,6 +67,7 @@ export default {
         act(type) {
             this.busy = true;
             this.error = null;
+            const release = holdMoveBar(this.moveIn.moveId);
             (this.client || moveClient()).post(`/move/${this.moveIn.moveId}/${type}`, {})
                 .then((result) => {
                     this.done = true;
@@ -74,6 +75,7 @@ export default {
                     this.$emit('changed', { type, moveId: this.moveIn.moveId });
                 })
                 .catch((error) => {
+                    release();
                     this.error = apiErrorText(error, this.$tc('ldd-design.move.failed'));
                 })
                 .finally(() => {
