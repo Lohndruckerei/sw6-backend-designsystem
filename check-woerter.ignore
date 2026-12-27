@@ -2,3 +2,5 @@
 vorlage:de:ldd-design.workList.prev   # Blättern: „Zurück“ / „Weiter“
 vorlage:en:ldd-design.home.moveBack   # Reihenfolge von Kacheln, keine Positionen
 vorlage:en:ldd-design.home.moveForward
+# „freight forwarding“ = Spedition, kein Weiterleiten
+vectura:en:ld-vectura.dispatch.replacement.labelHelp
