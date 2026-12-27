@@ -492,6 +492,7 @@ export default {
                 closeLabel: this.$tc('ldd-design.move.close'),
                 errorText: (error) => apiErrorText(error, failedText),
                 onUndo: () => this.undo(moved),
+                moveIds: moved.map((result) => result.moveId),
             });
         },
 

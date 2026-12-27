@@ -1244,7 +1244,7 @@ Spalten ab 200 px, so viele, wie passen; Lücken füllt das Raster (dichtes Pack
 - **`ldd-widget`**: nimmt das Ordo-Widget als Ganzes (`widget`, Daten aus `widget.data`) oder einzelne Props `title`, `size`, `sizes`, `required`, `state`,
   `to` (ganze Fläche klickbar außer im Bearbeiten-Modus), `data`/`tile`, `empty` (Text für den ruhigen leeren Zustand); einzelne Props gehen vor.
   Kopf mit Icon, Titel, Zahnrad (nur mit `settings`) und ✕ Entfernen (nur im Bearbeiten-Modus, nie bei `required`; dort ein
-  Schloss mit Tooltip „Pflicht-Widget“). Im Bearbeiten-Modus Größenwahl S/M/L (nur die `sizes` des Widgets), gestrichelter Rand, kein Sprung ins Ziel.
+  Schloss mit Tooltip „Pflicht-Widget“; bei `movable` seit 4.25.4 ohne Schloss). Im Bearbeiten-Modus Größenwahl S/M/L (nur die `sizes` des Widgets), gestrichelter Rand, kein Sprung ins Ziel.
   `state` färbt wie die Kacheln (warn/err Rand und Wert, ok grüner Rand links). Fehler: „Gerade nicht verfügbar“ nur in diesem Widget; ohne Daten „Keine Daten“.
   Slot default für eigene Inhalte (Wetter, Notizzettel) mit `{ size, data, loading, error }`. Ereignisse `open(to)`, `settings(widget)`, `remove(widget)`, `resize(size, widget)`.
 - **Gruppen** (ab 4.17, „Mein Tag“ nach Arbeitsplatz, 7.20): `:groups="[{ id, title, icon }]"` und je Widget `group`; Überschrift je Gruppe, Verschieben nur innerhalb der Gruppe, „Jetzt zu tun“ (Pflicht, ohne Gruppe) bleibt ganz oben.
@@ -1625,6 +1625,7 @@ Ein ruhig umrandeter Kasten an der Position, überall gleich (`ldd-position-tool
 - **Zurückgeben:** mit `returnButton` (Ordo) direkt an das Ziel des Servers; sonst bei `moveIn.canReturn` die Rückgabe der Verschiebung; sonst das Fenster, beschränkt auf die Zielgruppe `back`. Das Kennzeichen „von …: Grund“ hat keinen eigenen Knopf mehr (nur noch „Rückgängig“).
 - **Sammelleiste bei gemischter Auswahl:** Einträge mit `moveButton.mode = 'none'` werden ausgelassen; daneben steht „2 von 3 lassen sich verschieben. <Grund>“ (`toolsOf(item, key)`, Vorgabe: bei `selection-keys` die Position aus `positions[]`/`rows[]`, sonst die Felder des Eintrags).
 - **„Rückgängig“** erscheint nach jeder Bewegung als Balken unten (und am Kennzeichen beim Empfänger, solange er nicht begonnen hat).
+- Seit 4.25.4: „Rückgängig“ am Kennzeichen schließt auch den Balken derselben Verschiebung. Liefert Ordo `moveIn.kind = 'fetch'`, heißt es „von {from}, geholt durch {user}“. In der Akte steht die Nummer nur im Pfad und in der Kopfkarte (Überschrift nur für Vorlesegeräte); die Suche in der Kopfleiste behält ab 900 px Platz (mindestens 200 px), der Pfad kürzt; bis 1199 px bleiben vom Pfad der letzte Teil und vom Datum das Kalenderzeichen.
 
 #### Feste Wörter (alle Plugins: Oberfläche, Servertexte, Protokoll, Hilfen, Einrichtung)
 | Deutsch | Englisch | Bedeutung | ersetzt |

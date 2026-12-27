@@ -40,6 +40,14 @@ export default {
         sender() {
             const from = [this.moveIn.fromWorkspaceName || this.moveIn.fromStationName, this.moveIn.userName].filter(Boolean).join(', ');
 
+            // Ordo-Vertrag 1.53.9 (`kind`): selbst geholt statt geschickt; ohne `kind` der alte Text
+            if (this.moveIn.kind === 'fetch' && this.moveIn.userName) {
+                return this.$tc('ldd-design.move.fromFetched', 0, {
+                    from: this.moveIn.fromWorkspaceName || this.moveIn.fromStationName,
+                    user: this.moveIn.userName,
+                });
+            }
+
             return this.$tc('ldd-design.move.from', 0, { from });
         },
 

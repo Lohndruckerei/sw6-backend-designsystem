@@ -373,8 +373,9 @@ export default {
                     <mt-icon name="regular-chevron-left-xs" size="12px" />
                     {{ backLabel || $tc('ldd-design.workspace.back') }}
                 </mt-button>
-                <div class="ldd-workspace-frame__head">
-                    <h1 class="ldd-workspace-frame__heading">{{ fileTitle }}</h1>
+                <div class="ldd-workspace-frame__head is--file">
+                    <!-- Nummer steht im Pfad und in der Kopfkarte; die Überschrift bleibt nur für Vorlesegeräte -->
+                    <h1 class="ldd-workspace-frame__heading is--hidden">{{ fileTitle }}</h1>
                     <slot name="heading-actions" />
                 </div>
                 <slot name="station-actions" />
