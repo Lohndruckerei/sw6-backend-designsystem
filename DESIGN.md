@@ -1512,6 +1512,8 @@ Ein Baustein statt sieben Fassungen. Drei Fälle, immer Titel + **ein** Satz:
 - **Banner:** Im Arbeitsplatz-Rahmen erscheint kein Shopware-Update-Hinweis (Ordo/Admin-Design prüfen die Stelle, A-21).
 - **Zahlen** erscheinen erst, wenn sie geladen sind (7.45, 7.47).
 
+Seit 4.25.6: Meldungen „module specifier“ (nicht auflösbarer Modulname, z. B. date-fns im Shopware-Datumsfeld) lösen den Hinweis nicht aus; der Balken ist deckend.
+
 ### 7.50 Anrede in Kundenmails (ab 4.15, Benutzer 22.12.2026)
 Jede Mail an Kunden beginnt mit **„Guten Tag <Vorname Nachname>,“** (Twig z. B. `Guten Tag {{ order.orderCustomer.firstName }} {{ order.orderCustomer.lastName }},`), ohne „Herr“/„Frau“ und ohne „Hallo“ oder „Sehr geehrte“.
 Das gilt für alle Mailvorlagen und vorbelegten Mailtexte aller Plugins. Ist kein Name bekannt: „Guten Tag,“.

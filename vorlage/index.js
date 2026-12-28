@@ -173,7 +173,8 @@ if (loaded && !replace) {
             }
             const bar = document.createElement('div');
             bar.id = 'ldd-reload-hint';
-            bar.className = 'ldd-reload-hint';
+            // Hängt an <body>: `ldd-design` bringt die Farb-Tokens mit (4.25.6, sonst durchsichtig)
+            bar.className = 'ldd-design ldd-reload-hint';
             bar.setAttribute('role', 'alert');
             const text = document.createElement('span');
             bar.append(text);
@@ -187,7 +188,13 @@ if (loaded && !replace) {
             button.textContent = $tc('ldd-design.reload.button') || 'Seite neu laden';
         };
         const isModuleError = (reason) => /dynamically imported module|Importing a module script failed|Unable to preload/i.test(String(reason?.message || reason || ''));
-        window.addEventListener('vite:preloadError', showReloadHint);
+        // Ein nicht auflösbarer Modulname („Failed to resolve module specifier 'date-fns/locale/de'“ aus Shopwares Datumsfeld) ist kein
+        // veralteter Stand: Neuladen hilft nicht, also kein Hinweis (4.25.6). Fehlende Dateien melden wir weiter.
+        window.addEventListener('vite:preloadError', (event) => {
+            if (!/module specifier/i.test(String(event.payload?.message || event.payload || ''))) {
+                showReloadHint();
+            }
+        });
         window.addEventListener('unhandledrejection', (event) => {
             if (isModuleError(event.reason)) {
                 showReloadHint();
