@@ -1164,6 +1164,7 @@ import { registerSandboxBand } from './ld-admin-design/sandbox-band';
 registerSandboxBand({ key: 'vectura', isActive: async () => (await api.get('/sandbox')).data?.data?.active === true, help: 'Text für den Tooltip' });
 ```
 - Jedes Plugin meldet sich mit eigenem `key` und eigenem Schalter (`isActive`, Ja/Nein); das Band steht, sobald eine Quelle „ja“ meldet, der Tooltip zeigt die `help`-Texte aller aktiven Quellen.
+- Seit 4.25.7 verdeckt das Band keine Knöpfe: Solange es steht (`html.ldd-has-sandbox`), beginnen die Kopfleiste des Arbeitsplatzes und die Kopfzeile der Shopware-Seiten darunter. Plugins setzen oben in der Mitte nichts Festes hin.
 - Geprüft wird kurz nach dem Start, nach der Anmeldung und bei Seitenwechseln (höchstens einmal je Minute); ohne Antwort oder Anmeldung kein Band. Zustand teilen alle Plugin-Kopien über `window.ldAdminSandbox`.
 - Umstellung: eigenes Band (`sandbox-band.js` des Plugins) löschen, `registerSandboxBand` mit dem bisherigen Abruf aufrufen.
 
