@@ -23,6 +23,13 @@ test('echter Verbindungsfehler bleibt „offline“', () => {
     assert.equal(apiErrorText(error, 'x'), 'ldd-design.api.offline');
 });
 
+test('detail ist bei Zeitüberschreitung und Netzfehler übersetzt, eigene Fehler behalten ihren Text', () => {
+    assert.equal(apiError({ code: 'ECONNABORTED', message: 'timeout of 30000ms exceeded' }).detail, 'ldd-design.api.timeout');
+    assert.equal(apiError({ code: 'ERR_NETWORK', message: 'Network Error' }).detail, 'ldd-design.api.offline');
+    assert.equal(apiError(new Error('Bitte eine Menge angeben.')).detail, 'Bitte eine Menge angeben.');
+    assert.equal(apiError({ code: 'ERR_CANCELED', message: 'canceled' }).detail, 'canceled');
+});
+
 test('Antwort vom Server ist nie eine Zeitüberschreitung', () => {
     const error = { code: 'ECONNABORTED', response: { status: 500, data: { errors: [{ code: 'A', detail: 'kaputt' }] } } };
     assert.equal(apiError(error).timeout, false);

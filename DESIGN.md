@@ -1042,7 +1042,7 @@ import { apiClient, authHeaders, apiError, apiErrorText, notifyApiError, notifyS
 - **Sprache:** immer `session.currentLocale`, nie fest `'de-DE'`. Leere Werte ergeben „–“.
 - **API:** `apiClient('/_action/ld-proba').get|post|patch|put|delete(path, body?, options?)` liefert `data`; Header aus `authHeaders()` (Token, JSON,
   `sw-language-id` = **Sprache der Oberfläche**, damit Server-Texte in der Sprache des Benutzers kommen). Für Shopware-Repositories weiter
-  `repositoryFactory`. `apiError(error)` → `{ status, code, detail, meta, timeout }` (auch Netzfehler: status 0; `timeout: true` = Zeitüberschreitung, Shopware bricht nach 30 s ab und der Server arbeitet weiter: „Der Server braucht länger als üblich …“, nach dem Neuladen nachsehen statt wiederholen; Tests: `tests/api.test.mjs`). `apiErrorText(error, fallback)` → Text für den
+  `repositoryFactory`. `apiError(error)` → `{ status, code, detail, meta, timeout }` (auch Netzfehler: status 0; `timeout: true` = Zeitüberschreitung, Shopware bricht nach 30 s ab und der Server arbeitet weiter: „Der Server braucht länger als üblich …“, nach dem Neuladen nachsehen statt wiederholen; in diesen Fällen und bei `ERR_NETWORK` steht in `detail` schon der übersetzte Satz, nie der axios-Text; Tests: `tests/api.test.mjs`). `apiErrorText(error, fallback)` → Text für den
   Benutzer (403: „Keine Berechtigung …“, offline: „Keine Verbindung …“). `notifyApiError(error, fallback)` meldet ihn und gibt `apiError` zurück.
 - **Meldungen (Korrektur AD3, „Erfolgsmeldung dreifach“):** **Eine Erfolgsmeldung je Aktion**, und zwar von der Komponente, die die Aktion auslöst
   (Knopf, Dialog-Aufrufer). Dienste (`*-api.js`), Dialoge (`ldd-reason-modal` schließt nicht selbst) und Listen nach dem Neuladen melden **keinen** Erfolg.

@@ -14,6 +14,11 @@
  * - Meldungen nur über `notifySuccess`/`notifyError` bzw. die Shopware-Mixins; **eine** Erfolgsmeldung je Aktion (7.26).
  */
 
+// Shopware.Snippet.t ab 6.7 (tc ist dort veraltet); ohne Snippet-Dienst bleibt der Schlüssel stehen
+function snippet(key) {
+    return (Shopware.Snippet?.t || Shopware.Snippet?.tc)?.(key) ?? key;
+}
+
 function httpClient() {
     return Shopware.Application.getContainer('init').httpClient;
 }
@@ -63,14 +68,22 @@ export function apiError(error) {
     const response = error?.response;
     const data = response?.data || {};
     const first = (Array.isArray(data.errors) && data.errors[0]) || {};
+    // Shopware bricht Admin-Anfragen nach 30 s ab; ohne Antwort heißt das nicht, dass nichts passiert ist
+    const timeout = !response && ['ECONNABORTED', 'ETIMEDOUT'].includes(error?.code);
+    // Statt des axios-Texts („Network Error“) der Satz der Vorlage; eigene Fehler ohne Antwort behalten ihren Text (4.25.10)
+    let message = error?.message;
+    if (timeout) {
+        message = snippet('ldd-design.api.timeout');
+    } else if (!response && error?.code === 'ERR_NETWORK') {
+        message = snippet('ldd-design.api.offline');
+    }
 
     return {
         status: response?.status ?? 0,
         code: first.code || data.code || null,
-        detail: first.detail || first.title || data.message || error?.message || '',
+        detail: first.detail || first.title || data.message || message || '',
         meta: first.meta || {},
-        // Shopware bricht Admin-Anfragen nach 30 s ab; ohne Antwort heißt das nicht, dass nichts passiert ist
-        timeout: !response && ['ECONNABORTED', 'ETIMEDOUT'].includes(error?.code),
+        timeout,
     };
 }
 
@@ -81,16 +94,14 @@ export function apiError(error) {
  */
 export function apiErrorText(error, fallback = '') {
     const failure = apiError(error);
-    // Shopware.Snippet.t ab 6.7 (tc ist dort veraltet); ohne Snippet-Dienst bleibt der Schlüssel stehen
-    const tc = (key) => (Shopware.Snippet?.t || Shopware.Snippet?.tc)?.(key) ?? key;
     if (failure.status === 403) {
-        return failure.detail && failure.code && !/^FRAMEWORK__/.test(failure.code) ? failure.detail : tc('ldd-design.api.forbidden');
+        return failure.detail && failure.code && !/^FRAMEWORK__/.test(failure.code) ? failure.detail : snippet('ldd-design.api.forbidden');
     }
     if (failure.status === 0) {
-        return tc(failure.timeout ? 'ldd-design.api.timeout' : 'ldd-design.api.offline');
+        return snippet(failure.timeout ? 'ldd-design.api.timeout' : 'ldd-design.api.offline');
     }
 
-    return failure.detail || fallback || tc('ldd-design.api.failed');
+    return failure.detail || fallback || snippet('ldd-design.api.failed');
 }
 
 function notificationStore() {
