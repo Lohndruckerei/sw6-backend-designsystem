@@ -1549,7 +1549,7 @@ beforeUnmount() { this.offMoved(); },
 ```
 - **Reihenfolge überall:** „Weiter an …“, „Verschieben“, „…“. Auf der Karte steht der volle Name „Weiter an <Station>“, bei wenig Platz gekürzt mit Tooltip.
 - **Fenster:** oben eine Zeile „Grund (freiwillig)“, darunter „Wohin?“ mit den Zielen. Gruppen wie vom Server (Schlüssel `back`, `same`, `handover`), je Ziel Name, Arbeitsplatz und Zahl der Wartenden; ab 9 Zielen ein Suchfeld. Gesperrte Ziele grau **mit Grund**. Warnungen werden im selben Fenster bestätigt. Am Handy unten als Blatt.
-- **Danach:** Fenster zu, Balken „Verschoben an … · Rückgängig“ (30 s, bleibt beim Überfahren). Bei Teilerfolg bleibt das Fenster mit dem Ergebnis je Position offen.
+- **Danach:** Fenster zu, Balken „Verschoben an … · Rückgängig“ (30 s, bleibt beim Überfahren; nach „Rückgängig gemacht“ 5 s ohne Anhalten, ein Fehlertext bleibt bis „×“). Bei Teilerfolg bleibt das Fenster mit dem Ergebnis je Position offen.
 - **Tastatur:** Enter öffnet, Tab und Pfeil auf/ab durch die Ziele, Escape schließt und setzt den Fokus zurück auf den Knopf.
 - `actions[].keep: true` hält eine Fachaktion neben „Verschieben“ sichtbar (Ausnahme, begründen).
 

@@ -72,6 +72,14 @@ export function showMoveBar({ text, undoLabel, onUndo, undoneText, closeLabel, e
     label.className = 'ldd-move-bar__text';
     label.textContent = text;
     bar.append(label);
+    // Nach dem Ergebnis hält nichts mehr an: Fällt der Knopf unter dem Zeiger weg, meldet der Browser sonst
+    // mouseleave/mouseenter und der Balken bleibt stehen (Ordo, 29.12.)
+    let done = false;
+    const pause = () => {
+        if (!done) {
+            window.clearTimeout(bar.lddTimer);
+        }
+    };
     const arm = (ms = BAR_MS) => {
         window.clearTimeout(bar.lddTimer);
         bar.lddTimer = window.setTimeout(closeMoveBar, ms);
@@ -94,20 +102,27 @@ export function showMoveBar({ text, undoLabel, onUndo, undoneText, closeLabel, e
                 .then(onUndo)
                 .then(() => {
                     label.textContent = undoneText || text;
+                    done = true;
                     undo.remove();
                     arm(5000);
                 })
                 .catch((error) => {
                     bar.classList.add('is--error');
                     label.textContent = errorText ? errorText(error) : String(error?.message || error);
+                    done = true;
+                    window.clearTimeout(bar.lddTimer);
                     undo.remove();
                 });
         });
     }
     button('×', 'ldd-move-bar__close', closeMoveBar).setAttribute('aria-label', closeLabel);
-    bar.addEventListener('mouseenter', () => window.clearTimeout(bar.lddTimer));
-    bar.addEventListener('mouseleave', () => arm());
-    bar.addEventListener('focusin', () => window.clearTimeout(bar.lddTimer));
+    bar.addEventListener('mouseenter', pause);
+    bar.addEventListener('mouseleave', () => {
+        if (!done) {
+            arm();
+        }
+    });
+    bar.addEventListener('focusin', pause);
     document.body.append(bar);
     arm();
 
